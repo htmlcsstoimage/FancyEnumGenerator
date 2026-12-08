@@ -37,10 +37,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # The SDK version comes from global.json, so CI builds with exactly what local builds use.
+      # The SDK version comes from global.json, so CI builds with exactly what local builds use. The .NET 10 SDK is
+      # installed too, for its runtime: the tests also run on net10.0, the oldest runtime the package targets.
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+          dotnet-version: 10.0.x
 
       # Clear the examples' checked-in generated code so the build regenerates all of it from scratch: otherwise an
       # example enum that was removed would leave its stale output behind, unnoticed by the check below.
@@ -61,6 +63,9 @@ jobs:
       # Consumes the .nupkg just packed, as a user would, with warnings as errors and XML docs required.
       - name: Package smoke test (.NET 10)
         run: dotnet run --project tests/FancyEnumGenerator.PackageTests -c Release -f net10.0
+
+      - name: Package smoke test (.NET 11)
+        run: dotnet run --project tests/FancyEnumGenerator.PackageTests -c Release -f net11.0
 
       # The only place the generator's downlevel code paths actually execute.
       - name: Package smoke test (.NET Framework 4.8)

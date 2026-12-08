@@ -4,6 +4,7 @@
 using thisEnum = global::FlagWithObsolete;
 using CharSpan = global::System.ReadOnlySpan<char>;
 using StringComparison = global::System.StringComparison;
+using FancyEnumParsingHelpers = global::FancyEnumGenerator.Generated.FancyEnumParsingHelpers;
 using static global::System.MemoryExtensions;
 #if NET8_0_OR_GREATER
 /// <summary>A fixed-size inline buffer of 3 <see cref="global::FlagWithObsolete"/> values, as returned by <c>ListFlagMembers</c>: a value type, so no heap allocation. Index it, <c>foreach</c> over it, or convert it to a span.</summary>
@@ -252,57 +253,7 @@ public static partial class FlagWithObsoleteFancyEnumExtensions {
 		/// <param name="ignoreCase">Whether to ignore case.</param>
 		/// <param name="result">Receives the matched member, or <see langword="default"/> if there was no match.</param>
 		/// <returns><see langword="true"/> if <paramref name="input"/> matched a member; otherwise <see langword="false"/>.</returns>
-		public static bool TryParseFancy(CharSpan input, bool ignoreCase, out global::FlagWithObsolete result) {
-			if (!ignoreCase) {
-				switch (input.Length){
-					case 6:
-						if(input.SequenceEqual("Export".AsSpan())){
-							result = thisEnum.Export; return true;
-						}
-						if(input.SequenceEqual("Search".AsSpan())){
-							result = thisEnum.Search; return true;
-						}
-						break;
-					case 7:
-						if(input.SequenceEqual("Sharing".AsSpan())){
-							result = thisEnum.Sharing; return true;
-						}
-						if(input.SequenceEqual("Unknown".AsSpan())){
-							result = thisEnum.Unknown; return true;
-						}
-						break;
-					
-				}
-				
-			}
-			else if (input.Length <= 7) {
-				global::System.Span<char> upper = stackalloc char[7];
-				global::FancyEnumGenerator.Generated.FancyEnumParsingHelpers.ToUpperInvariant(input, upper);
-				CharSpan upperInput = upper.Slice(0, input.Length);
-				switch (input.Length){
-					case 6:
-						if(upperInput.SequenceEqual("EXPORT".AsSpan())){
-							result = thisEnum.Export; return true;
-						}
-						if(upperInput.SequenceEqual("SEARCH".AsSpan())){
-							result = thisEnum.Search; return true;
-						}
-						break;
-					case 7:
-						if(upperInput.SequenceEqual("SHARING".AsSpan())){
-							result = thisEnum.Sharing; return true;
-						}
-						if(upperInput.SequenceEqual("UNKNOWN".AsSpan())){
-							result = thisEnum.Unknown; return true;
-						}
-						break;
-					
-				}
-				
-			}
-			result = default;
-			return false;
-		}
+		public static bool TryParseFancy(CharSpan input, bool ignoreCase, out global::FlagWithObsolete result) => ignoreCase ? TryParseFancyCaseInsensitive(input, out result) : TryParseFancyCaseSensitive(input, out result);
 		/// <summary><c>TryParseFancy</c>, returning <c>Unknown</c> instead of failing.</summary>
 		/// <param name="input">The text to parse.</param>
 		public static global::FlagWithObsolete ParseOrUnknown(CharSpan input) => thisEnum.TryParseFancy(input, out var result) ? result : thisEnum.Unknown;
@@ -314,6 +265,70 @@ public static partial class FlagWithObsoleteFancyEnumExtensions {
 		/// <summary>Every declared member except the Unknown member and any marked <c>ExcludeFromValues</c>, in numeric order, as a read-only span over static data in the assembly: no copy, no allocation. A ref struct, so it can't be stored in a field or kept across an <c>await</c>. Set <c>ValuesType</c> to <c>InlineArray</c> or <c>StaticCollection</c> for a storable collection.</summary>
 		public static global::System.ReadOnlySpan<global::FlagWithObsolete> Values => [thisEnum.Search, thisEnum.Export, thisEnum.Sharing];
 		#endif
+	}
+	private static bool TryParseFancyCaseSensitive(CharSpan input, out global::FlagWithObsolete result) {
+		ulong hash0;
+		switch (input.Length){
+			case 6:
+				hash0 = FancyEnumParsingHelpers.PackAscii6(input, 0, false);
+				switch (hash0){
+					// "Search"
+					case 114776330036563UL:
+						result = thisEnum.Search; return true;
+					// "Export"
+					case 128034844735557UL:
+						result = thisEnum.Export; return true;
+					
+				}
+				break;
+			case 7:
+				hash0 = FancyEnumParsingHelpers.PackAscii7(input, 0, false);
+				switch (hash0){
+					// "Sharing"
+					case 29113321770805331UL:
+						result = thisEnum.Sharing; return true;
+					// "Unknown"
+					case 31093567915781717UL:
+						result = thisEnum.Unknown; return true;
+					
+				}
+				break;
+			
+		}
+		result = default;
+		return false;
+	}
+	private static bool TryParseFancyCaseInsensitive(CharSpan input, out global::FlagWithObsolete result) {
+		ulong hash0;
+		switch (input.Length){
+			case 6:
+				hash0 = FancyEnumParsingHelpers.PackAscii6(input, 0, true);
+				switch (hash0){
+					// "SEARCH"
+					case 79453980018003UL:
+						result = thisEnum.Search; return true;
+					// "EXPORT"
+					case 92712494716997UL:
+						result = thisEnum.Export; return true;
+					
+				}
+				break;
+			case 7:
+				hash0 = FancyEnumParsingHelpers.PackAscii7(input, 0, true);
+				switch (hash0){
+					// "SHARING"
+					case 20070800166045779UL:
+						result = thisEnum.Sharing; return true;
+					// "UNKNOWN"
+					case 22051046311022165UL:
+						result = thisEnum.Unknown; return true;
+					
+				}
+				break;
+			
+		}
+		result = default;
+		return false;
 	}
 	/// <summary>The number of distinct declared values, including the Unknown member (members sharing a numeric value count once). A compile-time constant, for where C# requires one (<c>const</c> fields, attribute arguments, <c>case</c> labels); the same value is also a static extension property on the enum.</summary>
 	public const int Length = 4;

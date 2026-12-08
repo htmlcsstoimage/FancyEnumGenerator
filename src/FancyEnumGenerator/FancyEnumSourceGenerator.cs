@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -67,6 +68,11 @@ public sealed partial class FancyEnumSourceGenerator : IIncrementalGenerator
         };
     }
 
+    /// <summary>Tracking names for the pipeline's per-enum and per-member-set steps, so tests can check they're cached (IncrementalTests uses these strings).</summary>
+    private const string ModelsStepName = "FancyEnumModels";
+    private const string MemberSetShapesStepName = "FancyEnumMemberSetShapes";
+    private const string EmitStepName = "FancyEnumEmit";
+
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
         context.RegisterPostInitializationOutput(static postInitializationContext => postInitializationContext.AddSource("FancyEnumParsingHelpers.cs", EmitParserHelpers()));
@@ -81,7 +87,8 @@ public sealed partial class FancyEnumSourceGenerator : IIncrementalGenerator
                 static (node, _) => node is ClassDeclarationSyntax,
                 static (attributeContext, _) => attributeContext)
             .Combine(wellKnownTypes)
-            .Select(static (pair, _) => BuildMemberSetShape((INamedTypeSymbol)pair.Left.TargetSymbol, pair.Right));
+            .Select(static (pair, _) => BuildMemberSetShape((INamedTypeSymbol)pair.Left.TargetSymbol, pair.Right))
+            .WithTrackingName(MemberSetShapesStepName);
         context.RegisterSourceOutput(memberSetShapes, static (sourceContext, shape) =>
         {
             foreach (var diagnostic in shape.Diagnostics)
@@ -96,23 +103,52 @@ public sealed partial class FancyEnumSourceGenerator : IIncrementalGenerator
                 static (node, _) => node is EnumDeclarationSyntax,
                 static (attributeContext, _) => attributeContext)
             .Combine(configOptions.Combine(wellKnownTypes).Combine(knownShapes))
-            .Select(static (pair, _) => Extract((INamedTypeSymbol)pair.Left.TargetSymbol, pair.Left.Attributes[0], pair.Right.Left.Left, pair.Right.Left.Right, pair.Right.Right));
+            .Select(static (pair, _) => Extract((INamedTypeSymbol)pair.Left.TargetSymbol, pair.Left.Attributes[0], pair.Right.Left.Left, pair.Right.Left.Right, pair.Right.Right))
+            .WithTrackingName(ModelsStepName);
 
         // Only HENUM017 needs to know the target: the generated code itself stays target-independent, with #if blocks.
         var targetFeatures = context.ParseOptionsProvider.Select(static (options, _) => TargetFeatures.From(options.PreprocessorSymbolNames));
-        context.RegisterSourceOutput(models.Combine(targetFeatures).Select(static (pair, _) => Emit(pair.Left, pair.Right)), static (sourceContext, result) => WriteResult(sourceContext, result));
+        // Source comes from each model without its locations, so an edit that only moves an enum (typing above it in
+        // its file) leaves the source cached. Diagnostics need positions, so they're reported separately: extraction's
+        // from the full models, and emit's resolved against them. That step reruns on such edits, but only matches up
+        // a handful of diagnostics.
+        var emitted = models.Select(static (model, _) => model.WithoutLocations())
+            .Combine(targetFeatures)
+            .Select(static (pair, _) => Emit(pair.Left, pair.Right))
+            .WithTrackingName(EmitStepName);
+        context.RegisterSourceOutput(emitted, static (sourceContext, result) =>
+        {
+            if (!string.IsNullOrWhiteSpace(result.SourceCode))
+            {
+                sourceContext.AddSource(result.FileName!, result.SourceCode);
+            }
+        });
+        var emitDiagnostics = emitted
+            .Where(static result => result.Diagnostics.Count > 0)
+            .Select(static (result, _) => (result.EnumName, result.Diagnostics))
+            .Collect();
+        context.RegisterSourceOutput(models.Collect().Combine(emitDiagnostics), static (sourceContext, pair) => ReportDiagnostics(sourceContext, pair.Left, pair.Right));
     }
 
-    private static void WriteResult(SourceProductionContext sourceContext, GenResult result)
+    private static void ReportDiagnostics(SourceProductionContext sourceContext, ImmutableArray<EnumModel> models, ImmutableArray<(string EnumName, EquatableArray<DiagnosticInfo> Diagnostics)> emitDiagnostics)
     {
-        if (string.IsNullOrWhiteSpace(result.SourceCode) == false)
+        foreach (var model in models)
         {
-            sourceContext.AddSource(result.FileName!, result.SourceCode);
-        }
-
-        foreach (var diagnostic in result.Diagnostics)
-        {
-            sourceContext.ReportDiagnostic(diagnostic.ToDiagnostic());
+            foreach (var diagnostic in model.Diagnostics)
+            {
+                sourceContext.ReportDiagnostic(diagnostic.ToDiagnostic());
+            }
+            foreach (var (enumName, diagnostics) in emitDiagnostics)
+            {
+                if (enumName.Length == 0 || !string.Equals(enumName, model.FullyQualifiedName, StringComparison.Ordinal))
+                {
+                    continue;
+                }
+                foreach (var diagnostic in diagnostics)
+                {
+                    sourceContext.ReportDiagnostic((diagnostic with { Location = model.ResolveLocation(diagnostic.Location) }).ToDiagnostic());
+                }
+            }
         }
     }
 
@@ -364,13 +400,15 @@ public sealed partial class FancyEnumSourceGenerator : IIncrementalGenerator
             CreateTryFormat = ResolveBoolOption(enumAttribute, assemblyDefaults, globalOptions, nameof(FancyEnumAttribute.CreateTryFormat), false),
             CreateByteParsing = ResolveBoolOption(enumAttribute, assemblyDefaults, globalOptions, nameof(FancyEnumAttribute.CreateByteParsing), false),
             CreateIsValidPrefix = ResolveBoolOption(enumAttribute, assemblyDefaults, globalOptions, nameof(FancyEnumAttribute.CreateIsValidPrefix), false),
+            NoHashedParsing = ResolveBoolOption(enumAttribute, assemblyDefaults, globalOptions, nameof(FancyEnumAttribute.NoHashedParsing), false),
             ParseCaseSensitive = ResolveBoolOption(enumAttribute, assemblyDefaults, globalOptions, nameof(FancyEnumAttribute.ParseCaseSensitive), true),
             GenerateParseMethods = ResolveBoolOption(null, assemblyDefaults, globalOptions, nameof(FancyEnumDefaultsAttribute.GenerateParseMethods), true),
             UseGeneratedFileSuffix = ResolveBoolOption(null, assemblyDefaults, globalOptions, nameof(FancyEnumDefaultsAttribute.UseGeneratedFileSuffix), true),
             IsFlags = isFlags,
             Members = members.ToEquatableArray(),
             MappingSettings = mappingSettings.ToEquatableArray(),
-            Diagnostics = diagnostics.ToEquatableArray()
+            Diagnostics = diagnostics.ToEquatableArray(),
+            HasUnsupportedContainer = diagnostics.Any(static diagnostic => diagnostic.Descriptor == EnumGeneratorDiagnostics.UnsupportedEnumContainer)
         };
     }
 

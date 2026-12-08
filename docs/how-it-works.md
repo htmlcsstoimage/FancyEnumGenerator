@@ -9,7 +9,7 @@ output, browse [`examples/FancyEnumGenerator.Examples/Generated/`](../examples/F
 
 Parsing is where most of the design work went, because it's where naive approaches are slowest: the BCL's
 `Enum.TryParse` searches the names one by one, so it gets slower as the enum grows. On a 200-member enum it takes about
-275 ns for a hit and 488 ns for a miss (see [benchmarks](benchmarks.md)).
+307 ns for a hit and 588 ns for a miss (see [benchmarks](benchmarks.md)).
 
 ### What gets parsed
 
@@ -26,109 +26,145 @@ Before any code is generated, the tokens are cleaned up:
 
 ### Choosing a strategy
 
-The strategy depends on how many tokens there are and whether the input is text (`ReadOnlySpan<char>`) or UTF-8
-(`ReadOnlySpan<byte>`).
+The same strategy is used whether the input is text (`ReadOnlySpan<char>`) or UTF-8 (`ReadOnlySpan<byte>`); only how
+many tokens there are decides it.
 
-| Tokens | Text | UTF-8 |
-|---|---|---|
-| Fewer than 4 | Compare each token directly | Compare each token directly |
-| 4 or more | Switch on length, then one small `switch` of string constants per length | Switch on length, then `switch` on the first 8 bytes packed into a `ulong` |
+| Tokens | Strategy |
+|---|---|
+| Fewer than 4 | Compare each token directly |
+| 4 or more | Switch on length, then `switch` on the input's first 8 characters packed into a `ulong` |
+| More than 8 of one length | That length hashes its packed input into a jump table instead ([hashed lengths](#hashed-lengths)) |
 
 **Direct comparison** is `SequenceEqual` (or `Equals(..., OrdinalIgnoreCase)` when ignoring case), one token after
 another. With three or fewer tokens nothing beats it, and the code reads exactly as you'd write it by hand.
 
-### Text: length, then the compiler's string switch
+### Packed ASCII
 
-For 4 or more tokens, the public method switches only on `input.Length`. For each length:
+The approach is inspired by
+[StackExchange.Redis's `AsciiHash`](https://github.com/StackExchange/StackExchange.Redis/blob/main/eng/StackExchange.Redis.Build/AsciiHash.md).
+The public method is a one-liner that calls `TryParseFancyCaseSensitive` or `TryParseFancyCaseInsensitive`, private
+methods with one parser each. Small enough to inline, it costs nothing, and where `ignoreCase` is a constant (as in the
+overload without it) the branch disappears. Each of those switches on `input.Length`. Per length:
 
-- **4 or fewer tokens:** compared right there in the `case`, since a `switch` would only add a method call.
-- **More than 4:** the `case` calls a small private helper, and the helper is a plain `switch` over that length's
-  tokens as string constants:
+1. Pack the input's first 8 characters (or bytes), one byte each, into a `ulong`: `hash0`.
+2. `switch (hash0)` over the tokens' first 8 characters, packed the same way by the generator at compile time. The
+   compiler turns a `switch` over `ulong` constants into a binary search, so about 6 comparisons tell 40 names apart.
+3. Tokens that share their first 8 characters share a `case`, and are told apart by the rest of the input, packed and
+   compared 8 characters at a time (`hash1`, then any further 8).
+
+From `HttpHeader`, the 12-character tokens, ignoring case, as generated with
+[`NoHashedParsing`](settings.md#nohashedparsing). There are 12 of them, so by default this length is
+[hashed](#hashed-lengths) instead, but a length with 8 or fewer names looks just like this. That includes the wire name `Content-Type` and the member
+names `SecFetchDest`, `SecFetchMode`, and so on. Those four start with the same 8 characters (`SECFETCH`, upper-cased),
+so they share a case. The generator writes each constant's text in a comment above it:
 
 ```csharp
-private static bool TryParseFancy__Exact14(CharSpan input, out global::HttpHeader result) {
-    switch (input) {
-        case "Accept-Charset":
-            result = thisEnum.AcceptCharset; return true;
-        case "Content-Length":
-            result = thisEnum.ContentLength; return true;
+private static bool TryParseFancyCaseInsensitive(ReadOnlySpan<char> input, out HttpHeader result) {
+    ulong hash0;
+    ulong hash1;
+    switch (input.Length) {
         // ...
+        case 12:
+            hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
+            switch (hash0) {
+                // "CONTENT-"
+                case 3266321689424580419UL:
+                    // ..."TYPE"
+                    if (FancyEnumParsingHelpers.PackAscii4(input, 8, true) == 1162893652UL) { result = thisEnum.ContentType; return true; }
+                    break;
+                // "SECFETCH"
+                case 5207098250678715731UL:
+                    hash1 = FancyEnumParsingHelpers.PackAscii4(input, 8, true);
+                    // ..."DEST"
+                    if (hash1 == 1414743364UL) { result = thisEnum.SecFetchDest; return true; }
+                    // ..."MODE"
+                    if (hash1 == 1162104653UL) { result = thisEnum.SecFetchMode; return true; }
+                    // ...
+                    break;
+            }
+            break;
     }
     result = default;
     return false;
 }
+// TryParseFancyCaseSensitive is the same, with the exact-case constants.
 ```
 
-We leave the matching itself to Roslyn on purpose. The C# compiler lowers a `switch` over many string constants on a
-span into a check on one well-chosen character position followed by a single full comparison, so a lookup costs
-about the same however many names there are. A miss usually fails the length check or the character check without
-comparing any string at all.
+**Packing is cheap.** There's one small helper per width, `PackAscii1` to `PackAscii8`, each with exactly the reads
+that width needs, so the JIT inlines every call. (One general helper, branching on its width, was measured first: it
+was too big to inline at dozens of call sites in one parser, and the calls cost more than packing saved.) For UTF-8,
+8 bytes are one load. For text on .NET 8+, 8 characters are one 16-byte vector
+load, an ASCII check, and a narrowing of each character to its low byte; older targets read 4 characters at a time and
+narrow them with shifts. Long tokens cost little more: the binary search uses only the first 8 characters, and the
+rest of a candidate is confirmed 8 at a time.
 
-**Why one helper per length, not one big `switch`?** One big switch was tried first and measured. On a 200-member enum
-it got about 3x *slower* than the previous approach: 139 ns for a hit, and 111 ns even for a miss. Every string case
-leaves a span temporary in the method's frame. Past the number of locals the JIT can track, it zero-initializes all
-of them in the method prologue, on every call, whatever the input. Splitting by length keeps each method small, and
-brought the same benchmark to 8 ns.
+**Ignoring case costs almost nothing.** The 8 packed characters are upper-cased at once, with a few arithmetic
+operations and no branches, and compared against constants that were upper-cased at compile time. There's no
+upper-cased copy of the input.
 
-The same limit caps the inlining: at most 32 direct comparisons are inlined per length dispatch, and anything past
-that gets a helper regardless of size. That covers an enum with many distinct name lengths, each holding only a few
-names.
+**Non-ASCII.** Only ASCII packs. A token with any other character is compared directly: ignoring case, with
+`OrdinalIgnoreCase` for text, and case-sensitively for UTF-8. Packing non-ASCII text returns a value no token packs
+to, so it simply doesn't match an ASCII token. That's exactly `OrdinalIgnoreCase`, which never equates a non-ASCII
+character with an ASCII one (not `ı` with `I`, `ſ` with `S`, or the Kelvin sign with `K`), so the small and large
+parsers agree, with each other and with `Enum.TryParse`.
 
-**Ignoring case** reuses the same machinery. The input is upper-cased into a stack buffer, sized to the longest token
-(or a heap array if some token is absurdly long, over 256 characters). It then goes through the same length dispatch,
-into helpers over upper-cased constants. Invariant upper-casing, character by character, is exactly the mapping
-`StringComparison.OrdinalIgnoreCase` compares with, so `"CAFÉ"` matches `Café`, the same as on the direct path.
+**Why not the compiler's string `switch`?** Text parsing used one in 0.2 and earlier: a `switch (input)` over string constants
+per length. With a few cases per length, Roslyn checks one well-chosen character and compares once, which is fast. But
+past a few dozen same-length cases (the 200-member benchmark enum has 87 names of length 11) it switches to hashing the
+whole input, character by character, and it needed the input upper-cased into a buffer first to ignore case. Packing
+measured about 2–3x faster on the large enum, and ignoring case about 3x faster. With hashed lengths on top, against
+0.2: the large enum parses in 3.8 ns instead of 7.5, and ignoring case takes 3.3 ns instead of 8.4.
 
-### UTF-8: packed ASCII
+### Hashed lengths
 
-A `switch` can't match `u8` literals, because they aren't compile-time constants, so UTF-8 needs its own scheme. The
-approach is inspired by
-[StackExchange.Redis's `AsciiHash`](https://github.com/StackExchange/StackExchange.Redis/blob/main/eng/StackExchange.Redis.Build/AsciiHash.md).
-Per input length:
+A binary search is fast when inputs are predictable, but with varied input each of its comparisons is a branch the CPU
+can guess wrong, and tokens sharing a long prefix (`SettingsPage001` to `SettingsPage100`) share one `case` and are
+then checked one by one. So when more than 8 tokens have the same length, that length hashes instead:
 
-1. Pack the input's first 8 bytes into a `ulong` (`hash0`), and bytes 8 to 15 into another (`hash1`) if any token is
-   longer than 8.
-2. `switch (hash0)` over the tokens' packed first 8 bytes, which the generator computes at compile time. The compiler
-   turns a `switch` over `ulong` constants into a binary search, so about 6 comparisons to tell 40 names apart.
-3. Tokens that share their first 8 bytes share a `case`, and are told apart by `hash1`, then by a direct comparison of
-   anything past 16 bytes.
+1. Pack as many leading 8-character windows as it takes to tell the tokens apart (`window0`, `window1`, ...).
+2. Fold them into one `ulong` (each window shifted left by its index, XORed), multiply by a constant, and keep the top
+   bits as a slot number.
+3. `switch` on the slot. The slots run from 0 with none missing (the empty ones are listed together), so the compiler
+   emits a jump table: one indirect jump, wherever the input falls.
+4. Compare the one, two, or three tokens in that slot in full, window by window.
 
-From `HttpHeader`, the 12-byte tokens. That includes the wire name `Content-Type` and the member names `SecFetchDest`,
-`SecFetchMode`, and so on. Those four start with the same 8 bytes (`SECFETCH`, upper-cased), so they share a case:
+A hash with no collisions at all would need a table of about n² slots (the birthday problem). The generator aims
+instead for a table about twice the token count with at most 3 tokens a slot, trying a fixed sequence of multipliers
+(so the output is the same on every build) and keeping the one with the fewest collisions. Usually it finds one with
+none. If no multiplier it tries gets every slot to 3 or fewer, that length keeps the binary search. A comment above the
+switch says what it found:
 
 ```csharp
-case 12: {
-    var hash0 = FancyEnumParsingHelpers.PackAscii(input, 0, ignoreCase);
-    var hash1 = FancyEnumParsingHelpers.PackAscii(input, 8, ignoreCase);
-    if (ignoreCase) {
-        switch (hash0) {
-            case 3266321689424580419UL:                   // "CONTENT-"
-                if (hash1 == 1162893652UL) { result = thisEnum.ContentType; return true; }   // "TYPE"
-                break;
-            case 5207098250678715731UL:                   // "SECFETCH"
-                if (hash1 == 1414743364UL) { result = thisEnum.SecFetchDest; return true; }   // "DEST"
-                if (hash1 == 1162104653UL) { result = thisEnum.SecFetchMode; return true; }
-                if (hash1 == 1163151699UL) { result = thisEnum.SecFetchSite; return true; }
-                if (hash1 == 1380275029UL) { result = thisEnum.SecFetchUser; return true; }
-                break;
-            // ...
-        }
+case 15:
+{
+    // Hashed: 100 candidates in 256 slots, at most 1 per slot.
+    var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
+    var window1 = FancyEnumParsingHelpers.PackAscii7(input, 8, false);
+    switch ((int)(((window0 ^ (window1 << 1)) * 0x...UL) >> 56)) {
+        // "SettingsPage042"
+        case 0:
+            if (window0 == ...UL && window1 == ...UL) { result = thisEnum.SettingsPage042; return true; }
+            break;
+        // ...
     }
-    else { /* the same, with the exact-case constants */ }
-    break;
 }
+break;
 ```
 
-Ignoring case costs nothing extra: the input's `a`–`z` bytes are upper-cased while packing, and compared against
-constants that were upper-cased at compile time. Tokens containing non-ASCII characters can't be packed, so they're
-compared directly, and case-sensitively.
+On the 100 `SettingsPage` names with varied input, that's about 4.7 ns a parse against 20.7 ns for the binary search.
+The cut-off of 8 was measured: on the 25-member benchmark enum, hashing its 16 names of length 11 made varied input
+24% faster (5.7 → 4.3 ns) and no single-input case slower, while also hashing its 6 names of length 10 gained nothing.
+[`NoHashedParsing`](settings.md#nohashedparsing) turns it off.
+
+**Very large enums.** Above 256 tokens, each length gets its own private method per case mode, so no single method
+gets big enough for the JIT to stop optimizing it.
 
 ### Why not a dictionary?
 
 Enums.NET looks names up in a dictionary it builds, once per enum type, the first time you use it. That's a good
-general-purpose design and very consistent: about 11–14 ns for a hit or a miss at any size. A compiled `switch` does
-better on both ends. There's no runtime cache to build or keep in memory, and nothing to hash: a miss usually ends at
-the length check, which costs about 2–3 ns on a 25-member enum. The price is code size in your assembly; see
+general-purpose design and very consistent: about 13–17 ns for a hit or a miss at any size. A compiled `switch` does
+better on both ends. There's no runtime cache to build or keep in memory, and no hashing: a miss usually ends at
+the length check, which costs about 1 ns on a 25-member enum. The price is code size in your assembly; see
 [Footprint](../README.md#footprint).
 
 ### `IsValidPrefixFancy`

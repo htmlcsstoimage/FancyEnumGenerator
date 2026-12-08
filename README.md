@@ -11,10 +11,10 @@ A Roslyn incremental source generator that turns a plain C# enum into a fast, al
   attribute and the generator writes both directions. Add a member and there's no `case` to forget.
 - **Fast.** Generated `ToStringFancy`/`TryParseFancy` are plain `switch` expressions over the underlying primitive, with
   no reflection and no boxing. In the [benchmarks](https://github.com/htmlcsstoimage/FancyEnumGenerator/blob/main/docs/benchmarks.md) on .NET 10:
-  - Parsing a name takes 3.6 ns against `Enum.Parse`'s 46 ns on a 25-member enum, and 7.5 ns against 264 ns on a
-    200-member one. A miss costs the same as a hit.
-  - `ToStringFancy()` returns a string literal: under 1 ns and nothing allocated, where `ToString()` takes 6.9 ns and 24 B.
-  - Parsing from a `[Description]` takes 2.8 ns, against 6.1 µs and 3.4 KB for the usual reflection.
+  - Parsing a name takes 2.2 ns against `Enum.Parse`'s 47 ns on a 25-member enum, and 3.8 ns against 307 ns on a
+    200-member one. A miss costs about the same as a hit, and it stays fast on a shuffled mix of inputs (6.1 ns).
+  - `ToStringFancy()` returns a string literal: under 1 ns and nothing allocated, where `ToString()` takes 7.5 ns and 24 B.
+  - Parsing from a `[Description]` takes 2.4 ns, against 7.1 µs and 3.4 KB for the usual reflection.
   - Nothing is built at runtime by default: no static caches and no first-call cost ([Footprint](#footprint)).
 - Works with public and internal enums, nested types, `[Flags]` enums, and any underlying numeric type.
 
@@ -155,7 +155,7 @@ Each can be set in three places. For each setting, the first of these that sets 
 
 **[Full settings reference](https://github.com/htmlcsstoimage/FancyEnumGenerator/blob/main/docs/settings.md):** every
 setting in detail, with its effects on the generated code, interactions, and diagnostics. It also covers the rest:
-`NoInlineArray`, `CreateIsValidPrefix`, `DefaultToStringCustomField`, the assembly-only `GenerateParseMethods` and
+`NoInlineArray`, `CreateIsValidPrefix`, `NoHashedParsing`, `DefaultToStringCustomField`, the assembly-only `GenerateParseMethods` and
 `UseGeneratedFileSuffix`, and the settings for field mappings, members, and member sets.
 
 ## Advanced
@@ -319,12 +319,13 @@ and which libraries each one compares, are in [docs/benchmarks.md](https://githu
 
 | | BCL | FancyEnum | NetEscapades | Enums.NET |
 |---|--:|--:|--:|--:|
-| `ToString` | 6.9 ns, 24 B | <1 ns | <1 ns | <1 ns |
-| Parse, hit (25 members) | 46.0 ns | 3.6 ns | 36.3 ns | 14.9 ns |
-| Parse, hit (200 members) | 263.7 ns | 7.5 ns | 227.4 ns | 14.2 ns |
-| Parse, miss (200 members) | 485.5 ns | 7.3 ns | 351.3 ns | 13.1 ns |
-| Parse, ignoring case | 56.6 ns | 8.4 ns | 47.5 ns | 17.1 ns |
-| Parse from `[Description]` | 6.1 µs, 3.4 KB (reflection) | 2.8 ns | | |
+| `ToString` | 7.5 ns, 24 B | <1 ns | <1 ns | <1 ns |
+| Parse, hit (25 members) | 46.7 ns | 2.2 ns | 38.5 ns | 14.7 ns |
+| Parse, hit (200 members) | 306.6 ns | 3.8 ns | 257.3 ns | 13.8 ns |
+| Parse, miss (200 members) | 588.4 ns | 5.4 ns | 373.3 ns | 13.6 ns |
+| Parse, shuffled inputs (200 members) | 296.9 ns | 6.1 ns | 252.6 ns | 13.4 ns |
+| Parse, ignoring case | 69.0 ns | 3.3 ns | 54.1 ns | 24.4 ns |
+| Parse from `[Description]` | 7.1 µs, 3.4 KB (reflection) | 2.4 ns | | |
 
 Nothing here allocates except where noted.
 
@@ -336,8 +337,8 @@ Nothing here allocates except where noted.
   created once.
 - **Code size, in exchange.** The generated code is compiled into your assembly. In a release build that's about 6 KB
   for a 25-member enum with default settings, about 10 KB with UTF-8 parsing, `TryFormat` and a cached collection
-  all on, and about 36 KB for a 200-member enum. Much of that is parsing: exact and case-insensitive lookups each get
-  their own set of `switch` cases. On top of that comes about 1.5 KB of shared parsing helpers, once per assembly. The
+  all on, and about 32 KB for a 200-member enum. Much of that is parsing: exact and case-insensitive lookups each get
+  their own set of `switch` cases. On top of that comes about 4 KB of shared parsing helpers, once per assembly. The
   BCL and reflection-based libraries add no code to your assembly; instead they build their caches at runtime.
 
 ## Acknowledgements

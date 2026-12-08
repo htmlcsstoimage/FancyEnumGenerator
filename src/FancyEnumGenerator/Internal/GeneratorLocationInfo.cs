@@ -12,6 +12,16 @@ internal readonly record struct GeneratorLocationInfo(
     int EndLine,
     int EndColumn)
 {
+    /// <summary>
+    /// Set instead of a position in the models code generation sees (see <see cref="EnumModel.WithoutLocations"/>):
+    /// what this points at (the enum, one of its members, or a mapping), resolved to a position only when a diagnostic
+    /// is reported. Positions shift whenever text above them changes; keeping them out of those models keeps the
+    /// generated source cached through such edits.
+    /// </summary>
+    public string? Reference { get; init; }
+
+    public static GeneratorLocationInfo ReferenceTo(string reference) => new(null, 0, 0, 0, 0, 0, 0) { Reference = reference };
+
     public static GeneratorLocationInfo? FromLocation(Location? location)
     {
         if (location is null || location == Location.None || !location.IsInSource)
@@ -33,6 +43,10 @@ internal readonly record struct GeneratorLocationInfo(
 
     public Location ToLocation()
     {
+        if (Reference is not null)
+        {
+            return Location.None;
+        }
         return Location.Create(
             FilePath ?? string.Empty,
             new TextSpan(Start, Length),

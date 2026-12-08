@@ -22,6 +22,7 @@ internal sealed record EnumModel
     public bool CreateTryFormat { get; init; }
     public bool CreateByteParsing { get; init; }
     public bool CreateIsValidPrefix { get; init; }
+    public bool NoHashedParsing { get; init; }
     public bool ParseCaseSensitive { get; init; } = true;
     public bool GenerateParseMethods { get; init; } = true;
     public bool UseGeneratedFileSuffix { get; init; } = true;
@@ -29,6 +30,54 @@ internal sealed record EnumModel
     public EquatableArray<EnumMemberModel> Members { get; init; }
     public EquatableArray<MappingSettingsModel> MappingSettings { get; init; }
     public EquatableArray<DiagnosticInfo> Diagnostics { get; init; }
+    /// <summary>Whether an unsupported container (HENUM007) means no source can be generated for this enum.</summary>
+    public bool HasUnsupportedContainer { get; init; }
+
+    private const string EnumReference = "enum";
+    private static string MemberReference(string name) => "member:" + name;
+    private static string MappingReference(string fieldName) => "mapping:" + fieldName;
+
+    /// <summary>
+    /// This model as code generation sees it: every location replaced by a reference to what it points at, and the
+    /// extraction diagnostics left out (they're reported from the full model). Typing above an enum moves its locations
+    /// but leaves this equal, so its source isn't regenerated. <see cref="ResolveLocation"/> turns references back
+    /// into positions.
+    /// </summary>
+    public EnumModel WithoutLocations() => this with
+    {
+        Location = GeneratorLocationInfo.ReferenceTo(EnumReference),
+        Members = Members.Select(static member => member with { Location = GeneratorLocationInfo.ReferenceTo(MemberReference(member.Name)) }).ToEquatableArray(),
+        MappingSettings = MappingSettings.Select(static settings => settings with { Location = GeneratorLocationInfo.ReferenceTo(MappingReference(settings.FieldName)) }).ToEquatableArray(),
+        Diagnostics = default,
+    };
+
+    /// <summary>The position a reference from <see cref="WithoutLocations"/> stands for in this (full) model.</summary>
+    public GeneratorLocationInfo? ResolveLocation(GeneratorLocationInfo? location)
+    {
+        if (location?.Reference is not { } reference)
+        {
+            return location;
+        }
+        if (reference == EnumReference)
+        {
+            return Location;
+        }
+        foreach (var member in Members)
+        {
+            if (reference == MemberReference(member.Name))
+            {
+                return member.Location;
+            }
+        }
+        foreach (var settings in MappingSettings)
+        {
+            if (reference == MappingReference(settings.FieldName))
+            {
+                return settings.Location;
+            }
+        }
+        return Location;
+    }
 }
 
 internal sealed record EnumMemberModel

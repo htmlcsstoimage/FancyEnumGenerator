@@ -62,6 +62,164 @@ public class ParsingTests
         }
     }
 
+    public static IEnumerable<TheoryDataRow<PackWidths>> PackWidthMembers => Enum.GetValues<PackWidths>().Select(static member => new TheoryDataRow<PackWidths>(member));
+
+    /// <summary>
+    /// Every token of <see cref="PackWidths"/>, in any case, and every edit that flips the case bit (0x20) of a
+    /// non-letter or swaps in a non-ASCII character: those must parse to exactly the member that token belongs to
+    /// (case-insensitively), or fail. A packed-ASCII upper-casing that folded '`' onto '@' would break this.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(PackWidthMembers))]
+    public void PackedAsciiPartialWordsAndCaseBitPunctuation(PackWidths member)
+    {
+        var tokens = Enum.GetValues<PackWidths>()
+            .SelectMany(static value => new[] { (Token: value.ToString(), Value: value), (Token: value.ToStringFancy(), Value: value) })
+            .DistinctBy(static pair => pair.Token, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(static pair => pair.Token, static pair => pair.Value, StringComparer.OrdinalIgnoreCase);
+        foreach (var token in new[] { member.ToString(), member.ToStringFancy() })
+        {
+            foreach (var input in new[] { token, token.ToUpperInvariant(), token.ToLowerInvariant() })
+            {
+                Assert.True(PackWidths.TryParseFancy(Encoding.UTF8.GetBytes(input), out var fromBytes), input);
+                Assert.Equal(member, fromBytes);
+                Assert.True(PackWidths.TryParseFancy(input, out var fromChars), input);
+                Assert.Equal(member, fromChars);
+            }
+            for (var index = 0; index < token.Length; index++)
+            {
+                var chars = token.ToCharArray();
+                var edits = new List<string>();
+                if (!char.IsAsciiLetter(chars[index]))
+                {
+                    chars[index] = (char)(chars[index] ^ 0x20);
+                    edits.Add(new string(chars));
+                }
+                chars[index] = 'é';
+                edits.Add(new string(chars));
+                foreach (var edit in edits)
+                {
+                    var parsed = PackWidths.TryParseFancy(Encoding.UTF8.GetBytes(edit), out var result);
+                    if (tokens.TryGetValue(edit, out var expected))
+                    {
+                        Assert.True(parsed, edit);
+                        Assert.Equal(expected, result);
+                    }
+                    else
+                    {
+                        Assert.False(parsed, edit);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Hashed and unhashed parsers agree with an ordinal oracle, as text and UTF-8, exact and ignoring case: on every
+    /// name, and on every one-character edit of one (case flipped, 'é', or the next character), which lands in some other
+    /// slot or in the same one with a different window.
+    /// </summary>
+    [Fact]
+    public void HashedParsersMatchExactlyLikeOrdinal()
+    {
+        Assert.Equal(Enum.GetNames<Hashed>(), Enum.GetNames<Unhashed>());
+        var names = Enum.GetNames<Hashed>();
+        var inputs = new List<string>(names);
+        foreach (var name in names)
+        {
+            for (var index = 0; index < name.Length; index++)
+            {
+                foreach (var replacement in new[] { (char)(name[index] ^ 0x20), 'é', (char)(name[index] + 1) })
+                {
+                    var chars = name.ToCharArray();
+                    chars[index] = replacement;
+                    inputs.Add(new string(chars));
+                }
+            }
+            inputs.Add(name.ToLowerInvariant());
+            inputs.Add(name.ToUpperInvariant());
+        }
+        foreach (var input in inputs)
+        {
+            var bytes = Encoding.UTF8.GetBytes(input);
+            foreach (var ignoreCase in new[] { false, true })
+            {
+                var comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+                var expected = names.FirstOrDefault(name => string.Equals(name, input, comparison));
+                var label = $"{input} (ignoreCase: {ignoreCase})";
+                Assert.Equal(expected is not null, Hashed.TryParseFancy(input, ignoreCase, out var text));
+                Assert.Equal(expected is not null, Hashed.TryParseFancy(bytes, ignoreCase, out var utf8));
+                Assert.Equal(expected is not null, Unhashed.TryParseFancy(input, ignoreCase, out var unhashedText));
+                Assert.Equal(expected is not null, Unhashed.TryParseFancy(bytes, ignoreCase, out var unhashedUtf8));
+                if (expected is not null)
+                {
+                    Assert.True(expected == text.ToString() && expected == utf8.ToString(), label);
+                    Assert.True(expected == unhashedText.ToString() && expected == unhashedUtf8.ToString(), label);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Ignoring case means <see cref="StringComparison.OrdinalIgnoreCase"/>, as in the small-enum parser and
+    /// <c>Enum.TryParse</c>, and that never equates a non-ASCII character with an ASCII one: not 'ı' with 'I', 'ſ' with
+    /// 'S' (though invariant upper-casing maps it there) or the Kelvin sign with 'K'. So swapping any of those into an
+    /// ASCII name must never match, at any position, while non-ASCII names still match ignoring case.
+    /// </summary>
+    [Fact]
+    public void IgnoringCaseMatchesExactlyLikeOrdinalIgnoreCase()
+    {
+        CheckAgainstOrdinalIgnoreCase(Enum.GetValues<Station>().Select(static value => value.ToStringFancy()), static (string input, bool ignoreCase, out int value) =>
+        {
+            var parsed = Station.TryParseFancy(input, ignoreCase, out var result);
+            value = (int)result;
+            return parsed;
+        }, static token => (int)Enum.Parse<Station>(token));
+        CheckAgainstOrdinalIgnoreCase(Enum.GetValues<PackWidths>().SelectMany(static value => new[] { value.ToString(), value.ToStringFancy() }), static (string input, bool ignoreCase, out int value) =>
+        {
+            var parsed = PackWidths.TryParseFancy(input, ignoreCase, out var result);
+            value = (int)result;
+            return parsed;
+        }, static token => (int)Enum.GetValues<PackWidths>().First(value => value.ToString() == token || value.ToStringFancy() == token));
+        CheckAgainstOrdinalIgnoreCase(Enum.GetNames<Accents>(), static (string input, bool ignoreCase, out int value) =>
+        {
+            var parsed = Accents.TryParseFancy(input, ignoreCase, out var result);
+            value = (int)result;
+            return parsed;
+        }, static token => (int)Enum.Parse<Accents>(token));
+    }
+
+    private delegate bool Parse(string input, bool ignoreCase, out int value);
+
+    private static void CheckAgainstOrdinalIgnoreCase(IEnumerable<string> tokenSource, Parse parse, Func<string, int> valueOf)
+    {
+        var tokens = tokenSource.Distinct().ToList();
+        foreach (var token in tokens)
+        {
+            var inputs = new List<string> { token.ToUpperInvariant(), token.ToLowerInvariant() };
+            for (var index = 0; index < token.Length; index++)
+            {
+                var replacement = char.ToUpperInvariant(token[index]) switch { 'I' => 'ı', 'S' => 'ſ', 'K' => '\u212A', _ => '\0' };
+                if (replacement != '\0')
+                {
+                    var chars = token.ToCharArray();
+                    chars[index] = replacement;
+                    inputs.Add(new string(chars));
+                }
+            }
+            foreach (var input in inputs)
+            {
+                var expected = tokens.Where(candidate => string.Equals(candidate, input, StringComparison.OrdinalIgnoreCase)).Select(valueOf).Distinct().ToList();
+                var parsed = parse(input, ignoreCase: true, out var value);
+                Assert.True(expected.Count > 0 == parsed, $"{input}: expected {(expected.Count > 0 ? "a match" : "no match")}");
+                if (parsed)
+                {
+                    Assert.Contains(value, expected);
+                }
+            }
+        }
+    }
+
     [Fact]
     public void NonAsciiNamesIgnoringCaseMatchOrdinalIgnoreCase()
     {

@@ -15,6 +15,7 @@ public class CompilationTests
         ["SpanValues"] = new() { ["FancyEnumValuesType"] = "Span" },
         ["InlineArrayValues"] = new() { ["FancyEnumValuesType"] = "InlineArray" },
         ["NoInlineArray"] = new() { ["FancyEnumNoInlineArray"] = "true" },
+        ["NoHashedParsing"] = new() { ["FancyEnumNoHashedParsing"] = "true" },
         ["NoInlineArrayStatic"] = new() { ["FancyEnumNoInlineArray"] = "true", ["FancyEnumValuesType"] = "StaticCollection" },
         ["CaseInsensitive"] = new() { ["FancyEnumParseCaseSensitive"] = "false" },
     };

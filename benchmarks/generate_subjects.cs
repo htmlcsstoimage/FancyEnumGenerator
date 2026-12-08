@@ -14,6 +14,9 @@ string[] nouns = ["Harbor", "Falcon", "Meadow", "Summit", "Canyon", "River", "Fo
 var combos = nouns.SelectMany(noun => adjectives.Select(adjective => adjective + noun)).ToArray();
 var large = combos[..199];
 var medium = combos.Where((_, index) => index % 8 == 0).Take(24).ToArray();
+// 100 names of one length sharing a 12-character prefix: the worst case for a parser that tells names apart by their
+// first few characters.
+var prefixed = Enumerable.Range(1, 100).Select(number => $"SettingsPage{number:000}").ToArray();
 string[] flagNames = ["Read", "Write", "Execute", "Delete", "Share", "Archive", "Audit", "Admin"];
 
 const string header = """
@@ -53,6 +56,7 @@ var parts = new List<string> { header };
 [
     ("Medium", "[FancyEnum(CreateByteParsing = true, CreateTryFormat = true)]", unknown + Members(medium, description)),
     ("Large", "[FancyEnum]", unknown + Members(large)),
+    ("Prefixed", "[FancyEnum]", unknown + Members(prefixed)),
 ];
 foreach (var (name, fancy, body) in shared)
 {

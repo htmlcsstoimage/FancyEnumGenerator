@@ -4,6 +4,7 @@
 using thisEnum = global::Widget;
 using CharSpan = global::System.ReadOnlySpan<char>;
 using StringComparison = global::System.StringComparison;
+using FancyEnumParsingHelpers = global::FancyEnumGenerator.Generated.FancyEnumParsingHelpers;
 using static global::System.MemoryExtensions;
 /// <summary>FancyEnum-generated extension members, and compile-time constants, for <see cref="global::Widget"/>.</summary>
 public static partial class WidgetFancyEnumExtensions {
@@ -71,65 +72,7 @@ public static partial class WidgetFancyEnumExtensions {
 		/// <param name="ignoreCase">Whether to ignore case.</param>
 		/// <param name="result">Receives the matched member, or <see langword="default"/> if there was no match.</param>
 		/// <returns><see langword="true"/> if <paramref name="input"/> matched a member; otherwise <see langword="false"/>.</returns>
-		public static bool TryParseFancy(CharSpan input, bool ignoreCase, out global::Widget result) {
-			if (!ignoreCase) {
-				switch (input.Length){
-					case 3:
-						if(input.SequenceEqual("Cog".AsSpan())){
-							result = thisEnum.Cog; return true;
-						}
-						break;
-					case 4:
-						if(input.SequenceEqual("Gear".AsSpan())){
-							result = thisEnum.Gear; return true;
-						}
-						break;
-					case 7:
-						if(input.SequenceEqual("Unknown".AsSpan())){
-							result = thisEnum.Unknown; return true;
-						}
-						break;
-					case 8:
-						if(input.SequenceEqual("Sprocket".AsSpan())){
-							result = thisEnum.Sprocket; return true;
-						}
-						break;
-					
-				}
-				
-			}
-			else if (input.Length <= 8) {
-				global::System.Span<char> upper = stackalloc char[8];
-				global::FancyEnumGenerator.Generated.FancyEnumParsingHelpers.ToUpperInvariant(input, upper);
-				CharSpan upperInput = upper.Slice(0, input.Length);
-				switch (input.Length){
-					case 3:
-						if(upperInput.SequenceEqual("COG".AsSpan())){
-							result = thisEnum.Cog; return true;
-						}
-						break;
-					case 4:
-						if(upperInput.SequenceEqual("GEAR".AsSpan())){
-							result = thisEnum.Gear; return true;
-						}
-						break;
-					case 7:
-						if(upperInput.SequenceEqual("UNKNOWN".AsSpan())){
-							result = thisEnum.Unknown; return true;
-						}
-						break;
-					case 8:
-						if(upperInput.SequenceEqual("SPROCKET".AsSpan())){
-							result = thisEnum.Sprocket; return true;
-						}
-						break;
-					
-				}
-				
-			}
-			result = default;
-			return false;
-		}
+		public static bool TryParseFancy(CharSpan input, bool ignoreCase, out global::Widget result) => ignoreCase ? TryParseFancyCaseInsensitive(input, out result) : TryParseFancyCaseSensitive(input, out result);
 		/// <summary><c>TryParseFancy</c>, returning <c>Unknown</c> instead of failing.</summary>
 		/// <param name="input">The text to parse.</param>
 		public static global::Widget ParseOrUnknown(CharSpan input) => thisEnum.TryParseFancy(input, out var result) ? result : thisEnum.Unknown;
@@ -141,6 +84,68 @@ public static partial class WidgetFancyEnumExtensions {
 		/// <summary>Every declared member except the Unknown member and any marked <c>ExcludeFromValues</c>, in numeric order, as a read-only span over static data in the assembly: no copy, no allocation. A ref struct, so it can't be stored in a field or kept across an <c>await</c>. Set <c>ValuesType</c> to <c>InlineArray</c> or <c>StaticCollection</c> for a storable collection.</summary>
 		public static global::System.ReadOnlySpan<global::Widget> Values => [thisEnum.Sprocket, thisEnum.Cog, thisEnum.Gear];
 		#endif
+	}
+	private static bool TryParseFancyCaseSensitive(CharSpan input, out global::Widget result) {
+		switch (input.Length){
+			case 3:
+				// "Cog"
+				if(FancyEnumParsingHelpers.PackAscii3(input, 0, false) == 6778691UL){
+					result = thisEnum.Cog; return true;
+				}
+				break;
+			case 4:
+				// "Gear"
+				if(FancyEnumParsingHelpers.PackAscii4(input, 0, false) == 1918985543UL){
+					result = thisEnum.Gear; return true;
+				}
+				break;
+			case 7:
+				// "Unknown"
+				if(FancyEnumParsingHelpers.PackAscii7(input, 0, false) == 31093567915781717UL){
+					result = thisEnum.Unknown; return true;
+				}
+				break;
+			case 8:
+				// "Sprocket"
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 8387227955863122003UL){
+					result = thisEnum.Sprocket; return true;
+				}
+				break;
+			
+		}
+		result = default;
+		return false;
+	}
+	private static bool TryParseFancyCaseInsensitive(CharSpan input, out global::Widget result) {
+		switch (input.Length){
+			case 3:
+				// "COG"
+				if(FancyEnumParsingHelpers.PackAscii3(input, 0, true) == 4673347UL){
+					result = thisEnum.Cog; return true;
+				}
+				break;
+			case 4:
+				// "GEAR"
+				if(FancyEnumParsingHelpers.PackAscii4(input, 0, true) == 1380009287UL){
+					result = thisEnum.Gear; return true;
+				}
+				break;
+			case 7:
+				// "UNKNOWN"
+				if(FancyEnumParsingHelpers.PackAscii7(input, 0, true) == 22051046311022165UL){
+					result = thisEnum.Unknown; return true;
+				}
+				break;
+			case 8:
+				// "SPROCKET"
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 6072342425044668499UL){
+					result = thisEnum.Sprocket; return true;
+				}
+				break;
+			
+		}
+		result = default;
+		return false;
 	}
 	/// <summary>The number of distinct declared values, including the Unknown member (members sharing a numeric value count once). A compile-time constant, for where C# requires one (<c>const</c> fields, attribute arguments, <c>case</c> labels); the same value is also a static extension property on the enum.</summary>
 	public const int Length = 4;

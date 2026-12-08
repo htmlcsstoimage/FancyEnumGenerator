@@ -13,10 +13,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="xunit.v3" Version="4.0.1" />
+        <PackageReference Include="xunit.v3" Version="4.0.4" />
+        <!-- Same version as the generator's own reference: these tests run it inside the oldest compiler it supports. -->
         <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
-        <PackageReference Include="Basic.Reference.Assemblies.Net100" Version="1.8.12" />
-        <PackageReference Include="Basic.Reference.Assemblies.NetStandard20" Version="1.8.12" />
+        <PackageReference Include="Basic.Reference.Assemblies.Net100" Version="1.8.15" />
+        <PackageReference Include="Basic.Reference.Assemblies.NetStandard20" Version="1.8.15" />
         <!--
           Only for its netstandard2.0 reference assembly, copied next to the tests below: downlevel consumers get
           ReadOnlySpan<T> from this package, so the netstandard2.0 compile profile needs it. Never loaded at runtime.
