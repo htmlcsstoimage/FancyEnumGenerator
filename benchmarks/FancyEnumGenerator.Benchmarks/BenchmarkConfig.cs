@@ -39,6 +39,22 @@ internal static class Inputs
         return position == Position.Middle ? names[names.Length / 2] : "NotAMember" + names[0][..3];
     }
 
+    /// <summary>
+    /// <paramref name="count"/> names drawn at random (with a fixed seed, so every run and library sees the same list)
+    /// from the enum's members other than Unknown. About 1 in 8 is a miss: a name with its last character changed, so
+    /// it's the same length as a real one.
+    /// </summary>
+    public static string[] Varied<TEnum>(int count, int seed) where TEnum : struct, Enum
+    {
+        var names = Enum.GetNames<TEnum>().Where(static name => name != "Unknown").ToArray();
+        var random = new Random(seed);
+        return Enumerable.Range(0, count).Select(_ =>
+        {
+            var name = names[random.Next(names.Length)];
+            return random.Next(8) == 0 ? name[..^1] + "#" : name;
+        }).ToArray();
+    }
+
     /// <summary>Throws unless every library produced the same answer, so a benchmark can never quietly compare different work.</summary>
     public static void AssertAgree<T>(string what, params T[] results)
     {

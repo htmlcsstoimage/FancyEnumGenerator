@@ -4,6 +4,51 @@ All notable changes to FancyEnumGenerator. The format follows [Keep a Changelog]
 and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, a minor version bump (0.1 → 0.2) can
 include breaking changes, and each one comes with upgrade notes.
 
+## [1.0.0] - 2026-12-08
+
+The first stable release. The public API is the same as 0.2 (see Fixed for one behavior change), and parsing is much faster. FancyEnum's times
+on the [benchmarks](docs/benchmarks.md), 0.2 → 1.0:
+
+| Benchmark | 0.2 | 1.0 |
+|---|---:|---:|
+| Parse, hit (25 members) | 3.6 ns | 2.2 ns |
+| Parse, hit (200 members) | 7.5 ns | 3.8 ns |
+| Parse, miss (200 members) | 7.3 ns | 5.4 ns |
+| Parse, ignoring case | 8.4 ns | 3.3 ns |
+| Parse from `[Description]` | 2.8 ns | 2.4 ns |
+
+The generated code for a 200-member enum also shrank, from about 36 KB to 32 KB.
+
+### Changed
+
+- **Much faster text parsing for enums with 4 or more names.** Text now uses the same packed-ASCII parser as UTF-8:
+  per input length, a `switch` over the first 8 characters packed into a `ulong`, confirmed 8 characters at a time,
+  instead of a C# `switch` over string constants. Ignoring case (the default for `TryParseFancy(input)`) no longer
+  upper-cases a copy of the input first. On .NET 8+, 8 characters pack with one vector load.
+- **Faster UTF-8 parsing.** Packing reads 8 bytes with one load (or a 4/2/1-byte tail) instead of byte by byte, and
+  upper-cases all 8 at once when ignoring case. On .NET 8+, small enums compare with the BCL's vectorized
+  `Ascii.EqualsIgnoreCase`.
+- **Hashed parsing for lengths with many names.** When more than 8 names have the same length, the parser hashes the
+  packed input into a jump table, found at build time, instead of a binary search: one jump, then at most three
+  candidates checked. With varied input, 100 names sharing a prefix parse about 4x faster (20.7 → 4.7 ns), and the
+  200-member benchmark enum about 10% faster. New setting **`NoHashedParsing`** turns it off.
+- Each parser with 4 or more names is now a one-line public method calling a private
+  `{Method}CaseSensitive` or `{Method}CaseInsensitive`, instead of one method branching on `ignoreCase`.
+- The generated parsers write each packed constant's text in a comment above it, and the shared
+  `FancyEnumParsingHelpers` file is commented.
+- **Less work in the IDE.** Typing above an enum in its file (which moves it without changing it) no longer
+  regenerates its source: code generation sees the enum without source positions, and diagnostics are matched back
+  to positions in a separate, cheap step.
+- Built with the .NET 11 SDK, and tested on both .NET 10 and .NET 11. Nothing changes for consumers: the generator
+  still targets netstandard2.0 and Roslyn 5.0, so the .NET 10 SDK (C# 14) remains the minimum.
+
+### Fixed
+
+- **Ignoring case now always means `OrdinalIgnoreCase`.** For text, enums with 4 or more names used to upper-case the
+  input with `ToUpperInvariant`, which maps a few non-ASCII characters onto ASCII ones, so `"ſtop"` (long s) parsed as
+  `Stop`. Smaller enums, `Enum.TryParse` and the field parsers' small path never did. Now no enum does: a non-ASCII
+  character never matches an ASCII one.
+
 ## [0.2.0] - 2026-10-01
 
 Thanks to [the suggestion on Reddit](https://www.reddit.com/r/moderndotnet/comments/1wu7mrh/comment/pd7erju/) to return a
@@ -89,6 +134,7 @@ A note on Debug builds: the JIT doesn't optimize `RuntimeHelpers.CreateSpan` in 
 
 - First public release.
 
+[1.0.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.1.0...v0.1.1

@@ -286,3 +286,34 @@ public static partial class Outer
     [FancyEnum]
     public enum Nested : byte { Unknown, Only }
 }
+
+/// <summary>
+/// For the packed-ASCII UTF-8 parser: five or more tokens at each of the lengths 3 (2+1 bytes), 4, 5 (4+1), 7 (4+2+1),
+/// 13 (8+4+1) and 15 (8+4+2+1), so every partial-word load runs. The wire names use the punctuation that differs from
+/// a letter only in the case bit ('@' and '`', '[' and '{'), which upper-casing must not fold together.
+/// </summary>
+[FancyEnum(CreateByteParsing = true, ParseCaseSensitive = false, DefaultToStringBehavior = FancyEnumDefaultToStringBehavior.CustomFieldFallback, DefaultToStringCustomField = "Wire")]
+public enum PackWidths
+{
+    Unknown,
+    [FancyEnumMember("Wire", "A@B[C")] P5A,
+    [FancyEnumMember("Wire", "AB-CD")] P5B,
+    [FancyEnumMember("Wire", "Q_RS@")] P5C,
+    [FancyEnumMember("Wire", "[ZZ]X")] P5D,
+    [FancyEnumMember("Wire", "X~Y{Z")] P5E,
+    [FancyEnumMember("Wire", "ALPHA@1")] P7A,
+    [FancyEnumMember("Wire", "BRAVO[2")] P7B,
+    [FancyEnumMember("Wire", "C`HARLI")] P7C,
+    [FancyEnumMember("Wire", "DELTA{4")] P7D,
+    [FancyEnumMember("Wire", "ECHO-55")] P7E,
+    [FancyEnumMember("Wire", "HEADER@NAME-A")] P13A,
+    [FancyEnumMember("Wire", "HEADER[NAME-B")] P13B,
+    [FancyEnumMember("Wire", "HEADER`NAME-C")] P13C,
+    [FancyEnumMember("Wire", "HEADER{NAME-D")] P13D,
+    [FancyEnumMember("Wire", "HEADER~NAME-E")] P13E,
+    [FancyEnumMember("Wire", "SEC-FETCH-MODE@")] P15A,
+    [FancyEnumMember("Wire", "SEC-FETCH-MODE[")] P15B,
+    [FancyEnumMember("Wire", "SEC-FETCH-MODE`")] P15C,
+    [FancyEnumMember("Wire", "SEC-FETCH-MODE{")] P15D,
+    [FancyEnumMember("Wire", "SEC-FETCH-SITE~")] P15E,
+}

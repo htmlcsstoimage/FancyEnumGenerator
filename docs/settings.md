@@ -134,7 +134,7 @@ without allocating. `LongestCharLength` is computed at compile time and is alway
 enum it also takes the same optional `separator` as `ToStringFancy`, and writes a combination that isn't a declared
 member (like `Read|Write`) straight into the buffer; a buffer that's too small fails before anything is written. Fields have their own version (see [`CreateTryFormat` for fields](#createtryformat-and-includeutf8value)).
 
-### Parsing: `ParseCaseSensitive`, `CreateByteParsing`, `CreateIsValidPrefix`
+### Parsing: `ParseCaseSensitive`, `CreateByteParsing`, `CreateIsValidPrefix`, `NoHashedParsing`
 
 #### `ParseCaseSensitive`
 
@@ -156,7 +156,7 @@ case can't tell them apart; that's reported as **HENUM006** (a warning) when the
 
 Adds `ReadOnlySpan<byte>` (UTF-8) overloads of `TryParseFancy`, `ParseOrUnknown`/`ParseOrDefault`, and every
 `TryParseFrom_*`. They parse bytes straight off a socket or out of a JSON reader, without decoding them into a string
-first. See [how the UTF-8 parser works](how-it-works.md#utf-8-packed-ascii).
+first. See [how the UTF-8 parser works](how-it-works.md#packed-ascii).
 
 #### `CreateIsValidPrefix`
 
@@ -165,6 +165,17 @@ first. See [how the UTF-8 parser works](how-it-works.md#utf-8-packed-ascii).
 Adds `IsValidPrefixFancy(prefix, next)`, which answers "could these UTF-8 bytes still become a member name?" It's for
 streaming decoders that want to give up on an unknown name early instead of buffering all of it. It's niche, and
 independent of `CreateByteParsing`. See [its own page](is-valid-prefix.md).
+
+#### `NoHashedParsing`
+
+**Default:** `false`
+
+Turns off hashed parsing. By default, when more than 8 of an enum's parseable strings have the same length, the parser
+for that length hashes the input into a jump table: one jump to the one or two strings it could be, at the same cost
+however many there are and however much text they share (`SettingsPage001` to `SettingsPage100`). The generator
+searches for that hash at build time. That's quick (a few hundred multiplications per string), but this turns it off
+for the plain binary search over each length's strings, if you'd rather keep the build or the generated code simpler.
+See [hashed lengths](how-it-works.md#hashed-lengths).
 
 ### Collections: `ValuesType`, `NoInlineArray`
 

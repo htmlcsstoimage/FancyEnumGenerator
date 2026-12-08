@@ -186,6 +186,15 @@ public sealed class FancyEnumAttribute : Attribute
     public bool CreateIsValidPrefix { get; set; }
 
     /// <summary>
+    /// Don't generate hashed lookups in the parsers. By default, when many of an enum's parseable strings have the same
+    /// length (more than 8), the parser for that length hashes the input and jumps straight to the one or two strings
+    /// it could be, at a constant cost however many there are and however much of their text they share. The
+    /// generator searches for that hash at build time, which costs a little build time for very large enums; set this
+    /// to use the plain binary search over each length's strings instead. Default: <see langword="false"/>.
+    /// </summary>
+    public bool NoHashedParsing { get; set; }
+
+    /// <summary>
     /// Whether the overloads of <c>TryParseFancy</c>/<c>ParseOrUnknown</c> without an <c>ignoreCase</c> parameter
     /// compare case-sensitively. Also the default for this enum's field parsers (<c>TryParseFrom_*</c>) that don't set
     /// their own. Default: <see langword="true"/>.
@@ -235,6 +244,9 @@ public sealed class FancyEnumDefaultsAttribute : Attribute
 
     /// <summary>Default for <see cref="FancyEnumAttribute.CreateIsValidPrefix"/>.</summary>
     public bool CreateIsValidPrefix { get; set; }
+
+    /// <summary>Default for <see cref="FancyEnumAttribute.NoHashedParsing"/>.</summary>
+    public bool NoHashedParsing { get; set; }
 
     /// <summary>Default for <see cref="FancyEnumAttribute.ParseCaseSensitive"/> (library default <see langword="true"/>).</summary>
     public bool ParseCaseSensitive { get; set; }

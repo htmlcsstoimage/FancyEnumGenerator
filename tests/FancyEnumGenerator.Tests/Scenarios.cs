@@ -236,7 +236,7 @@ public static class Scenarios
             """
     };
 
-    /// <summary>Enough same-length and long (&gt; 8 and &gt; 16 char) tokens to exercise every parser strategy: direct compares, the length switch, and packed-ASCII hashing with a tail compare.</summary>
+    /// <summary>Enough same-length and long (&gt; 8 and &gt; 16 char) tokens to exercise every parser strategy: direct compares, the length switch, and packed-ASCII switches with a tail compare, and hashed switches.</summary>
     public static readonly Scenario Parsing = new()
     {
         Name = nameof(Parsing),
@@ -260,6 +260,53 @@ public static class Scenarios
                 WestCoastRegion04 = 9,
                 WestCoastRegion05 = 10,
                 Hub = 11,
+            }
+
+            // More than 8 names per length, so each length's parser hashes.
+            [FancyEnum(CreateByteParsing = true)]
+            public enum Channel
+            {
+                Unknown = 0,
+                Channel01 = 1,
+                Channel02 = 2,
+                Channel03 = 3,
+                Channel04 = 4,
+                Channel05 = 5,
+                Channel06 = 6,
+                Channel07 = 7,
+                Channel08 = 8,
+                Channel09 = 9,
+                Channel10 = 10,
+                Channel11 = 11,
+                Channel12 = 12,
+                Channel13 = 13,
+                Channel14 = 14,
+                Channel15 = 15,
+                Channel16 = 16,
+                Channel17 = 17,
+                Channel18 = 18,
+                Channel19 = 19,
+                Channel20 = 20,
+                ChannelGroupAlpha01 = 21,
+                ChannelGroupAlpha02 = 22,
+                ChannelGroupAlpha03 = 23,
+                ChannelGroupAlpha04 = 24,
+                ChannelGroupAlpha05 = 25,
+                ChannelGroupAlpha06 = 26,
+                ChannelGroupAlpha07 = 27,
+                ChannelGroupAlpha08 = 28,
+                ChannelGroupAlpha09 = 29,
+                ChannelGroupAlpha10 = 30,
+                ChannelGroupAlpha11 = 31,
+                ChannelGroupAlpha12 = 32,
+                ChannelGroupAlpha13 = 33,
+                ChannelGroupAlpha14 = 34,
+                ChannelGroupAlpha15 = 35,
+                ChannelGroupAlpha16 = 36,
+                ChannelGroupAlpha17 = 37,
+                ChannelGroupAlpha18 = 38,
+                ChannelGroupAlpha19 = 39,
+                ChannelGroupAlpha20 = 40,
             }
             """
     };

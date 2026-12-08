@@ -4,6 +4,7 @@
 using thisEnum = global::Beverage;
 using CharSpan = global::System.ReadOnlySpan<char>;
 using StringComparison = global::System.StringComparison;
+using FancyEnumParsingHelpers = global::FancyEnumGenerator.Generated.FancyEnumParsingHelpers;
 using static global::System.MemoryExtensions;
 /// <summary>FancyEnum-generated extension members, and compile-time constants, for <see cref="global::Beverage"/>.</summary>
 public static partial class BeverageFancyEnumExtensions {
@@ -76,65 +77,7 @@ public static partial class BeverageFancyEnumExtensions {
 		/// <param name="ignoreCase">Whether to ignore case.</param>
 		/// <param name="result">Receives the matched member, or <see langword="default"/> if there was no match.</param>
 		/// <returns><see langword="true"/> if <paramref name="input"/> matched a member; otherwise <see langword="false"/>.</returns>
-		public static bool TryParseFancy(CharSpan input, bool ignoreCase, out global::Beverage result) {
-			if (!ignoreCase) {
-				switch (input.Length){
-					case 3:
-						if(input.SequenceEqual("Tea".AsSpan())){
-							result = thisEnum.Tea; return true;
-						}
-						break;
-					case 5:
-						if(input.SequenceEqual("Juice".AsSpan())){
-							result = thisEnum.Juice; return true;
-						}
-						break;
-					case 6:
-						if(input.SequenceEqual("Coffee".AsSpan())){
-							result = thisEnum.Coffee; return true;
-						}
-						break;
-					case 7:
-						if(input.SequenceEqual("Unknown".AsSpan())){
-							result = thisEnum.Unknown; return true;
-						}
-						break;
-					
-				}
-				
-			}
-			else if (input.Length <= 7) {
-				global::System.Span<char> upper = stackalloc char[7];
-				global::FancyEnumGenerator.Generated.FancyEnumParsingHelpers.ToUpperInvariant(input, upper);
-				CharSpan upperInput = upper.Slice(0, input.Length);
-				switch (input.Length){
-					case 3:
-						if(upperInput.SequenceEqual("TEA".AsSpan())){
-							result = thisEnum.Tea; return true;
-						}
-						break;
-					case 5:
-						if(upperInput.SequenceEqual("JUICE".AsSpan())){
-							result = thisEnum.Juice; return true;
-						}
-						break;
-					case 6:
-						if(upperInput.SequenceEqual("COFFEE".AsSpan())){
-							result = thisEnum.Coffee; return true;
-						}
-						break;
-					case 7:
-						if(upperInput.SequenceEqual("UNKNOWN".AsSpan())){
-							result = thisEnum.Unknown; return true;
-						}
-						break;
-					
-				}
-				
-			}
-			result = default;
-			return false;
-		}
+		public static bool TryParseFancy(CharSpan input, bool ignoreCase, out global::Beverage result) => ignoreCase ? TryParseFancyCaseInsensitive(input, out result) : TryParseFancyCaseSensitive(input, out result);
 		/// <summary><c>TryParseFancy</c>, returning <c>Unknown</c> instead of failing.</summary>
 		/// <param name="input">The text to parse.</param>
 		public static global::Beverage ParseOrUnknown(CharSpan input) => thisEnum.TryParseFancy(input, out var result) ? result : thisEnum.Unknown;
@@ -146,6 +89,68 @@ public static partial class BeverageFancyEnumExtensions {
 		public static global::System.Collections.Generic.IReadOnlyList<global::Beverage> Values => s_values;
 		/// <summary>The same members as <c>Values</c>, as a read-only span over the cached array: no copy, no allocation.</summary>
 		public static global::System.ReadOnlySpan<global::Beverage> AsSpan => s_values;
+	}
+	private static bool TryParseFancyCaseSensitive(CharSpan input, out global::Beverage result) {
+		switch (input.Length){
+			case 3:
+				// "Tea"
+				if(FancyEnumParsingHelpers.PackAscii3(input, 0, false) == 6382932UL){
+					result = thisEnum.Tea; return true;
+				}
+				break;
+			case 5:
+				// "Juice"
+				if(FancyEnumParsingHelpers.PackAscii5(input, 0, false) == 435459552586UL){
+					result = thisEnum.Juice; return true;
+				}
+				break;
+			case 6:
+				// "Coffee"
+				if(FancyEnumParsingHelpers.PackAscii6(input, 0, false) == 111486184091459UL){
+					result = thisEnum.Coffee; return true;
+				}
+				break;
+			case 7:
+				// "Unknown"
+				if(FancyEnumParsingHelpers.PackAscii7(input, 0, false) == 31093567915781717UL){
+					result = thisEnum.Unknown; return true;
+				}
+				break;
+			
+		}
+		result = default;
+		return false;
+	}
+	private static bool TryParseFancyCaseInsensitive(CharSpan input, out global::Beverage result) {
+		switch (input.Length){
+			case 3:
+				// "TEA"
+				if(FancyEnumParsingHelpers.PackAscii3(input, 0, true) == 4277588UL){
+					result = thisEnum.Tea; return true;
+				}
+				break;
+			case 5:
+				// "JUICE"
+				if(FancyEnumParsingHelpers.PackAscii5(input, 0, true) == 297481622858UL){
+					result = thisEnum.Juice; return true;
+				}
+				break;
+			case 6:
+				// "COFFEE"
+				if(FancyEnumParsingHelpers.PackAscii6(input, 0, true) == 76163834072899UL){
+					result = thisEnum.Coffee; return true;
+				}
+				break;
+			case 7:
+				// "UNKNOWN"
+				if(FancyEnumParsingHelpers.PackAscii7(input, 0, true) == 22051046311022165UL){
+					result = thisEnum.Unknown; return true;
+				}
+				break;
+			
+		}
+		result = default;
+		return false;
 	}
 	/// <summary>The number of distinct declared values, including the Unknown member (members sharing a numeric value count once). A compile-time constant, for where C# requires one (<c>const</c> fields, attribute arguments, <c>case</c> labels); the same value is also a static extension property on the enum.</summary>
 	public const int Length = 4;

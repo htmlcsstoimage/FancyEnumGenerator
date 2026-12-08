@@ -34,6 +34,10 @@ internal sealed class CodeWriter
         private bool _disposed;
 
         private bool _newLineAtEnd;
+
+        /// <summary>The underlying writer, for helpers that take a plain <see cref="CodeWriter"/> (as switch-case bodies do).</summary>
+        public CodeWriter Writer => _cw;
+
         public BracedWriter(CodeWriter cw, bool newLineAtEnd=true)
         {
             _cw = cw;
@@ -225,6 +229,13 @@ internal sealed class CodeWriter
 
         public void AddCase(string option, Action<CodeWriter> writeBody, string? ender = null)
         {
+            AddCaseLabel($"case {option}:", writeBody, ender);
+        }
+
+        /// <summary>A case with a <c>//</c> comment on the line above its label.</summary>
+        public void AddCase(string option, string comment, Action<CodeWriter> writeBody, string? ender = null)
+        {
+            _cw.WriteComment(comment);
             AddCaseLabel($"case {option}:", writeBody, ender);
         }
 

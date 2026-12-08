@@ -4,6 +4,7 @@
 using thisEnum = global::Permission;
 using CharSpan = global::System.ReadOnlySpan<char>;
 using StringComparison = global::System.StringComparison;
+using FancyEnumParsingHelpers = global::FancyEnumGenerator.Generated.FancyEnumParsingHelpers;
 using static global::System.MemoryExtensions;
 #if NET8_0_OR_GREATER
 /// <summary>A fixed-size inline buffer of 3 <see cref="global::Permission"/> values, as returned by <c>ListFlagMembers</c>: a value type, so no heap allocation. Index it, <c>foreach</c> over it, or convert it to a span.</summary>
@@ -255,71 +256,7 @@ public static partial class PermissionFancyEnumExtensions {
 		/// <param name="ignoreCase">Whether to ignore case.</param>
 		/// <param name="result">Receives the matched member, or <see langword="default"/> if there was no match.</param>
 		/// <returns><see langword="true"/> if <paramref name="input"/> matched a member; otherwise <see langword="false"/>.</returns>
-		public static bool TryParseFancy(CharSpan input, bool ignoreCase, out global::Permission result) {
-			if (!ignoreCase) {
-				switch (input.Length){
-					case 3:
-						if(input.SequenceEqual("All".AsSpan())){
-							result = thisEnum.All; return true;
-						}
-						break;
-					case 4:
-						if(input.SequenceEqual("Read".AsSpan())){
-							result = thisEnum.Read; return true;
-						}
-						break;
-					case 5:
-						if(input.SequenceEqual("Write".AsSpan())){
-							result = thisEnum.Write; return true;
-						}
-						break;
-					case 7:
-						if(input.SequenceEqual("Execute".AsSpan())){
-							result = thisEnum.Execute; return true;
-						}
-						if(input.SequenceEqual("Unknown".AsSpan())){
-							result = thisEnum.Unknown; return true;
-						}
-						break;
-					
-				}
-				
-			}
-			else if (input.Length <= 7) {
-				global::System.Span<char> upper = stackalloc char[7];
-				global::FancyEnumGenerator.Generated.FancyEnumParsingHelpers.ToUpperInvariant(input, upper);
-				CharSpan upperInput = upper.Slice(0, input.Length);
-				switch (input.Length){
-					case 3:
-						if(upperInput.SequenceEqual("ALL".AsSpan())){
-							result = thisEnum.All; return true;
-						}
-						break;
-					case 4:
-						if(upperInput.SequenceEqual("READ".AsSpan())){
-							result = thisEnum.Read; return true;
-						}
-						break;
-					case 5:
-						if(upperInput.SequenceEqual("WRITE".AsSpan())){
-							result = thisEnum.Write; return true;
-						}
-						break;
-					case 7:
-						if(upperInput.SequenceEqual("EXECUTE".AsSpan())){
-							result = thisEnum.Execute; return true;
-						}
-						if(upperInput.SequenceEqual("UNKNOWN".AsSpan())){
-							result = thisEnum.Unknown; return true;
-						}
-						break;
-					
-				}
-				
-			}
-			result = default;
-			return false;
-		}
+		public static bool TryParseFancy(CharSpan input, bool ignoreCase, out global::Permission result) => ignoreCase ? TryParseFancyCaseInsensitive(input, out result) : TryParseFancyCaseSensitive(input, out result);
 		/// <summary><c>TryParseFancy</c>, returning <c>Unknown</c> instead of failing.</summary>
 		/// <param name="input">The text to parse.</param>
 		public static global::Permission ParseOrUnknown(CharSpan input) => thisEnum.TryParseFancy(input, out var result) ? result : thisEnum.Unknown;
@@ -331,6 +268,82 @@ public static partial class PermissionFancyEnumExtensions {
 		/// <summary>Every declared member except the Unknown member and any marked <c>ExcludeFromValues</c>, in numeric order, as a read-only span over static data in the assembly: no copy, no allocation. A ref struct, so it can't be stored in a field or kept across an <c>await</c>. Set <c>ValuesType</c> to <c>InlineArray</c> or <c>StaticCollection</c> for a storable collection.</summary>
 		public static global::System.ReadOnlySpan<global::Permission> Values => [thisEnum.Read, thisEnum.Write, thisEnum.Execute];
 		#endif
+	}
+	private static bool TryParseFancyCaseSensitive(CharSpan input, out global::Permission result) {
+		ulong hash0;
+		switch (input.Length){
+			case 3:
+				// "All"
+				if(FancyEnumParsingHelpers.PackAscii3(input, 0, false) == 7105601UL){
+					result = thisEnum.All; return true;
+				}
+				break;
+			case 4:
+				// "Read"
+				if(FancyEnumParsingHelpers.PackAscii4(input, 0, false) == 1684104530UL){
+					result = thisEnum.Read; return true;
+				}
+				break;
+			case 5:
+				// "Write"
+				if(FancyEnumParsingHelpers.PackAscii5(input, 0, false) == 435744764503UL){
+					result = thisEnum.Write; return true;
+				}
+				break;
+			case 7:
+				hash0 = FancyEnumParsingHelpers.PackAscii7(input, 0, false);
+				switch (hash0){
+					// "Execute"
+					case 28557020175366213UL:
+						result = thisEnum.Execute; return true;
+					// "Unknown"
+					case 31093567915781717UL:
+						result = thisEnum.Unknown; return true;
+					
+				}
+				break;
+			
+		}
+		result = default;
+		return false;
+	}
+	private static bool TryParseFancyCaseInsensitive(CharSpan input, out global::Permission result) {
+		ulong hash0;
+		switch (input.Length){
+			case 3:
+				// "ALL"
+				if(FancyEnumParsingHelpers.PackAscii3(input, 0, true) == 5000257UL){
+					result = thisEnum.All; return true;
+				}
+				break;
+			case 4:
+				// "READ"
+				if(FancyEnumParsingHelpers.PackAscii4(input, 0, true) == 1145128274UL){
+					result = thisEnum.Read; return true;
+				}
+				break;
+			case 5:
+				// "WRITE"
+				if(FancyEnumParsingHelpers.PackAscii5(input, 0, true) == 297766834775UL){
+					result = thisEnum.Write; return true;
+				}
+				break;
+			case 7:
+				hash0 = FancyEnumParsingHelpers.PackAscii7(input, 0, true);
+				switch (hash0){
+					// "EXECUTE"
+					case 19514498570606661UL:
+						result = thisEnum.Execute; return true;
+					// "UNKNOWN"
+					case 22051046311022165UL:
+						result = thisEnum.Unknown; return true;
+					
+				}
+				break;
+			
+		}
+		result = default;
+		return false;
 	}
 	/// <summary>The number of distinct declared values, including the Unknown member (members sharing a numeric value count once). A compile-time constant, for where C# requires one (<c>const</c> fields, attribute arguments, <c>case</c> labels); the same value is also a static extension property on the enum.</summary>
 	public const int Length = 5;

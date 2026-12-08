@@ -111,6 +111,38 @@ public class OptionTests
         Assert.Contains("IsValidPrefixFancy", run.GeneratedSource("E.FancyEnum.g.cs"));
     }
 
+    private const string ManySameLength = "public enum E { Unknown, Name01, Name02, Name03, Name04, Name05, Name06, Name07, Name08, Name09, Name10, Name11, Name12, Name13, Name14, Name15, Name16, Name17, Name18, Name19, Name20 }";
+
+    [Fact]
+    public void HashedParsingIsOnByDefaultAndDeterministic()
+    {
+        var first = GeneratorHarness.Run(Usings + "[FancyEnum(CreateByteParsing = true)] " + ManySameLength).GeneratedSource("E.FancyEnum.g.cs");
+        var second = GeneratorHarness.Run(Usings + "[FancyEnum(CreateByteParsing = true)] " + ManySameLength).GeneratedSource("E.FancyEnum.g.cs");
+        Assert.Contains("// Hashed:", first);
+        Assert.Equal(first, second);
+
+        // Few names per length: the binary search, even with hashing on.
+        var few = GeneratorHarness.Run(Usings + "[FancyEnum] public enum E { Unknown, Alpha, Bravo, Delta, Gamma, Kappa }");
+        Assert.DoesNotContain("// Hashed:", few.GeneratedSource("E.FancyEnum.g.cs"));
+    }
+
+    [Fact]
+    public void NoHashedParsingFromAttributeAssemblyAndMsBuild()
+    {
+        var attribute = GeneratorHarness.Run(Usings + "[FancyEnum(NoHashedParsing = true, CreateByteParsing = true)] " + ManySameLength);
+        Assert.DoesNotContain("// Hashed:", attribute.GeneratedSource("E.FancyEnum.g.cs"));
+        attribute.AssertCompilesCleanly();
+
+        var assembly = GeneratorHarness.Run(Usings + "[assembly: FancyEnumDefaults(NoHashedParsing = true)]\n[FancyEnum] " + ManySameLength);
+        Assert.DoesNotContain("// Hashed:", assembly.GeneratedSource("E.FancyEnum.g.cs"));
+
+        var msBuild = GeneratorHarness.Run(Usings + "[FancyEnum] " + ManySameLength, msbuildProperties: MsBuild("NoHashedParsing", "true"));
+        Assert.DoesNotContain("// Hashed:", msBuild.GeneratedSource("E.FancyEnum.g.cs"));
+
+        var overridden = GeneratorHarness.Run(Usings + "[FancyEnum(NoHashedParsing = false)] " + ManySameLength, msbuildProperties: MsBuild("NoHashedParsing", "true"));
+        Assert.Contains("// Hashed:", overridden.GeneratedSource("E.FancyEnum.g.cs"));
+    }
+
     [Theory]
     [InlineData(null, "E.FancyEnum.g.cs")]
     [InlineData("true", "E.FancyEnum.g.cs")]

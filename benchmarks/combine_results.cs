@@ -29,6 +29,8 @@ if (resultsDirectory is null || !Directory.Exists(resultsDirectory))
         "An upper-cased member name, on the medium enum."),
     ("ParseUtf8Benchmarks", "Parsing UTF-8",
         "FancyEnum parses the bytes directly. The BCL has no byte overload, so its row transcodes into a stack buffer first, the cheapest route it allows."),
+    ("VariedParseBenchmarks", "Parsing varied input",
+        "Parsing a shuffled mix of 1,024 names (about 1 in 8 a near-miss of the same length), per parse, rather than one input over and over. A repeated input lets the CPU learn every branch a parser takes; real traffic varies. *Prefixed* is 100 names that share a long prefix (`SettingsPage001` to `SettingsPage100`)."),
     ("MetadataBenchmarks", "Per-member metadata",
         "Formatting as, and parsing from, a `[Description]`, and reading a custom attribute's property. The BCL rows are the usual hand-rolled reflection (`GetField(...).GetCustomAttribute<T>()`)."),
     ("FlagsBenchmarks", "Flags",
@@ -64,7 +66,8 @@ var output = new System.Text.StringBuilder("""
     - **Fairness:** every benchmark checks during setup that all the libraries in it produce the same answer for its
       input, so no row measures different work than another.
     - **Enums:** *Medium* has 25 members and *Large* has 200, with two-word names 9 to 13 characters long, many sharing
-      prefixes and lengths ([`generate_subjects.cs`](../benchmarks/generate_subjects.cs)).
+      prefixes and lengths; *Prefixed* has 100 names sharing a 12-character prefix
+      ([`generate_subjects.cs`](../benchmarks/generate_subjects.cs)).
     - **Reading the tables:** results under about 1 ns are at the measurement floor, effectively a constant load. `Ratio`
       is relative to the BCL row in the same group. `-` under `Allocated` means nothing was allocated.
 
@@ -87,7 +90,7 @@ output.Append("""
     ## Running them
 
     ```bash
-    # Full precision (roughly 20 to 25 minutes), then regenerate this page:
+    # Full precision (about 50 minutes on an M1 Max), then regenerate this page:
     dotnet run -c Release --project benchmarks/FancyEnumGenerator.Benchmarks -- --filter "*"
     dotnet run benchmarks/combine_results.cs
 
