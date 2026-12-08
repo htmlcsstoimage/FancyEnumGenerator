@@ -4,7 +4,20 @@ All notable changes to FancyEnumGenerator. The format follows [Keep a Changelog]
 and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, a minor version bump (0.1 → 0.2) can
 include breaking changes, and each one comes with upgrade notes.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-08
+
+The first stable release. The public API is the same as 0.2 (see Fixed for one behavior change), and parsing is much faster. FancyEnum's times
+on the [benchmarks](docs/benchmarks.md), 0.2 → 1.0:
+
+| Benchmark | 0.2 | 1.0 |
+|---|---:|---:|
+| Parse, hit (25 members) | 3.6 ns | 2.2 ns |
+| Parse, hit (200 members) | 7.5 ns | 3.8 ns |
+| Parse, miss (200 members) | 7.3 ns | 5.4 ns |
+| Parse, ignoring case | 8.4 ns | 3.3 ns |
+| Parse from `[Description]` | 2.8 ns | 2.4 ns |
+
+The generated code for a 200-member enum also shrank, from about 36 KB to 32 KB.
 
 ### Changed
 
@@ -121,6 +134,7 @@ A note on Debug builds: the JIT doesn't optimize `RuntimeHelpers.CreateSpan` in 
 
 - First public release.
 
+[1.0.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.1.0...v0.1.1
