@@ -4,6 +4,14 @@ All notable changes to FancyEnumGenerator. The format follows [Keep a Changelog]
 and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, a minor version bump (0.1 → 0.2) can
 include breaking changes, and each one comes with upgrade notes.
 
+## [1.0.1] - 2026-12-09
+
+### Fixed
+
+- **A member parsed from the empty string broke the build.** When a parsed value was `""` (for example
+  `[FancyEnumMember("Code", "")]` with `ParseFrom = true`) on an enum with 4 or more parsed names, the generated
+  parser contained `if()`, which doesn't compile. Length 0 now returns its member directly.
+
 ## [1.0.0] - 2026-12-08
 
 The first stable release. The public API is the same as 0.2 (see Fixed for one behavior change), and parsing is much faster. FancyEnum's times
@@ -134,6 +142,7 @@ A note on Debug builds: the JIT doesn't optimize `RuntimeHelpers.CreateSpan` in 
 
 - First public release.
 
+[1.0.1]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.1.1...v0.1.2

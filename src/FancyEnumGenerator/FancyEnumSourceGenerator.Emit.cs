@@ -1408,7 +1408,13 @@ public sealed partial class FancyEnumSourceGenerator
                     foreach (var bucket in buckets.Where(bucket => bucket.Ascii(ignoreCase).Count > 0 || bucket.NonAscii(ignoreCase).Count > 0))
                     {
                         var caseValue = bucket.Length.ToString(CultureInfo.InvariantCulture);
-                        if (useHelpers)
+                        if (bucket.Length == 0)
+                        {
+                            // The empty string: the length alone is the match, so there's nothing to compare.
+                            var (emptyMember, _) = bucket.Ascii(ignoreCase)[0];
+                            lengthSwitch.AddCase(caseValue, "\"\"", caseWriter => caseWriter.AppendLine(ParserMatch(emptyMember)), "");
+                        }
+                        else if (useHelpers)
                         {
                             lengthSwitch.AddCase(caseValue, caseWriter => caseWriter.AppendLine($"return {HelperName(ignoreCase, bucket.Length)}(input, out result);"), "");
                         }
@@ -1429,7 +1435,7 @@ public sealed partial class FancyEnumSourceGenerator
             {
                 foreach (var ignoreCase in new[] { true, false })
                 {
-                    foreach (var bucket in buckets.Where(bucket => bucket.Ascii(ignoreCase).Count > 0 || bucket.NonAscii(ignoreCase).Count > 0))
+                    foreach (var bucket in buckets.Where(bucket => bucket.Length > 0 && (bucket.Ascii(ignoreCase).Count > 0 || bucket.NonAscii(ignoreCase).Count > 0)))
                     {
                         using var helperWriter = classWriter.StartBraced($"private static bool {HelperName(ignoreCase, bucket.Length)}({spanType} input, out {model.FullyQualifiedName} result)");
                         AppendHashLocals(helperWriter, [bucket], ignoreCase);

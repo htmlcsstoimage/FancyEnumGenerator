@@ -186,3 +186,15 @@ public enum Unhashed
     PairPairPairPairb = 84,
     PairPairPairPair_ = 85,
 }
+
+/// <summary>A member parsed from the empty string, with enough names for the packed parser (length 0 has no windows).</summary>
+[FancyEnum]
+[FancyEnumMemberMappingSettings("Code", ParseFrom = true, IncludeUtf8Value = true)]
+public enum EmptyCode
+{
+    [FancyEnumMember("Code", "")] Unknown,
+    [FancyEnumMember("Code", "a")] Alpha,
+    [FancyEnumMember("Code", "bb")] Bravo,
+    [FancyEnumMember("Code", "ccc")] Charlie,
+    [FancyEnumMember("Code", "dddd")] Delta,
+}

@@ -120,6 +120,18 @@ public class ParsingTests
     /// slot or in the same one with a different window.
     /// </summary>
     [Fact]
+    public void EmptyStringTokenParses()
+    {
+        Assert.True(EmptyCode.TryParseFrom_Code("", out var empty));
+        Assert.Equal(EmptyCode.Unknown, empty);
+        Assert.True(EmptyCode.TryParseFrom_Code("", ignoreCase: true, out empty));
+        Assert.Equal(EmptyCode.Unknown, empty);
+        Assert.True(EmptyCode.TryParseFrom_Code("ccc", out var c));
+        Assert.Equal(EmptyCode.Charlie, c);
+        Assert.False(EmptyCode.TryParseFrom_Code("e", out _));
+    }
+
+    [Fact]
     public void HashedParsersMatchExactlyLikeOrdinal()
     {
         Assert.Equal(Enum.GetNames<Hashed>(), Enum.GetNames<Unhashed>());
