@@ -34,11 +34,11 @@ if (resultsDirectory is null || !Directory.Exists(resultsDirectory))
     ("MetadataBenchmarks", "Per-member metadata",
         "Formatting as, and parsing from, a `[Description]`, and reading a custom attribute's property. The BCL rows are the usual hand-rolled reflection (`GetField(...).GetCustomAttribute<T>()`)."),
     ("FlagsBenchmarks", "Flags",
-        "Testing a flag, and formatting a combination that isn't a declared member. The output differs cosmetically: the BCL writes `Read, Write, Audit`, FancyEnum `Read|Write|Audit`."),
+        "Testing a flag, and formatting a combination that isn't a declared member. The output differs cosmetically: the BCL writes `Read, Write, Audit`, FancyEnum `Read|Write|Audit`. `FancyEnum_Format` varies between launches (see the note at the top)."),
     ("IsDefinedBenchmarks", "Is a value declared?",
         "For a contiguous and a sparse enum. FancyEnum's check is `!IsUnknown`."),
     ("ValuesBenchmarks", "Enumerating every member",
-        "Summing every member's value, once for each FancyEnum `ValuesType`: the default `Span`, `InlineArray` (a storable copy) and `StaticCollection` (a cached `IReadOnlyList`, also through its `AsSpan`). FancyEnum leaves out `Unknown`, so it walks 24 members where the others walk 25. NetEscapades' `GetValues()` returns a new array per call, which .NET 10's JIT can stack-allocate here because the array never leaves the loop."),
+        "Summing every member's value, once for each FancyEnum `ValuesType`: the default `Span`, `InlineArray` (a storable copy) and `StaticCollection` (a cached `IReadOnlyList`, also through its `AsSpan`). FancyEnum leaves out `Unknown`, so it walks 24 members where the others walk 25. NetEscapades' `GetValues()` returns a new array per call, which .NET 10's JIT can stack-allocate here because the array never leaves the loop. `FancyEnum_InlineArray` and `NetEscapades` vary between launches (see the note at the top)."),
     ("TryFormatBenchmarks", "Formatting into a buffer",
         "`TryFormat` into a caller-supplied `Span<char>`."),
 ];
@@ -70,6 +70,11 @@ var output = new System.Text.StringBuilder("""
       ([`generate_subjects.cs`](../benchmarks/generate_subjects.cs)).
     - **Reading the tables:** results under about 1 ns are at the measurement floor, effectively a constant load. `Ratio`
       is relative to the BCL row in the same group. `-` under `Allocated` means nothing was allocated.
+    - **Rows that vary between launches:** `FancyEnum_Format` under [Flags](#flags), and `FancyEnum_InlineArray` and
+      `NetEscapades` under [Enumerating every member](#enumerating-every-member), build their result in stack memory, and
+      their speed depends on where the stack happens to land when the process starts. The same program gave
+      16 or 34 ns, 9 or 34 ns, and 9 or 33 ns, just from changing the size of an unused environment variable. The reports
+      below caught the slow case for all three, so don't read much into how those rows compare.
 
 
     """);
@@ -90,7 +95,7 @@ output.Append("""
     ## Running them
 
     ```bash
-    # Full precision (about 50 minutes on an M1 Max), then regenerate this page:
+    # Full precision (about 30 minutes on an M1 Max), then regenerate this page:
     dotnet run -c Release --project benchmarks/FancyEnumGenerator.Benchmarks -- --filter "*"
     dotnet run benchmarks/combine_results.cs
 

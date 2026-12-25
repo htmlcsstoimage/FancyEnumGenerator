@@ -156,11 +156,11 @@ internal sealed record MemberMappingModel
 }
 
 /// <summary>What the current target supports, read from its preprocessor symbols (the same ones the generated <c>#if</c> blocks test).</summary>
-internal readonly record struct TargetFeatures(bool HasCreateSpan, bool HasInlineArray)
+internal readonly record struct TargetFeatures(bool HasCreateSpan, bool HasInlineArray, bool HasSaturatingNarrow)
 {
     public static TargetFeatures From(IEnumerable<string> preprocessorSymbols)
     {
         var symbols = preprocessorSymbols as ICollection<string> ?? preprocessorSymbols.ToArray();
-        return new TargetFeatures(symbols.Contains("NET7_0_OR_GREATER"), symbols.Contains("NET8_0_OR_GREATER"));
+        return new TargetFeatures(symbols.Contains("NET7_0_OR_GREATER"), symbols.Contains("NET8_0_OR_GREATER"), symbols.Contains("NET9_0_OR_GREATER"));
     }
 }

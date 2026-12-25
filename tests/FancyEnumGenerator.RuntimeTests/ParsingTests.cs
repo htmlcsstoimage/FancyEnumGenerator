@@ -114,11 +114,6 @@ public class ParsingTests
         }
     }
 
-    /// <summary>
-    /// Hashed and unhashed parsers agree with an ordinal oracle, as text and UTF-8, exact and ignoring case: on every
-    /// name, and on every one-character edit of one (case flipped, 'é', or the next character), which lands in some other
-    /// slot or in the same one with a different window.
-    /// </summary>
     [Fact]
     public void EmptyStringTokenParses()
     {
@@ -131,6 +126,11 @@ public class ParsingTests
         Assert.False(EmptyCode.TryParseFrom_Code("e", out _));
     }
 
+    /// <summary>
+    /// Table, hashed and unhashed parsers agree with an ordinal oracle, as text and UTF-8, exact and ignoring case: on every
+    /// name, and on every one-character edit of one (case flipped, 'é', or the next character), which lands in some other
+    /// slot or in the same one with a different window.
+    /// </summary>
     [Fact]
     public void HashedParsersMatchExactlyLikeOrdinal()
     {

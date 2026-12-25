@@ -186,10 +186,10 @@ public sealed class FancyEnumAttribute : Attribute
     public bool CreateIsValidPrefix { get; set; }
 
     /// <summary>
-    /// Don't generate hashed lookups in the parsers. By default, when many of an enum's parseable strings have the same
-    /// length (more than 8), the parser for that length hashes the input and jumps straight to the one or two strings
-    /// it could be, at a constant cost however many there are and however much of their text they share. The
-    /// generator searches for that hash at build time, which costs a little build time for very large enums; set this
+    /// Don't generate hashed lookups in the parsers. By default, when an enum has enough parseable strings (on .NET 9+, 8 of
+    /// 8 to 16 characters; otherwise, more than 8 of the same length), the parser hashes the input straight to the one
+    /// or few strings it could be, at a constant cost however many there are and however much of their text they share.
+    /// The generator searches for those hashes at build time, which costs a little build time for very large enums; set this
     /// to use the plain binary search over each length's strings instead. Default: <see langword="false"/>.
     /// </summary>
     public bool NoHashedParsing { get; set; }

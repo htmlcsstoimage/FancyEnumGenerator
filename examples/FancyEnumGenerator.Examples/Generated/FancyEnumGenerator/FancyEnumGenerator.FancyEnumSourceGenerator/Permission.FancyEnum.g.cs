@@ -200,7 +200,7 @@ public static partial class PermissionFancyEnumExtensions {
 			return true;
 		}
 		/// <summary>Whether this value is <c>Unknown</c> or isn't any declared member.</summary>
-		public bool IsUnknown => value is not (thisEnum.Read or thisEnum.Write or thisEnum.Execute or thisEnum.All);
+		public bool IsUnknown => !FancyIsDeclared((int)value);
 		/// <summary>This value, or <c>FirstNonUnknown</c> if <c>IsUnknown</c>.</summary>
 		public global::Permission ValueOrDefaultIfUnknown => value.IsUnknown ? thisEnum.Read : value;
 		/// <summary><c>ValueOrDefaultIfUnknown</c> as its underlying numeric value.</summary>
@@ -221,15 +221,7 @@ public static partial class PermissionFancyEnumExtensions {
 			if((underlying & ~FancyFlagAllDefined) == 0){
 				return (thisEnum)underlying;
 			}
-			return underlying switch{
-				(int)0 => thisEnum.Unknown,
-				(int)1 => thisEnum.Read,
-				(int)2 => thisEnum.Write,
-				(int)4 => thisEnum.Execute,
-				(int)7 => thisEnum.All,
-				_ => thisEnum.Unknown
-			};
-			
+			return FancyIsDeclared(underlying) ? (thisEnum)underlying : thisEnum.Unknown;
 		}
 		/// <summary>Like <c>FromUnderlying</c>, but returns <c>FirstNonUnknown</c> instead when the value isn't a declared member (or a combination of declared flags) (or is the Unknown member).</summary>
 		/// <param name="underlying">The numeric value to convert.</param>
@@ -237,14 +229,7 @@ public static partial class PermissionFancyEnumExtensions {
 			if(underlying != 0 && (underlying & ~FancyFlagAllDefined) == 0){
 				return (thisEnum)underlying;
 			}
-			return underlying switch{
-				(int)1 => thisEnum.Read,
-				(int)2 => thisEnum.Write,
-				(int)4 => thisEnum.Execute,
-				(int)7 => thisEnum.All,
-				_ => thisEnum.Read
-			};
-			
+			return FancyIsDeclared(underlying) ? (thisEnum)underlying : thisEnum.Read;
 		}
 		/// <summary>Parses a member's name or its <c>ToStringFancy()</c> string. Exact matches only: no numeric strings, whitespace trimming, or comma-separated flags. Ignores case.</summary>
 		/// <param name="input">The text to parse.</param>
@@ -268,6 +253,12 @@ public static partial class PermissionFancyEnumExtensions {
 		/// <summary>Every declared member except the Unknown member and any marked <c>ExcludeFromValues</c>, in numeric order, as a read-only span over static data in the assembly: no copy, no allocation. A ref struct, so it can't be stored in a field or kept across an <c>await</c>. Set <c>ValuesType</c> to <c>InlineArray</c> or <c>StaticCollection</c> for a storable collection.</summary>
 		public static global::System.ReadOnlySpan<global::Permission> Values => [thisEnum.Read, thisEnum.Write, thisEnum.Execute];
 		#endif
+	}
+	[global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+	private static bool FancyIsDeclared(int value) {
+		var offset = unchecked((uint)value - 1U);
+		// One bit per number from 1 to 7, set if a member has that value.
+		return offset < 7 && ((0x4BUL >> (int)offset) & 1) != 0;
 	}
 	private static bool TryParseFancyCaseSensitive(CharSpan input, out global::Permission result) {
 		ulong hash0;

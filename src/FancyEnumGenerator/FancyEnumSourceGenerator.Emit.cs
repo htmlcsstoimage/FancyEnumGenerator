@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 
 namespace FancyEnumGenerator;
@@ -14,6 +13,13 @@ public sealed partial class FancyEnumSourceGenerator
     private const string StringComparisonAlias = "StringComparison";
     /// <summary>The private const holding every declared single-bit flag of a flags enum (see <see cref="HasUndefinedFlagBits"/>).</summary>
     private const string AllDefinedFlagsName = "FancyFlagAllDefined";
+
+    /// <summary>The private method that tells an enum with gaps in its values whether a number is one of them (see <see cref="AppendIsDeclared"/>).</summary>
+    private const string IsDeclaredName = "FancyIsDeclared";
+    private const string DeclaredBitsName = "FancyDeclaredBits";
+
+    /// <summary>Writes an interpolated string as C# source: culture-invariant numbers, and lower-case bools.</summary>
+    private static string Code(CodeStringHandler code) => code.ToString();
 
     /// <summary>Whether <c>value</c> has any bit that isn't one of the enum's declared flags.</summary>
     private static string HasUndefinedFlagBits(EnumModel model) => $"(({model.UnderlyingType})value & ~{AllDefinedFlagsName}) != 0";
@@ -106,6 +112,10 @@ public sealed partial class FancyEnumSourceGenerator
 
         writer.AppendLine($"/// <summary>FancyEnum-generated extension members, and compile-time constants, for {enumCref}.</summary>");
         var classMembers = new List<Action<CodeWriter.BracedWriter>>();
+        if (nonUnknownMembers.Length > 0 && !nonUnknownMembersAreContiguous)
+        {
+            classMembers.Add(classWriter => AppendIsDeclared(classWriter, model, nonUnknownMembers));
+        }
         // Partial, so consumers can add their own members (extension blocks included) to the same class, reachable through
         // the same using directive as the generated ones.
         using (var classWriter = writer.StartBraced($"{model.Accessibility} static partial class {model.GeneratedName}FancyEnumExtensions"))
@@ -151,11 +161,11 @@ public sealed partial class FancyEnumSourceGenerator
                     }
                     else if (nonUnknownMembersAreContiguous)
                     {
-                        valueExtension.AppendLine($"public bool IsUnknown => ({model.UnderlyingType})value < ({model.UnderlyingType}){nonUnknownMembers[0].NumericValue.ToString(CultureInfo.InvariantCulture)} || ({model.UnderlyingType})value > ({model.UnderlyingType}){nonUnknownMembers[^1].NumericValue.ToString(CultureInfo.InvariantCulture)};");
+                        valueExtension.AppendLine(Code($"public bool IsUnknown => ({model.UnderlyingType})value < ({model.UnderlyingType}){nonUnknownMembers[0].NumericValue} || ({model.UnderlyingType})value > ({model.UnderlyingType}){nonUnknownMembers[^1].NumericValue};"));
                     }
                     else
                     {
-                        valueExtension.AppendLine($"public bool IsUnknown => value is not ({string.Join(" or ", nonUnknownMembers.Select(member => $"{EnumTypeAlias}.{member.Name}"))});");
+                        valueExtension.AppendLine($"public bool IsUnknown => !{IsDeclaredName}(({model.UnderlyingType})value);");
                     }
                     AppendDoc(valueExtension, "This value, or <c>FirstNonUnknown</c> if <c>IsUnknown</c>.");
                     valueExtension.AppendLine($"public {model.FullyQualifiedName} ValueOrDefaultIfUnknown => value.IsUnknown ? {firstNonUnknownExpression} : value;");
@@ -204,19 +214,20 @@ public sealed partial class FancyEnumSourceGenerator
                     {
                         fromUnderlyingWriter.AppendLine($"return {unknownExpression};");
                     }
-                    else if (membersAreContiguous)
+                    else if (membersAreContiguous || nonUnknownMembersAreContiguous)
                     {
-                        fromUnderlyingWriter.AppendSimpleIf($"underlying >= ({model.UnderlyingType}){members[0].NumericValue.ToString(CultureInfo.InvariantCulture)} && underlying <= ({model.UnderlyingType}){members[^1].NumericValue.ToString(CultureInfo.InvariantCulture)}", $"return ({EnumTypeAlias})underlying;");
+                        // If only Unknown stands apart, it needs no check of its own: anything outside the range returns it anyway.
+                        var range = membersAreContiguous ? members : nonUnknownMembers;
+                        fromUnderlyingWriter.AppendSimpleIf(Code($"underlying >= ({model.UnderlyingType}){range[0].NumericValue} && underlying <= ({model.UnderlyingType}){range[^1].NumericValue}"), $"return ({EnumTypeAlias})underlying;");
+                        fromUnderlyingWriter.AppendLine($"return {unknownExpression};");
+                    }
+                    else if (nonUnknownMembers.Length == 0)
+                    {
                         fromUnderlyingWriter.AppendLine($"return {unknownExpression};");
                     }
                     else
                     {
-                        using var switchWriter = fromUnderlyingWriter.StartSwitchValue("return underlying switch");
-                        foreach (var member in members)
-                        {
-                            switchWriter.AddBranch($"({model.UnderlyingType}){member.NumericValue.ToString(CultureInfo.InvariantCulture)}", $"{EnumTypeAlias}.{member.Name}");
-                        }
-                        switchWriter.AddDefaultArm(unknownExpression);
+                        fromUnderlyingWriter.AppendLine($"return {IsDeclaredName}(underlying) ? ({EnumTypeAlias})underlying : {unknownExpression};");
                     }
                 }
 
@@ -242,23 +253,18 @@ public sealed partial class FancyEnumSourceGenerator
                     }
                     else if (nonUnknownMembersAreContiguous)
                     {
-                        fromUnderlyingNonUnknownWriter.AppendSimpleIf($"underlying >= ({model.UnderlyingType}){nonUnknownMembers[0].NumericValue.ToString(CultureInfo.InvariantCulture)} && underlying <= ({model.UnderlyingType}){nonUnknownMembers[^1].NumericValue.ToString(CultureInfo.InvariantCulture)}", $"return ({EnumTypeAlias})underlying;");
+                        fromUnderlyingNonUnknownWriter.AppendSimpleIf(Code($"underlying >= ({model.UnderlyingType}){nonUnknownMembers[0].NumericValue} && underlying <= ({model.UnderlyingType}){nonUnknownMembers[^1].NumericValue}"), $"return ({EnumTypeAlias})underlying;");
                         fromUnderlyingNonUnknownWriter.AppendLine($"return {firstNonUnknownExpression};");
                     }
                     else
                     {
-                        using var switchWriter = fromUnderlyingNonUnknownWriter.StartSwitchValue($"return underlying switch");
-                        foreach (var member in nonUnknownMembers)
-                        {
-                            switchWriter.AddBranch($"({model.UnderlyingType}){member.NumericValue.ToString(CultureInfo.InvariantCulture)}", $"{EnumTypeAlias}.{member.Name}");
-                        }
-                        switchWriter.AddDefaultArm(firstNonUnknownExpression);
+                        fromUnderlyingNonUnknownWriter.AppendLine($"return {IsDeclaredName}(underlying) ? ({EnumTypeAlias})underlying : {firstNonUnknownExpression};");
                     }
                 }
 
                 if (model.GenerateParseMethods)
                 {
-                    AppendParserOverloads(staticExtension, model, enumParserMembers, "TryParseFancy", "enum names/default values", "a member's name or its <c>ToStringFancy()</c> string", model.ParseCaseSensitive, diagnostics, classMembers, includeBytePrefixParser: model.CreateIsValidPrefix);
+                    AppendParserOverloads(staticExtension, model, enumParserMembers, "TryParseFancy", "enum names/default values", "a member's name or its <c>ToStringFancy()</c> string", model.ParseCaseSensitive, diagnostics, target.HasSaturatingNarrow, classMembers, includeBytePrefixParser: model.CreateIsValidPrefix);
                     var parseMethodName = hasUnknown ? "ParseOrUnknown" : "ParseOrDefault";
                     var parseFallback = hasUnknown ? unknownExpression : firstNonUnknownExpression;
                     var parseFallbackDoc = hasUnknown ? $"<c>{unknownMember!.Name}</c>" : "<c>FirstNonUnknown</c>";
@@ -280,7 +286,7 @@ public sealed partial class FancyEnumSourceGenerator
                 {
                     foreach (var settings in model.MappingSettings.Where(settings => settings.ParseFrom && !collidingFields.Contains(settings.FieldName)))
                     {
-                        AppendParsers(staticExtension, model, members, settings, diagnostics, classMembers);
+                        AppendParsers(staticExtension, model, members, settings, diagnostics, target.HasSaturatingNarrow, classMembers);
                     }
                 }
             }
@@ -351,7 +357,7 @@ public sealed partial class FancyEnumSourceGenerator
         ["FirstNonUnknown"] = "FancyEnum", ["FromUnderlying"] = "FancyEnum", ["FromUnderlyingNonUnknown"] = "FancyEnum",
         ["TryParseFancy"] = "FancyEnum", ["IsValidPrefixFancy"] = "FancyEnum", ["ParseOrUnknown"] = "FancyEnum",
         ["ParseOrDefault"] = "FancyEnum", ["Values"] = "FancyEnum", ["AsSpan"] = "FancyEnum",
-        ["s_values"] = "FancyEnum", ["s_valuesInitialized"] = "FancyEnum", [AllDefinedFlagsName] = "FancyEnum",
+        ["s_values"] = "FancyEnum", ["s_valuesInitialized"] = "FancyEnum", [AllDefinedFlagsName] = "FancyEnum", [IsDeclaredName] = "FancyEnum", [DeclaredBitsName] = "FancyEnum",
         // Real instance members of every enum: an extension member with one of these names could never be called.
         ["ToString"] = "System.Enum", ["Equals"] = "System.Enum", ["GetHashCode"] = "System.Enum", ["GetType"] = "System.Enum",
         ["HasFlag"] = "System.Enum", ["CompareTo"] = "System.Enum", ["GetTypeCode"] = "System.Enum",
@@ -487,6 +493,58 @@ public sealed partial class FancyEnumSourceGenerator
     /// </summary>
     private static IEnumerable<EnumMemberModel> InBitOrder(IEnumerable<EnumMemberModel> flags) =>
         flags.OrderBy(static member => member.NumericValue < 0).ThenBy(static member => member.NumericValue);
+
+    /// <summary>The fewest members worth a bitmap; fewer are a couple of comparisons.</summary>
+    private const int BitmapThreshold = 4;
+
+    /// <summary>The most values a bitmap may span per member: 64 bits, which is about the size of the comparison it replaces.</summary>
+    private const int BitmapSpanPerMember = 64;
+
+    /// <summary>
+    /// Whether a number is a declared member other than Unknown, for an enum whose values have gaps (one without gaps is a
+    /// range check). When the values are close enough together, each number from the lowest to the highest is a bit, in a
+    /// constant if 64 are enough and otherwise in static data: a range check and a lookup, where a pattern over the members
+    /// compiles to a binary search, whose branches varied input mispredicts.
+    /// </summary>
+    private static void AppendIsDeclared(CodeWriter.BracedWriter writer, EnumModel model, EnumMemberModel[] members)
+    {
+        var lowest = members[0].NumericValue;
+        var span = members[^1].NumericValue - lowest + 1;
+        if (members.Length < BitmapThreshold || span > (decimal)BitmapSpanPerMember * members.Length)
+        {
+            writer.AppendLine($"private static bool {IsDeclaredName}({model.UnderlyingType} value) => ({EnumTypeAlias})value is {string.Join(" or ", members.Select(static member => $"{EnumTypeAlias}.{member.Name}"))};");
+            return;
+        }
+
+        // Distance above the lowest value, as an unsigned number, so that a value below it wraps to far above the highest.
+        var isLong = model.UnderlyingType is "long" or "ulong";
+        var lowestBits = lowest < 0 ? unchecked((ulong)(long)lowest) : (ulong)lowest;
+        var offset = isLong ? Code($"unchecked((ulong)value - {lowestBits}UL)") : Code($"unchecked((uint)value - {unchecked((uint)lowestBits)}U)");
+        var offsets = members.Select(member => (int)(member.NumericValue - lowest)).ToList();
+        if (span > 64)
+        {
+            var bytes = new byte[((int)span + 7) / 8];
+            foreach (var bit in offsets)
+            {
+                bytes[bit / 8] |= (byte)(1 << (bit % 8));
+            }
+            writer.WriteComment(Code($"One bit per number from {lowest} to {members[^1].NumericValue}, set if a member has that value."));
+            writer.AppendLine($"private static global::System.ReadOnlySpan<byte> {DeclaredBitsName} => [{string.Join(", ", bytes)}];");
+        }
+        writer.AppendLine("[global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
+        using var methodWriter = writer.StartBraced($"private static bool {IsDeclaredName}({model.UnderlyingType} value)");
+        methodWriter.AppendLine($"var offset = {offset};");
+        if (span > 64)
+        {
+            methodWriter.AppendLine(Code($"return offset < {(int)span} && (({DeclaredBitsName}[(int)(offset >> 3)] >> (int)(offset & 7)) & 1) != 0;"));
+        }
+        else
+        {
+            var bits = offsets.Aggregate(0UL, static (bits, bit) => bits | (1UL << bit));
+            methodWriter.WriteComment(Code($"One bit per number from {lowest} to {members[^1].NumericValue}, set if a member has that value."));
+            methodWriter.AppendLine(Code($"return offset < {(int)span} && ((0x{bits:X}UL >> (int)offset) & 1) != 0;"));
+        }
+    }
 
     private static bool AreContiguous(EnumMemberModel[] members) => members.Length > 0 && members.Zip(members.Skip(1), static (left, right) => right.NumericValue - left.NumericValue).All(static difference => difference == 1);
 
@@ -1049,7 +1107,7 @@ public sealed partial class FancyEnumSourceGenerator
         }
     }
 
-    private static void AppendParsers(CodeWriter.BracedWriter writer, EnumModel model, EnumMemberModel[] members, MappingSettingsModel settings, List<DiagnosticInfo> diagnostics, List<Action<CodeWriter.BracedWriter>> classMembers)
+    private static void AppendParsers(CodeWriter.BracedWriter writer, EnumModel model, EnumMemberModel[] members, MappingSettingsModel settings, List<DiagnosticInfo> diagnostics, bool useTable, List<Action<CodeWriter.BracedWriter>> classMembers)
     {
         var fieldMappings = members.Select(member => (Member: member, Mapping: member.Mappings.FirstOrDefault(mapping => mapping.FieldName == settings.FieldName))).Where(static item => item.Mapping is not null).ToArray();
         var unavailableReasons = new List<string>();
@@ -1098,10 +1156,10 @@ public sealed partial class FancyEnumSourceGenerator
             return;
         }
 
-        AppendParserOverloads(writer, model, parserMembers, $"TryParseFrom_{settings.FieldName.ToSafeCSharpIdentifier()}", settings.FieldName, $"a member's <c>{XmlDoc(settings.FieldName)}</c> value", settings.ParseCaseSensitive ?? model.ParseCaseSensitive, diagnostics, classMembers);
+        AppendParserOverloads(writer, model, parserMembers, $"TryParseFrom_{settings.FieldName.ToSafeCSharpIdentifier()}", settings.FieldName, $"a member's <c>{XmlDoc(settings.FieldName)}</c> value", settings.ParseCaseSensitive ?? model.ParseCaseSensitive, diagnostics, useTable, classMembers);
     }
 
-    private static void AppendParserOverloads(CodeWriter.BracedWriter writer, EnumModel model, IEnumerable<(EnumMemberModel Member, string Token)> parserMembers, string methodName, string parserSource, string acceptsDoc, bool caseSensitive, List<DiagnosticInfo> diagnostics, List<Action<CodeWriter.BracedWriter>> classMembers, bool includeBytePrefixParser = false)
+    private static void AppendParserOverloads(CodeWriter.BracedWriter writer, EnumModel model, IEnumerable<(EnumMemberModel Member, string Token)> parserMembers, string methodName, string parserSource, string acceptsDoc, bool caseSensitive, List<DiagnosticInfo> diagnostics, bool useTable, List<Action<CodeWriter.BracedWriter>> classMembers, bool includeBytePrefixParser = false)
     {
         static (EnumMemberModel Member, string Token) PreferNonUnknown(IEnumerable<(EnumMemberModel Member, string Token)> candidates) =>
             candidates.OrderBy(static item => IsUnknownMember(item.Member) ? 1 : 0).First();
@@ -1121,10 +1179,10 @@ public sealed partial class FancyEnumSourceGenerator
         // lookups collapse spellings on their own.
         var uniqueMembers = parserMembers.GroupBy(static item => item.Token, StringComparer.Ordinal).Select(PreferNonUnknown).ToList();
 
-        AppendParser(writer, model, uniqueMembers, methodName, acceptsDoc, caseSensitive, isBytes: false, classMembers);
+        AppendParser(writer, model, uniqueMembers, methodName, acceptsDoc, caseSensitive, isBytes: false, useTable, classMembers);
         if (model.CreateByteParsing)
         {
-            AppendParser(writer, model, uniqueMembers, methodName, acceptsDoc, caseSensitive, isBytes: true, classMembers);
+            AppendParser(writer, model, uniqueMembers, methodName, acceptsDoc, caseSensitive, isBytes: true, useTable, classMembers);
         }
         // Opt-in (CreateIsValidPrefix) and independent of CreateByteParsing: it's for incremental/streaming decoders
         // (docs/is-valid-prefix.md), a niche most enums don't need.
@@ -1135,7 +1193,7 @@ public sealed partial class FancyEnumSourceGenerator
             AppendDoc(writer, $"{prefixSummary} {(caseSensitive ? "Case-sensitive." : "Ignores ASCII case.")}", prefixReturns,
                 ("prefix", "The bytes seen so far."),
                 ("next", "The bytes that follow <paramref name=\"prefix\"/>."));
-            writer.AppendLine($"public static bool IsValidPrefixFancy({ByteSpanAlias} prefix, {ByteSpanAlias} next) => {EnumTypeAlias}.IsValidPrefixFancy(prefix, next, {(!caseSensitive).ToString().ToLowerInvariant()});");
+            writer.AppendLine(Code($"public static bool IsValidPrefixFancy({ByteSpanAlias} prefix, {ByteSpanAlias} next) => {EnumTypeAlias}.IsValidPrefixFancy(prefix, next, {!caseSensitive});"));
             AppendDoc(writer, prefixSummary, prefixReturns,
                 ("prefix", "The bytes seen so far."),
                 ("next", "The bytes that follow <paramref name=\"prefix\"/>."),
@@ -1149,7 +1207,7 @@ public sealed partial class FancyEnumSourceGenerator
         }
     }
 
-    private static void AppendParser(CodeWriter.BracedWriter writer, EnumModel model, List<(EnumMemberModel Member, string Token)> members, string methodName, string acceptsDoc, bool caseSensitive, bool isBytes, List<Action<CodeWriter.BracedWriter>> classMembers)
+    private static void AppendParser(CodeWriter.BracedWriter writer, EnumModel model, List<(EnumMemberModel Member, string Token)> members, string methodName, string acceptsDoc, bool caseSensitive, bool isBytes, bool useTable, List<Action<CodeWriter.BracedWriter>> classMembers)
     {
         var spanType = isBytes ? ByteSpanAlias : CharSpanAlias;
         var summary = $"Parses {acceptsDoc}{(isBytes ? ", from UTF-8 bytes" : "")}. Exact matches only: no numeric strings, whitespace trimming, or comma-separated flags.";
@@ -1157,7 +1215,7 @@ public sealed partial class FancyEnumSourceGenerator
         var inputDoc = ("input", isBytes ? "The UTF-8 bytes to parse." : "The text to parse.");
         var resultDoc = ("result", "Receives the matched member, or <see langword=\"default\"/> if there was no match.");
         AppendDoc(writer, $"{summary} {(caseSensitive ? "Case-sensitive." : "Ignores case.")}", returns, inputDoc, resultDoc);
-        writer.AppendLine($"public static bool {methodName}({spanType} input, out {model.FullyQualifiedName} result) => {EnumTypeAlias}.{methodName}(input, {(!caseSensitive).ToString().ToLowerInvariant()}, out result);");
+        writer.AppendLine(Code($"public static bool {methodName}({spanType} input, out {model.FullyQualifiedName} result) => {EnumTypeAlias}.{methodName}(input, {!caseSensitive}, out result);"));
         AppendDoc(writer, summary, returns, inputDoc, ("ignoreCase", "Whether to ignore case."), resultDoc);
         var signature = $"public static bool {methodName}({spanType} input, bool ignoreCase, out {model.FullyQualifiedName} result)";
         if (members.Count < DirectParserComparisonThreshold)
@@ -1175,7 +1233,7 @@ public sealed partial class FancyEnumSourceGenerator
             // A one-liner, so it inlines into its callers; where ignoreCase is a constant (as in the overload above), the
             // branch folds away and the call goes straight to the right parser.
             writer.AppendLine($"{signature} => ignoreCase ? {methodName}CaseInsensitive(input, out result) : {methodName}CaseSensitive(input, out result);");
-            AppendPackedParser(model, members, methodName, isBytes, classMembers);
+            AppendPackedParser(model, members, methodName, isBytes, useTable, classMembers);
         }
     }
 
@@ -1250,9 +1308,10 @@ public sealed partial class FancyEnumSourceGenerator
     private static ulong FoldWindows(string token, int windows, bool ignoreCase)
     {
         ulong folded = 0;
+        var offsets = WindowOffsets(token.Length);
         for (var window = 0; window < windows; window++)
         {
-            folded ^= PackAsciiConstant(token, window * 8, ignoreCase) << window;
+            folded ^= PackAsciiConstant(token, offsets[window], ignoreCase) << window;
         }
         return folded;
     }
@@ -1295,12 +1354,7 @@ public sealed partial class FancyEnumSourceGenerator
         var seed = 0x9E3779B97F4A7C15UL;
         for (var attempt = 0; attempt < HashCandidates; attempt++)
         {
-            // splitmix64: a fixed, well-mixed sequence of candidates.
-            seed += 0x9E3779B97F4A7C15UL;
-            var mixed = seed;
-            mixed = (mixed ^ (mixed >> 30)) * 0xBF58476D1CE4E5B9UL;
-            mixed = (mixed ^ (mixed >> 27)) * 0x94D049BB133111EBUL;
-            var multiplier = (mixed ^ (mixed >> 31)) | 1;
+            var multiplier = NextRandom(ref seed) | 1;
 
             Array.Clear(counts, 0, counts.Length);
             var maxChain = 0;
@@ -1344,6 +1398,136 @@ public sealed partial class FancyEnumSourceGenerator
         return new HashPlan { Windows = windows, Multiplier = bestMultiplier, Bits = bits, Slots = slots };
     }
 
+    /// <summary>
+    /// Where a length's 8-character windows start. A tail of 2 to 7 characters is covered by the last 8 characters
+    /// instead, overlapping the window before it: one full-width load rather than several narrow ones. A 1-character
+    /// tail stays as it is, because comparing that character directly is cheaper still.
+    /// </summary>
+    private static List<int> WindowOffsets(int length)
+    {
+        var offsets = new List<int>();
+        for (var offset = 0; offset < length; offset += 8)
+        {
+            offsets.Add(offset > 0 && length - offset is > 1 and < 8 ? length - 8 : offset);
+        }
+        return offsets;
+    }
+
+    /// <summary>
+    /// A lookup table for every ASCII token of 8 to 16 characters, whatever its length (.NET 9+; see
+    /// <see cref="AppendTable"/>). <see cref="Shifts"/> gives each group of tokens an offset that moves them all to free
+    /// slots, so each slot holds at most one token and a lookup never searches.
+    /// </summary>
+    private sealed class TablePlan
+    {
+        public ulong Seed;
+        public byte[] Shifts = [];
+        public (EnumMemberModel Member, string Token)?[] Slots = [];
+    }
+
+    /// <summary>The fewest tokens of 8 to 16 characters worth a table; below this, the switches are at least as fast.</summary>
+    private const int TableThreshold = 8;
+
+    /// <summary>How many seeds the generator tries before falling back to the switches. In practice the first few do.</summary>
+    private const int TableSeeds = 64;
+
+    private static bool FitsTable(int length) => length is >= 8 and <= 16;
+
+    /// <summary>
+    /// Places the tokens by "hash and displace": hash each to a group, then, largest group first, find the shift (0 to
+    /// 255) that lands the whole group on free slots. The arithmetic must match the generated <c>FindSlot</c>'s.
+    /// </summary>
+    private static TablePlan? FindTablePlan(List<(EnumMemberModel Member, string Token)> tokens, bool ignoreCase)
+    {
+        if (tokens.Count < TableThreshold)
+        {
+            return null;
+        }
+        var slotCount = 8;
+        while (slotCount * 4 < tokens.Count * 5)
+        {
+            slotCount *= 2;
+        }
+        var groupCount = 4;
+        while (groupCount * 3 < tokens.Count)
+        {
+            groupCount *= 2;
+        }
+        var state = 0UL;
+        for (var attempt = 0; attempt < TableSeeds; attempt++)
+        {
+            var seed = NextRandom(ref state);
+            var plan = new TablePlan { Seed = seed, Shifts = new byte[groupCount], Slots = new (EnumMemberModel, string)?[slotCount] };
+            var groups = tokens
+                .Select(token => (Token: token, Hash: HashEnds(PackAsciiConstant(token.Token, 0, ignoreCase), PackAsciiConstant(token.Token, token.Token.Length - 8, ignoreCase), token.Token.Length, seed)))
+                .GroupBy(item => (int)(item.Hash & (ulong)(groupCount - 1)))
+                .OrderByDescending(static group => group.Count()).ThenBy(static group => group.Key);
+            if (groups.All(group => TryPlace(plan, group.Key, group.ToList())))
+            {
+                return plan;
+            }
+        }
+        return null;
+
+        static bool TryPlace(TablePlan plan, int group, List<((EnumMemberModel Member, string Token) Token, ulong Hash)> items)
+        {
+            var slots = new int[items.Count];
+            for (var shift = 0; shift <= byte.MaxValue; shift++)
+            {
+                var placed = 0;
+                for (; placed < slots.Length; placed++)
+                {
+                    var hash = items[placed].Hash;
+                    var slot = unchecked((int)(hash >> 32) + shift * ((int)(hash >> 48) | 1)) & (plan.Slots.Length - 1);
+                    if (plan.Slots[slot] is not null || Array.IndexOf(slots, slot, 0, placed) >= 0)
+                    {
+                        break;
+                    }
+                    slots[placed] = slot;
+                }
+                if (placed < slots.Length)
+                {
+                    continue;
+                }
+                plan.Shifts[group] = (byte)shift;
+                for (var index = 0; index < slots.Length; index++)
+                {
+                    plan.Slots[slots[index]] = items[index].Token;
+                }
+                return true;
+            }
+            return false;
+        }
+    }
+
+    /// <summary>The generated <c>FindSlot</c>'s hash: both halves of a 128-bit product, XORed (netstandard2.0 has no <c>Math.BigMul</c> for <c>ulong</c>).</summary>
+    private static ulong HashEnds(ulong head, ulong tail, int length, ulong seed)
+    {
+        unchecked
+        {
+            var left = head ^ seed;
+            var right = tail + (ulong)length;
+            ulong leftLow = (uint)left, leftHigh = left >> 32, rightLow = (uint)right, rightHigh = right >> 32;
+            var middle = leftHigh * rightLow + ((leftLow * rightLow) >> 32);
+            var middleLow = leftLow * rightHigh + (uint)middle;
+            var high = leftHigh * rightHigh + (middle >> 32) + (middleLow >> 32);
+            return high ^ (left * right);
+        }
+    }
+
+    /// <summary>splitmix64: a fixed, well-mixed sequence of candidate multipliers and seeds, so the output is deterministic.</summary>
+    private static ulong NextRandom(ref ulong state)
+    {
+        unchecked
+        {
+            state += 0x9E3779B97F4A7C15UL;
+            var mixed = state;
+            mixed = (mixed ^ (mixed >> 30)) * 0xBF58476D1CE4E5B9UL;
+            mixed = (mixed ^ (mixed >> 27)) * 0x94D049BB133111EBUL;
+            return mixed ^ (mixed >> 31);
+        }
+    }
+
     private static bool IsAsciiToken(string token) => token.All(static character => character <= 0x7f);
 
     /// <summary>
@@ -1367,7 +1551,7 @@ public sealed partial class FancyEnumSourceGenerator
     /// UTF-8 keeps its rule: non-ASCII tokens match case-sensitively.
     /// </para>
     /// </remarks>
-    private static void AppendPackedParser(EnumModel model, List<(EnumMemberModel Member, string Token)> members, string methodName, bool isBytes, List<Action<CodeWriter.BracedWriter>> classMembers)
+    private static void AppendPackedParser(EnumModel model, List<(EnumMemberModel Member, string Token)> members, string methodName, bool isBytes, bool useTable, List<Action<CodeWriter.BracedWriter>> classMembers)
     {
         var buckets = members.GroupBy(member => GetInputLength(member.Token, isBytes)).OrderBy(static group => group.Key).Select(group =>
         {
@@ -1382,32 +1566,71 @@ public sealed partial class FancyEnumSourceGenerator
                 : bucket.ExactNonAscii.GroupBy(static member => member.Token, StringComparer.OrdinalIgnoreCase)
                     .Select(static group => group.OrderBy(static member => IsUnknownMember(member.Member) ? 1 : 0).First())
                     .ToList();
-            if (!model.NoHashedParsing)
+            return bucket;
+        }).ToList();
+
+        // On .NET 9+, a table takes the ASCII tokens of 8 to 16 characters; the switches keep the rest.
+        TablePlan? exactTable = null, ignoreTable = null;
+        if (useTable && !model.NoHashedParsing)
+        {
+            exactTable = FindTablePlan(buckets.Where(static bucket => FitsTable(bucket.Length)).SelectMany(static bucket => bucket.ExactAscii).ToList(), ignoreCase: false);
+            ignoreTable = FindTablePlan(buckets.Where(static bucket => FitsTable(bucket.Length)).SelectMany(static bucket => bucket.IgnoreAscii).ToList(), ignoreCase: true);
+            foreach (var bucket in buckets.Where(static bucket => FitsTable(bucket.Length)))
+            {
+                if (exactTable is not null)
+                {
+                    bucket.ExactAscii = [];
+                }
+                if (ignoreTable is not null)
+                {
+                    bucket.IgnoreAscii = [];
+                }
+            }
+            // Text and UTF-8 pack to the same values, so the two parsers share one set of tables.
+            if (!isBytes && (exactTable ?? ignoreTable) is not null)
+            {
+                classMembers.Add(classWriter =>
+                {
+                    using var tableWriter = classWriter.StartBraced($"private static class {methodName}Table");
+                    AppendTable(tableWriter, model, exactTable, "Exact", ignoreCase: false);
+                    AppendTable(tableWriter, model, ignoreTable, "IgnoreCase", ignoreCase: true);
+                });
+            }
+        }
+        if (!model.NoHashedParsing)
+        {
+            foreach (var bucket in buckets)
             {
                 bucket.ExactHash = FindHashPlan(bucket.Length, bucket.ExactAscii, ignoreCase: false);
                 bucket.IgnoreHash = FindHashPlan(bucket.Length, bucket.IgnoreAscii, ignoreCase: true);
             }
-            return bucket;
-        }).ToList();
+        }
+        List<PackedBucket> Searched(bool ignoreCase) => buckets.Where(bucket => bucket.Ascii(ignoreCase).Count > 0 || bucket.NonAscii(ignoreCase).Count > 0).ToList();
 
-        var useHelpers = members.Count > PackedHelperThreshold;
+        var useHelpers = Math.Max(buckets.Sum(static bucket => bucket.ExactAscii.Count + bucket.ExactNonAscii.Count), buckets.Sum(static bucket => bucket.IgnoreAscii.Count + bucket.IgnoreNonAscii.Count)) > PackedHelperThreshold;
         var spanType = isBytes ? ByteSpanAlias : CharSpanAlias;
-        string HelperName(bool ignoreCase, int length) => $"{methodName}__{(ignoreCase ? "IgnoreCase" : "Exact")}{length.ToString(CultureInfo.InvariantCulture)}";
+        string HelperName(bool ignoreCase, int length) => Code($"{methodName}__{(ignoreCase ? "IgnoreCase" : "Exact")}{length}");
 
         classMembers.Add(classWriter =>
         {
             foreach (var ignoreCase in new[] { false, true })
             {
                 using var modeWriter = classWriter.StartBraced($"private static bool {methodName}{(ignoreCase ? "CaseInsensitive" : "CaseSensitive")}({spanType} input, out {model.FullyQualifiedName} result)");
+                var searched = Searched(ignoreCase);
+                if ((ignoreCase ? ignoreTable : exactTable) is { } table)
+                {
+                    AppendTableLookup(modeWriter, table, $"{methodName}Table.{(ignoreCase ? "IgnoreCase" : "Exact")}", ignoreCase, missIsFinal: searched.Count > 0 && !searched.Any(static bucket => FitsTable(bucket.Length)));
+                }
                 if (!useHelpers)
                 {
-                    AppendHashLocals(modeWriter, buckets, ignoreCase);
+                    AppendHashLocals(modeWriter, searched, ignoreCase);
                 }
-                using (var lengthSwitch = modeWriter.StartSwitchCases("switch (input.Length)"))
+                if (searched.Count > 0)
                 {
-                    foreach (var bucket in buckets.Where(bucket => bucket.Ascii(ignoreCase).Count > 0 || bucket.NonAscii(ignoreCase).Count > 0))
+                    using var lengthSwitch = modeWriter.StartSwitchCases("switch (input.Length)");
+                    foreach (var bucket in searched)
                     {
-                        var caseValue = bucket.Length.ToString(CultureInfo.InvariantCulture);
+                        var caseValue = Code($"{bucket.Length}");
                         if (bucket.Length == 0)
                         {
                             // The empty string: the length alone is the match, so there's nothing to compare.
@@ -1435,7 +1658,7 @@ public sealed partial class FancyEnumSourceGenerator
             {
                 foreach (var ignoreCase in new[] { true, false })
                 {
-                    foreach (var bucket in buckets.Where(bucket => bucket.Length > 0 && (bucket.Ascii(ignoreCase).Count > 0 || bucket.NonAscii(ignoreCase).Count > 0)))
+                    foreach (var bucket in Searched(ignoreCase).Where(static bucket => bucket.Length > 0))
                     {
                         using var helperWriter = classWriter.StartBraced($"private static bool {HelperName(ignoreCase, bucket.Length)}({spanType} input, out {model.FullyQualifiedName} result)");
                         AppendHashLocals(helperWriter, [bucket], ignoreCase);
@@ -1446,6 +1669,52 @@ public sealed partial class FancyEnumSourceGenerator
                 }
             });
         }
+    }
+
+    /// <summary>
+    /// The lookup in a <see cref="TablePlan"/>, ahead of the length switch. No branch in it depends on which token the
+    /// input is, or on its length within 8 to 16, so varied input gives the CPU nothing to mispredict.
+    /// </summary>
+    private static void AppendTableLookup(CodeWriter.BracedWriter writer, TablePlan plan, string table, bool ignoreCase, bool missIsFinal)
+    {
+        using var rangeWriter = writer.StartBraced("if (input.Length is >= 8 and <= 16)");
+        rangeWriter.AppendLine(Code($"var slot = {ParsingHelpersType}.FindSlot(input, {ignoreCase}, 0x{plan.Seed:X16}UL, {table}Shifts, {table}Windows, {table}Lengths);"));
+        rangeWriter.AppendSimpleIf("slot >= 0", $"result = {table}Values[slot]; return true;");
+        if (missIsFinal)
+        {
+            // Nothing below has these lengths, so skip the switch.
+            rangeWriter.AppendLine("result = default;");
+            rangeWriter.AppendLine("return false;");
+        }
+    }
+
+    /// <summary>
+    /// One case mode's table, as spans over static data in the assembly: per slot, the token's first and last 8 characters
+    /// packed (side by side, to compare as one vector), its length (0 for an empty slot) and its member; and the shifts.
+    /// </summary>
+    private static void AppendTable(CodeWriter.BracedWriter writer, EnumModel model, TablePlan? plan, string prefix, bool ignoreCase)
+    {
+        if (plan is null)
+        {
+            return;
+        }
+        string Property(string type, string name) => $"internal static global::System.ReadOnlySpan<{type}> {prefix}{name} => ";
+        writer.WriteComment(Code($"{plan.Slots.Count(static slot => slot is not null)} names of 8 to 16 characters{(ignoreCase ? ", upper-cased," : "")} in {plan.Slots.Length} slots."));
+        if (plan.Slots.Any(static slot => slot is null))
+        {
+            writer.WriteComment("An empty slot has zero windows, length 0 and value `default`; no input matches length 0, so it's never returned.");
+        }
+        writer.AppendLine(Code($"{Property("byte", "Shifts")}[{string.Join(", ", plan.Shifts)}];"));
+        writer.AppendLine($"{Property("ulong", "Windows")}[").Indent();
+        foreach (var slot in plan.Slots)
+        {
+            writer.AppendLine(slot is { } used
+                ? Code($"{PackAsciiConstant(used.Token, 0, ignoreCase)}UL, {PackAsciiConstant(used.Token, used.Token.Length - 8, ignoreCase)}UL, // {used.Token.ToCSharpStringLiteral()}")
+                : "0UL, 0UL,");
+        }
+        writer.Unindent().AppendLine("];");
+        writer.AppendLine(Code($"{Property("byte", "Lengths")}[{string.Join(", ", plan.Slots.Select(static slot => slot?.Token.Length ?? 0))}];"));
+        writer.AppendLine($"{Property(model.FullyQualifiedName, "Values")}[{string.Join(", ", plan.Slots.Select(static slot => slot is { } used ? $"{EnumTypeAlias}.{used.Member.Name}" : "default"))}];");
     }
 
     /// <summary>
@@ -1498,10 +1767,10 @@ public sealed partial class FancyEnumSourceGenerator
     /// </summary>
     private static void AppendPackedSwitch(CodeWriter writer, int length, List<(EnumMemberModel Member, string Token)> tokens, bool ignoreCase)
     {
-        var ignoreCaseLiteral = ignoreCase ? "true" : "false";
-        string Pack(int offset) => $"{ParsingHelpersType}.PackAscii{Math.Min(8, length - offset).ToString(CultureInfo.InvariantCulture)}(input, {offset.ToString(CultureInfo.InvariantCulture)}, {ignoreCaseLiteral})";
-        string Constant(string token, int offset) => $"{PackAsciiConstant(token, offset, ignoreCase).ToString(CultureInfo.InvariantCulture)}UL";
+        string Pack(int offset) => Code($"{ParsingHelpersType}.PackAscii{Math.Min(8, length - offset)}(input, {offset}, {ignoreCase})");
+        string Constant(string token, int offset) => Code($"{PackAsciiConstant(token, offset, ignoreCase)}UL");
 
+        var offsets = WindowOffsets(length);
         var groups = tokens.GroupBy(token => PackAsciiConstant(token.Token, 0, ignoreCase)).OrderBy(static group => group.Key).ToList();
 
         // Writes the checks for the tokens sharing one first window, once that window is known to match.
@@ -1509,7 +1778,7 @@ public sealed partial class FancyEnumSourceGenerator
         {
             if (sharedHash1)
             {
-                groupWriter.AppendLine($"hash1 = {Pack(8)};");
+                groupWriter.AppendLine($"hash1 = {Pack(offsets[1])};");
             }
             foreach (var (member, token) in groupTokens)
             {
@@ -1519,11 +1788,11 @@ public sealed partial class FancyEnumSourceGenerator
                     continue;
                 }
                 var conditions = new List<string>();
-                for (var offset = 8; offset < length; offset += 8)
+                foreach (var offset in offsets.Skip(1))
                 {
-                    conditions.Add(offset == 8 && sharedHash1 ? $"hash1 == {Constant(token, offset)}" : WindowCondition(length, offset, token, ignoreCase));
+                    conditions.Add(offset == offsets[1] && sharedHash1 ? $"hash1 == {Constant(token, offset)}" : WindowCondition(length, offset, token, ignoreCase));
                 }
-                groupWriter.WriteComment($"...{token.Substring(8).ToCSharpStringLiteral()}");
+                groupWriter.WriteComment($"...{token.Substring(offsets[1]).ToCSharpStringLiteral()}");
                 groupWriter.AppendSimpleIf(string.Join(" && ", conditions), ParserMatch(member));
             }
         }
@@ -1536,7 +1805,7 @@ public sealed partial class FancyEnumSourceGenerator
             {
                 var (member, token) = groupTokens[0];
                 var conditions = new List<string>();
-                for (var offset = 0; offset < length; offset += 8)
+                foreach (var offset in offsets)
                 {
                     conditions.Add(WindowCondition(length, offset, token, ignoreCase));
                 }
@@ -1560,7 +1829,7 @@ public sealed partial class FancyEnumSourceGenerator
             // in a conditional check, so it needs a break (and a lone unconditional match mustn't get one: CS0162).
             var unconditional = groupTokens.Count == 1 && length <= 8;
             var comment = groupTokens[0].Token.Substring(0, Math.Min(8, length)).ToCSharpStringLiteral();
-            switchWriter.AddCase($"{group.Key.ToString(CultureInfo.InvariantCulture)}UL", comment, caseWriter => WriteGroup(caseWriter, groupTokens, unconditional, sharedHash1), unconditional ? "" : "break;");
+            switchWriter.AddCase(Code($"{group.Key}UL"), comment, caseWriter => WriteGroup(caseWriter, groupTokens, unconditional, sharedHash1), unconditional ? "" : "break;");
         }
     }
 
@@ -1578,22 +1847,22 @@ public sealed partial class FancyEnumSourceGenerator
     /// </summary>
     private static void AppendHashedSwitch(CodeWriter writer, int length, HashPlan plan, bool ignoreCase)
     {
-        var ignoreCaseLiteral = ignoreCase ? "true" : "false";
-        string Pack(int offset) => $"{ParsingHelpersType}.PackAscii{Math.Min(8, length - offset).ToString(CultureInfo.InvariantCulture)}(input, {offset.ToString(CultureInfo.InvariantCulture)}, {ignoreCaseLiteral})";
-        string Window(int window) => $"window{window.ToString(CultureInfo.InvariantCulture)}";
+        string Pack(int offset) => Code($"{ParsingHelpersType}.PackAscii{Math.Min(8, length - offset)}(input, {offset}, {ignoreCase})");
+        string Window(int window) => Code($"window{window}");
 
+        var offsets = WindowOffsets(length);
         using var block = writer.StartBraced(null);
-        block.WriteComment($"Hashed: {plan.Slots.Sum(static slot => slot.Count).ToString(CultureInfo.InvariantCulture)} candidates in {plan.Slots.Length.ToString(CultureInfo.InvariantCulture)} slots, at most {plan.Slots.Max(static slot => slot.Count).ToString(CultureInfo.InvariantCulture)} per slot.");
+        block.WriteComment(Code($"Hashed: {plan.Slots.Sum(static slot => slot.Count)} candidates in {plan.Slots.Length} slots, at most {plan.Slots.Max(static slot => slot.Count)} per slot."));
         for (var window = 0; window < plan.Windows; window++)
         {
-            block.AppendLine($"var {Window(window)} = {Pack(window * 8)};");
+            block.AppendLine($"var {Window(window)} = {Pack(offsets[window])};");
         }
-        var folded = string.Join(" ^ ", Enumerable.Range(0, plan.Windows).Select(window => window == 0 ? Window(0) : $"({Window(window)} << {window.ToString(CultureInfo.InvariantCulture)})"));
+        var folded = string.Join(" ^ ", Enumerable.Range(0, plan.Windows).Select(window => window == 0 ? Window(0) : Code($"({Window(window)} << {window})")));
         if (plan.Windows > 1)
         {
             folded = $"({folded})";
         }
-        var slotExpression = $"(int)(({folded} * 0x{plan.Multiplier.ToString("X16", CultureInfo.InvariantCulture)}UL) >> {(64 - plan.Bits).ToString(CultureInfo.InvariantCulture)})";
+        var slotExpression = Code($"(int)(unchecked({folded} * 0x{plan.Multiplier:X16}UL) >> {64 - plan.Bits})");
         using var switchWriter = block.StartSwitchCases($"switch ({slotExpression})");
         var empty = new List<string>();
         for (var slot = 0; slot < plan.Slots.Length; slot++)
@@ -1601,19 +1870,19 @@ public sealed partial class FancyEnumSourceGenerator
             var slotTokens = plan.Slots[slot];
             if (slotTokens.Count == 0)
             {
-                empty.Add(slot.ToString(CultureInfo.InvariantCulture));
+                empty.Add(Code($"{slot}"));
                 continue;
             }
             var comment = string.Join(", ", slotTokens.Select(static token => token.Token.ToCSharpStringLiteral()));
-            switchWriter.AddCase(slot.ToString(CultureInfo.InvariantCulture), comment, caseWriter =>
+            switchWriter.AddCase(Code($"{slot}"), comment, caseWriter =>
             {
                 foreach (var (member, token) in slotTokens)
                 {
                     var conditions = new List<string>();
-                    for (var offset = 0; offset < length; offset += 8)
+                    for (var window = 0; window < offsets.Count; window++)
                     {
-                        var window = offset / 8;
-                        conditions.Add(window < plan.Windows ? $"{Window(window)} == {PackAsciiConstant(token, offset, ignoreCase).ToString(CultureInfo.InvariantCulture)}UL" : WindowCondition(length, offset, token, ignoreCase));
+                        var offset = offsets[window];
+                        conditions.Add(window < plan.Windows ? Code($"{Window(window)} == {PackAsciiConstant(token, offset, ignoreCase)}UL") : WindowCondition(length, offset, token, ignoreCase));
                     }
                     caseWriter.AppendSimpleIf(string.Join(" && ", conditions), ParserMatch(member));
                 }
@@ -1634,15 +1903,14 @@ public sealed partial class FancyEnumSourceGenerator
     private static string WindowCondition(int length, int offset, string token, bool ignoreCase)
     {
         var width = Math.Min(8, length - offset);
-        var offsetText = offset.ToString(CultureInfo.InvariantCulture);
         if (width == 1)
         {
             var character = token[offset];
             return ignoreCase && character is >= 'A' and <= 'Z' or >= 'a' and <= 'z'
-                ? $"(input[{offsetText}] | 0x20) == {ToCharLiteral((char)(character | 0x20))}"
-                : $"input[{offsetText}] == {ToCharLiteral(character)}";
+                ? Code($"(input[{offset}] | 0x20) == {ToCharLiteral((char)(character | 0x20))}")
+                : Code($"input[{offset}] == {ToCharLiteral(character)}");
         }
-        return $"{ParsingHelpersType}.PackAscii{width.ToString(CultureInfo.InvariantCulture)}(input, {offsetText}, {(ignoreCase ? "true" : "false")}) == {PackAsciiConstant(token, offset, ignoreCase).ToString(CultureInfo.InvariantCulture)}UL";
+        return Code($"{ParsingHelpersType}.PackAscii{width}(input, {offset}, {ignoreCase}) == {PackAsciiConstant(token, offset, ignoreCase)}UL");
     }
 
     private static string ToCharLiteral(char character) => character switch
@@ -1650,7 +1918,7 @@ public sealed partial class FancyEnumSourceGenerator
         '\\' => "'\\\\'",
         '\'' => "'\\''",
         >= ' ' and <= '~' => $"'{character}'",
-        _ => $"'\\u{((int)character).ToString("X4", CultureInfo.InvariantCulture)}'",
+        _ => Code($"'\\u{(int)character:X4}'"),
     };
 
     private static string GetDirectParserCondition(string token, bool isBytes)
@@ -1680,163 +1948,5 @@ public sealed partial class FancyEnumSourceGenerator
             packed |= (ulong)(byte)character << (index * 8);
         }
         return packed;
-    }
-
-    private static string EmitParserHelpers()
-    {
-        const string aggressiveInlining = "[global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]";
-        const string memoryMarshal = "global::System.Runtime.InteropServices.MemoryMarshal";
-        const string vector128 = "global::System.Runtime.Intrinsics.Vector128";
-        var writer = new CodeWriter(FancyEnumNewFile);
-        writer.AppendLine("namespace FancyEnumGenerator.Generated;");
-        writer.WriteComment("Shared by every FancyEnum parser in this assembly. The parsers switch on the input's length, then on its first");
-        writer.WriteComment("8 characters (or UTF-8 bytes) packed one byte each into a ulong, against constants the generator computed the same");
-        writer.WriteComment("way; the rest of the input is packed and compared 8 characters at a time. Packing is ASCII-only.");
-        using (var classWriter = writer.StartBraced("internal static class FancyEnumParsingHelpers"))
-        {
-            classWriter.WriteComment("What PackAscii returns for text with a non-ASCII character. Every packed token's bytes are below 0x80, so");
-            classWriter.WriteComment("nothing matches it: under OrdinalIgnoreCase, a non-ASCII character never equals an ASCII one anyway.");
-            classWriter.AppendLine("internal const ulong NonAscii = ulong.MaxValue;");
-
-            classWriter.WriteComment("Upper-cases eight packed ASCII bytes at once, without branching (the SWAR technique the BCL's own ASCII");
-            classWriter.WriteComment("helpers use). Adding 0x1F sets a byte's high bit iff it's >= 'a'; adding 0x05 sets it iff it's > 'z'.");
-            classWriter.WriteComment("Their XOR marks exactly 'a' to 'z', and that mark shifted down to 0x20 clears the lower-case bit. Only");
-            classWriter.WriteComment("exact when every byte is ASCII (below 0x80), so nothing carries into the next byte.");
-            classWriter.AppendLine(aggressiveInlining);
-            using (var methodWriter = classWriter.StartBraced("private static ulong UpperAscii(ulong packed)"))
-            {
-                methodWriter.AppendLine("return packed ^ ((((packed + 0x1F1F1F1F1F1F1F1FUL) ^ (packed + 0x0505050505050505UL)) & 0x8080808080808080UL) >> 2);");
-            }
-
-            classWriter.WriteComment("PackAscii1 to PackAscii8: pack that many characters (or UTF-8 bytes) starting at `offset`, one byte each,");
-            classWriter.WriteComment("first character in the lowest byte, upper-cased if `ignoreCase`. One method per width, each with exactly the");
-            classWriter.WriteComment("reads it needs and no branching on the width, so each is small enough for the JIT to inline at every call,");
-            classWriter.WriteComment("even in a parser with hundreds of them (one general method blew the JIT's per-method inlining budget).");
-            classWriter.WriteComment("Narrowing a non-ASCII character would drop its high byte and could fake a match, so text with one returns");
-            classWriter.WriteComment("NonAscii instead. UTF-8 bytes >= 0x80 are kept as they are: no packed token has one, so they can't match.");
-            for (var width = 1; width <= 8; width++)
-            {
-                var widthText = width.ToString(CultureInfo.InvariantCulture);
-                classWriter.AppendLine(aggressiveInlining);
-                using (var methodWriter = classWriter.StartBraced($"internal static ulong PackAscii{widthText}(global::System.ReadOnlySpan<char> value, int offset, bool ignoreCase)"))
-                {
-                    methodWriter.AppendLine($"var chars = value.Slice(offset, {widthText});");
-                    if (width == 8)
-                    {
-                        methodWriter.AppendLine("#if NET8_0_OR_GREATER");
-                        using (var vectorWriter = methodWriter.StartBraced("if (global::System.BitConverter.IsLittleEndian)"))
-                        {
-                            vectorWriter.WriteComment("One 16-byte load, an ASCII check, and a narrowing of each char to its low byte.");
-                            vectorWriter.AppendLine($"var vector = {vector128}.Create({memoryMarshal}.Cast<char, ushort>(chars));");
-                            vectorWriter.AppendSimpleIf($"{vector128}.GreaterThanAny(vector, {vector128}.Create((ushort)0x7F))", "return NonAscii;");
-                            vectorWriter.AppendLine($"var narrowed = {vector128}.ToScalar({vector128}.AsUInt64({vector128}.Narrow(vector, vector)));");
-                            vectorWriter.AppendLine("return ignoreCase ? UpperAscii(narrowed) : narrowed;");
-                        }
-                        methodWriter.AppendLine("#endif");
-                    }
-                    using (var littleEndianWriter = methodWriter.StartBraced("if (global::System.BitConverter.IsLittleEndian)"))
-                    {
-                        littleEndianWriter.WriteComment("Four characters per 8-byte load, then two, then one. Each char's high byte must be zero and its low byte");
-                        littleEndianWriter.WriteComment("below 0x80; two shift-and-mask steps then squeeze four low bytes together.");
-                        littleEndianWriter.AppendLine("ulong packed = 0;");
-                        var position = 0;
-                        for (; position + 4 <= width; position += 4)
-                        {
-                            var name = $"four{position.ToString(CultureInfo.InvariantCulture)}";
-                            littleEndianWriter.AppendLine($"var {name} = {memoryMarshal}.Read<ulong>({memoryMarshal}.AsBytes(chars{(position == 0 ? "" : $".Slice({position.ToString(CultureInfo.InvariantCulture)})")}));");
-                            littleEndianWriter.AppendSimpleIf($"({name} & 0xFF80FF80FF80FF80UL) != 0", "return NonAscii;");
-                            littleEndianWriter.AppendLine($"{name} = ({name} | ({name} >> 8)) & 0x0000FFFF0000FFFFUL;");
-                            littleEndianWriter.AppendLine($"packed |= (({name} | ({name} >> 16)) & 0xFFFFFFFFUL){(position == 0 ? "" : $" << {(position * 8).ToString(CultureInfo.InvariantCulture)}")};");
-                        }
-                        if (position + 2 <= width)
-                        {
-                            littleEndianWriter.AppendLine($"var two = {memoryMarshal}.Read<uint>({memoryMarshal}.AsBytes(chars{(position == 0 ? "" : $".Slice({position.ToString(CultureInfo.InvariantCulture)})")}));");
-                            littleEndianWriter.AppendSimpleIf("(two & 0xFF80FF80U) != 0", "return NonAscii;");
-                            littleEndianWriter.AppendLine($"packed |= (ulong)((two | (two >> 8)) & 0xFFFFU){(position == 0 ? "" : $" << {(position * 8).ToString(CultureInfo.InvariantCulture)}")};");
-                            position += 2;
-                        }
-                        if (position < width)
-                        {
-                            var index = position.ToString(CultureInfo.InvariantCulture);
-                            littleEndianWriter.AppendSimpleIf($"chars[{index}] > 0x7F", "return NonAscii;");
-                            littleEndianWriter.AppendLine($"packed |= (ulong)chars[{index}]{(position == 0 ? "" : $" << {(position * 8).ToString(CultureInfo.InvariantCulture)}")};");
-                        }
-                        littleEndianWriter.AppendLine("return ignoreCase ? UpperAscii(packed) : packed;");
-                    }
-                    methodWriter.AppendLine("return PackAsciiPortable(chars, ignoreCase);");
-                }
-
-                classWriter.AppendLine(aggressiveInlining);
-                using (var methodWriter = classWriter.StartBraced($"internal static ulong PackAscii{widthText}(global::System.ReadOnlySpan<byte> value, int offset, bool ignoreCase)"))
-                {
-                    methodWriter.AppendLine($"var bytes = value.Slice(offset, {widthText});");
-                    var parts = new List<string>();
-                    var position = 0;
-                    foreach (var (size, read) in new[] { (8, "ReadUInt64LittleEndian"), (4, "ReadUInt32LittleEndian"), (2, "ReadUInt16LittleEndian"), (1, "") })
-                    {
-                        if (position + size > width)
-                        {
-                            continue;
-                        }
-                        var slice = position == 0 ? "bytes" : $"bytes.Slice({position.ToString(CultureInfo.InvariantCulture)})";
-                        var value = size == 1 ? $"(ulong)bytes[{position.ToString(CultureInfo.InvariantCulture)}]" : size == 8 ? $"global::System.Buffers.Binary.BinaryPrimitives.{read}({slice})" : $"(ulong)global::System.Buffers.Binary.BinaryPrimitives.{read}({slice})";
-                        parts.Add(position == 0 ? value : $"({value} << {(position * 8).ToString(CultureInfo.InvariantCulture)})");
-                        position += size;
-                    }
-                    methodWriter.AppendLine($"var packed = {string.Join(" | ", parts)};");
-                    methodWriter.AppendLine("return ignoreCase && (packed & 0x8080808080808080UL) == 0 ? UpperAscii(packed) : packed;");
-                }
-            }
-
-            classWriter.WriteComment("Big-endian machines only: the wide loads above would put the characters in the wrong order, so go one at a time.");
-            using (var methodWriter = classWriter.StartBraced("private static ulong PackAsciiPortable(global::System.ReadOnlySpan<char> chars, bool ignoreCase)"))
-            {
-                methodWriter.AppendLine("ulong packed = 0;");
-                using (var loopWriter = methodWriter.StartBraced("for (var index = 0; index < chars.Length; index++)"))
-                {
-                    loopWriter.AppendSimpleIf("chars[index] > 0x7F", "return NonAscii;");
-                    loopWriter.AppendLine("packed |= (ulong)chars[index] << (index * 8);");
-                }
-                methodWriter.AppendLine("return ignoreCase ? UpperAscii(packed) : packed;");
-            }
-
-            classWriter.WriteComment("ASCII case-insensitive equality, for the small-enum UTF-8 parsers. Only ever called with an ASCII token on the");
-            classWriter.WriteComment("right, so a non-ASCII byte on the left is a mismatch either way, which is also what Ascii.EqualsIgnoreCase says.");
-            using (var methodWriter = classWriter.StartBraced("internal static bool AsciiEqualsIgnoreCase(global::System.ReadOnlySpan<byte> left, global::System.ReadOnlySpan<byte> right)"))
-            {
-                methodWriter.AppendLine("#if NET8_0_OR_GREATER");
-                methodWriter.AppendLine("return global::System.Text.Ascii.EqualsIgnoreCase(left, right);");
-                methodWriter.AppendLine("#else");
-                methodWriter.AppendSimpleIf("left.Length != right.Length", "return false;");
-                using (var loopWriter = methodWriter.StartBraced("for (var index = 0; index < left.Length; index++)"))
-                {
-                    loopWriter.AppendLine("var x = left[index];");
-                    loopWriter.AppendLine("var y = right[index];");
-                    loopWriter.AppendSimpleIf("x is >= (byte)'a' and <= (byte)'z'", "x -= 32;");
-                    loopWriter.AppendSimpleIf("y is >= (byte)'a' and <= (byte)'z'", "y -= 32;");
-                    loopWriter.AppendSimpleIf("x != y", "return false;");
-                }
-                methodWriter.AppendLine("return true;");
-                methodWriter.AppendLine("#endif");
-            }
-
-            classWriter.WriteComment("For IsValidPrefixFancy: whether `value` starts with `prefix` followed by `next`, without concatenating them.");
-            using (var methodWriter = classWriter.StartBraced("internal static bool AsciiStartsWithCombined(global::System.ReadOnlySpan<byte> value, global::System.ReadOnlySpan<byte> prefix, global::System.ReadOnlySpan<byte> next, bool ignoreCase)"))
-            {
-                methodWriter.AppendSimpleIf("prefix.Length + next.Length > value.Length", "return false;");
-                methodWriter.AppendLine("var valueIndex = 0;");
-                foreach (var part in new[] { "prefix", "next" })
-                {
-                    using var loopWriter = methodWriter.StartBraced($"for (var index = 0; index < {part}.Length; index++, valueIndex++)");
-                    loopWriter.AppendLine("var expected = value[valueIndex];");
-                    loopWriter.AppendLine($"var actual = {part}[index];");
-                    loopWriter.AppendSimpleIf("ignoreCase && expected is >= (byte)'a' and <= (byte)'z'", "expected -= 32;");
-                    loopWriter.AppendSimpleIf("ignoreCase && actual is >= (byte)'a' and <= (byte)'z'", "actual -= 32;");
-                    loopWriter.AppendSimpleIf("expected != actual", "return false;");
-                }
-                methodWriter.AppendLine("return true;");
-            }
-        }
-        return writer.AsString();
     }
 }

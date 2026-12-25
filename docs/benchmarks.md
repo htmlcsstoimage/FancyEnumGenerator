@@ -15,6 +15,11 @@ The tables below are BenchmarkDotNet's own reports, unedited.
   ([`generate_subjects.cs`](../benchmarks/generate_subjects.cs)).
 - **Reading the tables:** results under about 1 ns are at the measurement floor, effectively a constant load. `Ratio`
   is relative to the BCL row in the same group. `-` under `Allocated` means nothing was allocated.
+- **Rows that vary between launches:** `FancyEnum_Format` under [Flags](#flags), and `FancyEnum_InlineArray` and
+  `NetEscapades` under [Enumerating every member](#enumerating-every-member), build their result in stack memory, and
+  their speed depends on where the stack happens to land when the process starts. The same program gave
+  16 or 34 ns, 9 or 34 ns, and 9 or 33 ns, just from changing the size of an unused environment variable. The reports
+  below caught the slow case for all three, so don't read much into how those rows compare.
 
 ## Formatting a member name
 
@@ -24,7 +29,7 @@ The tables below are BenchmarkDotNet's own reports, unedited.
 
 BenchmarkDotNet v0.15.8, macOS Tahoe 26.6.1 (25G76) [Darwin 25.6.0]
 Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
-.NET SDK 11.0.100
+.NET SDK 11.0.101
   [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
   DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
 
@@ -32,18 +37,18 @@ Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
 ```
 | Method               | Categories | Mean       | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
 |--------------------- |----------- |-----------:|----------:|----------:|------:|----------:|------------:|
-| Bcl_Large            | Large      |  8.2750 ns | 0.2039 ns | 0.4806 ns |  1.00 |      24 B |        1.00 |
-| FancyEnum_Large      | Large      |  0.3464 ns | 0.0439 ns | 0.0555 ns |  0.04 |         - |        0.00 |
-| NetEscapades_Large   | Large      |  0.3453 ns | 0.0465 ns | 0.0571 ns |  0.04 |         - |        0.00 |
-| EnumsNet_Large       | Large      |  0.4747 ns | 0.0492 ns | 0.0960 ns |  0.06 |         - |        0.00 |
+| Bcl_Large            | Large      |  6.8429 ns | 0.0633 ns | 0.0592 ns |  1.00 |      24 B |        1.00 |
+| FancyEnum_Large      | Large      |  0.3086 ns | 0.0453 ns | 0.0504 ns |  0.05 |         - |        0.00 |
+| NetEscapades_Large   | Large      |  0.3232 ns | 0.0090 ns | 0.0079 ns |  0.05 |         - |        0.00 |
+| EnumsNet_Large       | Large      |  0.3118 ns | 0.0377 ns | 0.0371 ns |  0.05 |         - |        0.00 |
 |                      |            |            |           |           |       |           |             |
-| Bcl_Medium           | Medium     |  7.5284 ns | 0.1882 ns | 0.2874 ns |  1.00 |      24 B |        1.00 |
-| FancyEnum_Medium     | Medium     |  0.3160 ns | 0.0452 ns | 0.0443 ns |  0.04 |         - |        0.00 |
-| NetEscapades_Medium  | Medium     |  0.3399 ns | 0.0483 ns | 0.0556 ns |  0.05 |         - |        0.00 |
-| EnumsNet_Medium      | Medium     |  0.3567 ns | 0.0494 ns | 0.0798 ns |  0.05 |         - |        0.00 |
+| Bcl_Medium           | Medium     |  6.8675 ns | 0.0326 ns | 0.0305 ns |  1.00 |      24 B |        1.00 |
+| FancyEnum_Medium     | Medium     |  0.3282 ns | 0.0094 ns | 0.0084 ns |  0.05 |         - |        0.00 |
+| NetEscapades_Medium  | Medium     |  0.3298 ns | 0.0066 ns | 0.0062 ns |  0.05 |         - |        0.00 |
+| EnumsNet_Medium      | Medium     |  0.3261 ns | 0.0052 ns | 0.0046 ns |  0.05 |         - |        0.00 |
 |                      |            |            |           |           |       |           |             |
-| Bcl_Undeclared       | Undeclared | 13.9565 ns | 0.2995 ns | 0.3076 ns |  1.00 |      56 B |        1.00 |
-| FancyEnum_Undeclared | Undeclared |  0.3295 ns | 0.0461 ns | 0.0409 ns |  0.02 |         - |        0.00 |
+| Bcl_Undeclared       | Undeclared | 12.4804 ns | 0.2410 ns | 0.2012 ns |  1.00 |      56 B |        1.00 |
+| FancyEnum_Undeclared | Undeclared |  0.3241 ns | 0.0091 ns | 0.0076 ns |  0.03 |         - |        0.00 |
 
 ## Parsing a member name
 
@@ -53,33 +58,33 @@ Case-sensitive, for a member from the middle of the enum and for a plausible non
 
 BenchmarkDotNet v0.15.8, macOS Tahoe 26.6.1 (25G76) [Darwin 25.6.0]
 Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
-.NET SDK 11.0.100
+.NET SDK 11.0.101
   [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
   DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
 
 
 ```
-| Method              | Categories | Position | Mean       | Error      | StdDev     | Ratio | Allocated | Alloc Ratio |
-|-------------------- |----------- |--------- |-----------:|-----------:|-----------:|------:|----------:|------------:|
-| Bcl_Large           | Large      | Middle   | 306.561 ns | 10.2783 ns | 30.1446 ns |  1.01 |         - |          NA |
-| FancyEnum_Large     | Large      | Middle   |   3.821 ns |  0.1052 ns |  0.1786 ns |  0.01 |         - |          NA |
-| NetEscapades_Large  | Large      | Middle   | 257.256 ns |  5.1676 ns | 13.8825 ns |  0.85 |         - |          NA |
-| EnumsNet_Large      | Large      | Middle   |  13.818 ns |  0.4175 ns |  1.2245 ns |  0.05 |         - |          NA |
-|                     |            |          |            |            |            |       |           |             |
-| Bcl_Large           | Large      | Miss     | 588.442 ns | 15.8514 ns | 45.7349 ns | 1.006 |         - |          NA |
-| FancyEnum_Large     | Large      | Miss     |   5.373 ns |  0.2468 ns |  0.7120 ns | 0.009 |         - |          NA |
-| NetEscapades_Large  | Large      | Miss     | 373.253 ns |  7.3087 ns |  7.8202 ns | 0.638 |         - |          NA |
-| EnumsNet_Large      | Large      | Miss     |  13.581 ns |  0.1706 ns |  0.1425 ns | 0.023 |         - |          NA |
-|                     |            |          |            |            |            |       |           |             |
-| Bcl_Medium          | Medium     | Middle   |  46.684 ns |  0.5889 ns |  0.4598 ns |  1.00 |         - |          NA |
-| FancyEnum_Medium    | Medium     | Middle   |   2.186 ns |  0.0582 ns |  0.0486 ns |  0.05 |         - |          NA |
-| NetEscapades_Medium | Medium     | Middle   |  38.535 ns |  0.7180 ns |  0.6716 ns |  0.83 |         - |          NA |
-| EnumsNet_Medium     | Medium     | Middle   |  14.736 ns |  0.1434 ns |  0.1271 ns |  0.32 |         - |          NA |
-|                     |            |          |            |            |            |       |           |             |
-| Bcl_Medium          | Medium     | Miss     |  59.752 ns |  0.5566 ns |  0.4648 ns |  1.00 |         - |          NA |
-| FancyEnum_Medium    | Medium     | Miss     |   1.144 ns |  0.0209 ns |  0.0185 ns |  0.02 |         - |          NA |
-| NetEscapades_Medium | Medium     | Miss     |  49.451 ns |  1.0077 ns |  1.3452 ns |  0.83 |         - |          NA |
-| EnumsNet_Medium     | Medium     | Miss     |  14.361 ns |  0.3140 ns |  0.8160 ns |  0.24 |         - |          NA |
+| Method              | Categories | Position | Mean       | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
+|-------------------- |----------- |--------- |-----------:|----------:|----------:|------:|----------:|------------:|
+| Bcl_Large           | Large      | Middle   | 258.326 ns | 0.8435 ns | 0.7477 ns | 1.000 |         - |          NA |
+| FancyEnum_Large     | Large      | Middle   |   1.877 ns | 0.0208 ns | 0.0174 ns | 0.007 |         - |          NA |
+| NetEscapades_Large  | Large      | Middle   | 225.340 ns | 3.5377 ns | 3.3091 ns | 0.872 |         - |          NA |
+| EnumsNet_Large      | Large      | Middle   |  10.777 ns | 0.0343 ns | 0.0304 ns | 0.042 |         - |          NA |
+|                     |            |          |            |           |           |       |           |             |
+| Bcl_Large           | Large      | Miss     | 473.777 ns | 2.3268 ns | 2.1765 ns | 1.000 |         - |          NA |
+| FancyEnum_Large     | Large      | Miss     |   1.291 ns | 0.0057 ns | 0.0047 ns | 0.003 |         - |          NA |
+| NetEscapades_Large  | Large      | Miss     | 378.380 ns | 1.4225 ns | 1.3306 ns | 0.799 |         - |          NA |
+| EnumsNet_Large      | Large      | Miss     |  12.735 ns | 0.0565 ns | 0.0528 ns | 0.027 |         - |          NA |
+|                     |            |          |            |           |           |       |           |             |
+| Bcl_Medium          | Medium     | Middle   |  48.389 ns | 0.1665 ns | 0.1476 ns |  1.00 |         - |          NA |
+| FancyEnum_Medium    | Medium     | Middle   |   1.848 ns | 0.0073 ns | 0.0061 ns |  0.04 |         - |          NA |
+| NetEscapades_Medium | Medium     | Middle   |  35.959 ns | 0.1155 ns | 0.1080 ns |  0.74 |         - |          NA |
+| EnumsNet_Medium     | Medium     | Middle   |  10.809 ns | 0.0655 ns | 0.0612 ns |  0.22 |         - |          NA |
+|                     |            |          |            |           |           |       |           |             |
+| Bcl_Medium          | Medium     | Miss     |  57.979 ns | 0.1302 ns | 0.1218 ns |  1.00 |         - |          NA |
+| FancyEnum_Medium    | Medium     | Miss     |   1.145 ns | 0.0057 ns | 0.0048 ns |  0.02 |         - |          NA |
+| NetEscapades_Medium | Medium     | Miss     |  67.096 ns | 0.2867 ns | 0.2394 ns |  1.16 |         - |          NA |
+| EnumsNet_Medium     | Medium     | Miss     |  13.229 ns | 0.0544 ns | 0.0509 ns |  0.23 |         - |          NA |
 
 ## Parsing, ignoring case
 
@@ -89,7 +94,7 @@ An upper-cased member name, on the medium enum.
 
 BenchmarkDotNet v0.15.8, macOS Tahoe 26.6.1 (25G76) [Darwin 25.6.0]
 Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
-.NET SDK 11.0.100
+.NET SDK 11.0.101
   [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
   DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
 
@@ -97,10 +102,10 @@ Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
 ```
 | Method       | Mean      | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
 |------------- |----------:|----------:|----------:|------:|----------:|------------:|
-| Bcl          | 68.983 ns | 1.4145 ns | 3.1344 ns |  1.00 |         - |          NA |
-| FancyEnum    |  3.256 ns | 0.0977 ns | 0.2040 ns |  0.05 |         - |          NA |
-| NetEscapades | 54.093 ns | 1.1022 ns | 1.9592 ns |  0.79 |         - |          NA |
-| EnumsNet     | 24.436 ns | 0.4457 ns | 0.4169 ns |  0.35 |         - |          NA |
+| Bcl          | 56.872 ns | 0.6790 ns | 0.6019 ns |  1.00 |         - |          NA |
+| FancyEnum    |  2.099 ns | 0.0320 ns | 0.0267 ns |  0.04 |         - |          NA |
+| NetEscapades | 46.779 ns | 0.1176 ns | 0.1100 ns |  0.82 |         - |          NA |
+| EnumsNet     | 17.107 ns | 0.0465 ns | 0.0435 ns |  0.30 |         - |          NA |
 
 ## Parsing UTF-8
 
@@ -110,7 +115,7 @@ FancyEnum parses the bytes directly. The BCL has no byte overload, so its row tr
 
 BenchmarkDotNet v0.15.8, macOS Tahoe 26.6.1 (25G76) [Darwin 25.6.0]
 Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
-.NET SDK 11.0.100
+.NET SDK 11.0.101
   [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
   DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
 
@@ -118,8 +123,8 @@ Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
 ```
 | Method    | Mean      | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
 |---------- |----------:|----------:|----------:|------:|----------:|------------:|
-| Bcl       | 31.206 ns | 0.6462 ns | 1.0974 ns |  1.00 |         - |          NA |
-| FancyEnum |  1.571 ns | 0.1361 ns | 0.3991 ns |  0.05 |         - |          NA |
+| Bcl       | 26.520 ns | 0.1733 ns | 0.1621 ns |  1.00 |         - |          NA |
+| FancyEnum |  2.051 ns | 0.0055 ns | 0.0049 ns |  0.08 |         - |          NA |
 
 ## Parsing varied input
 
@@ -129,7 +134,7 @@ Parsing a shuffled mix of 1,024 names (about 1 in 8 a near-miss of the same leng
 
 BenchmarkDotNet v0.15.8, macOS Tahoe 26.6.1 (25G76) [Darwin 25.6.0]
 Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
-.NET SDK 11.0.100
+.NET SDK 11.0.101
   [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
   DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
 
@@ -137,20 +142,20 @@ Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
 ```
 | Method                | Categories | Mean       | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
 |---------------------- |----------- |-----------:|----------:|----------:|------:|----------:|------------:|
-| Bcl_Large             | Large      | 296.946 ns | 5.6762 ns | 4.7399 ns |  1.00 |         - |          NA |
-| FancyEnum_Large       | Large      |   6.079 ns | 0.1212 ns | 0.1738 ns |  0.02 |         - |          NA |
-| NetEscapades_Large    | Large      | 252.590 ns | 4.9795 ns | 7.7524 ns |  0.85 |         - |          NA |
-| EnumsNet_Large        | Large      |  13.372 ns | 0.2465 ns | 0.3118 ns |  0.05 |         - |          NA |
+| Bcl_Large             | Large      | 280.134 ns | 0.6865 ns | 0.6422 ns |  1.00 |         - |          NA |
+| FancyEnum_Large       | Large      |   3.241 ns | 0.0201 ns | 0.0188 ns |  0.01 |         - |          NA |
+| NetEscapades_Large    | Large      | 241.841 ns | 0.6864 ns | 0.6421 ns |  0.86 |         - |          NA |
+| EnumsNet_Large        | Large      |  12.257 ns | 0.0943 ns | 0.0882 ns |  0.04 |         - |          NA |
 |                       |            |            |           |           |       |           |             |
-| Bcl_Medium            | Medium     |  54.959 ns | 1.0512 ns | 1.1247 ns |  1.00 |         - |          NA |
-| FancyEnum_Medium      | Medium     |   4.211 ns | 0.0806 ns | 0.0960 ns |  0.08 |         - |          NA |
-| NetEscapades_Medium   | Medium     |  49.378 ns | 0.9660 ns | 0.9920 ns |  0.90 |         - |          NA |
-| EnumsNet_Medium       | Medium     |  13.192 ns | 0.1939 ns | 0.1719 ns |  0.24 |         - |          NA |
+| Bcl_Medium            | Medium     |  47.585 ns | 0.1731 ns | 0.1619 ns |  1.00 |         - |          NA |
+| FancyEnum_Medium      | Medium     |   3.085 ns | 0.0117 ns | 0.0110 ns |  0.06 |         - |          NA |
+| NetEscapades_Medium   | Medium     |  44.469 ns | 0.2790 ns | 0.2330 ns |  0.93 |         - |          NA |
+| EnumsNet_Medium       | Medium     |  12.005 ns | 0.0441 ns | 0.0413 ns |  0.25 |         - |          NA |
 |                       |            |            |           |           |       |           |             |
-| Bcl_Prefixed          | Prefixed   | 177.733 ns | 3.4442 ns | 3.5370 ns |  1.00 |         - |          NA |
-| FancyEnum_Prefixed    | Prefixed   |   4.390 ns | 0.0851 ns | 0.1194 ns |  0.02 |         - |          NA |
-| NetEscapades_Prefixed | Prefixed   | 218.303 ns | 2.6514 ns | 2.3504 ns |  1.23 |         - |          NA |
-| EnumsNet_Prefixed     | Prefixed   |  16.832 ns | 0.3272 ns | 0.2732 ns |  0.09 |         - |          NA |
+| Bcl_Prefixed          | Prefixed   | 152.972 ns | 0.4787 ns | 0.4478 ns |  1.00 |         - |          NA |
+| FancyEnum_Prefixed    | Prefixed   |   3.116 ns | 0.0117 ns | 0.0110 ns |  0.02 |         - |          NA |
+| NetEscapades_Prefixed | Prefixed   | 200.539 ns | 0.6101 ns | 0.5409 ns |  1.31 |         - |          NA |
+| EnumsNet_Prefixed     | Prefixed   |  15.811 ns | 0.1232 ns | 0.1152 ns |  0.10 |         - |          NA |
 
 ## Per-member metadata
 
@@ -160,32 +165,32 @@ Formatting as, and parsing from, a `[Description]`, and reading a custom attribu
 
 BenchmarkDotNet v0.15.8, macOS Tahoe 26.6.1 (25G76) [Darwin 25.6.0]
 Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
-.NET SDK 11.0.100
+.NET SDK 11.0.101
   [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
   DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
 
 
 ```
-| Method                     | Categories       | Mean          | Error       | StdDev      | Ratio | Allocated | Alloc Ratio |
-|--------------------------- |----------------- |--------------:|------------:|------------:|------:|----------:|------------:|
-| Bcl_CustomAttribute        | CustomAttribute  |   655.2236 ns |  22.6163 ns |  66.3298 ns | 1.010 |     272 B |        1.00 |
-| FancyEnum_CustomAttribute  | CustomAttribute  |     0.2758 ns |   0.0512 ns |   0.1255 ns | 0.000 |         - |        0.00 |
-|                            |                  |               |             |             |       |           |             |
-| Bcl_ParseDescription       | ParseDescription | 7,104.1159 ns | 192.9919 ns | 553.7301 ns | 1.006 |    3456 B |        1.00 |
-| FancyEnum_ParseDescription | ParseDescription |     2.3728 ns |   0.0869 ns |   0.2561 ns | 0.000 |         - |        0.00 |
-|                            |                  |               |             |             |       |           |             |
-| Bcl_ToDescription          | ToDescription    |   658.5676 ns |  16.0933 ns |  45.9150 ns | 1.005 |     272 B |        1.00 |
-| FancyEnum_ToDescription    | ToDescription    |     0.2445 ns |   0.0551 ns |   0.1527 ns | 0.000 |         - |        0.00 |
+| Method                     | Categories       | Mean          | Error      | StdDev     | Ratio | Allocated | Alloc Ratio |
+|--------------------------- |----------------- |--------------:|-----------:|-----------:|------:|----------:|------------:|
+| Bcl_CustomAttribute        | CustomAttribute  |   535.0945 ns |  0.7495 ns |  0.7011 ns | 1.000 |     272 B |        1.00 |
+| FancyEnum_CustomAttribute  | CustomAttribute  |     0.3199 ns |  0.0043 ns |  0.0040 ns | 0.001 |         - |        0.00 |
+|                            |                  |               |            |            |       |           |             |
+| Bcl_ParseDescription       | ParseDescription | 5,838.6332 ns | 24.5032 ns | 22.9203 ns | 1.000 |    3456 B |        1.00 |
+| FancyEnum_ParseDescription | ParseDescription |     1.8553 ns |  0.0091 ns |  0.0081 ns | 0.000 |         - |        0.00 |
+|                            |                  |               |            |            |       |           |             |
+| Bcl_ToDescription          | ToDescription    |   493.2562 ns |  1.4562 ns |  1.2909 ns | 1.000 |     272 B |        1.00 |
+| FancyEnum_ToDescription    | ToDescription    |     0.3230 ns |  0.0098 ns |  0.0082 ns | 0.001 |         - |        0.00 |
 
 ## Flags
 
-Testing a flag, and formatting a combination that isn't a declared member. The output differs cosmetically: the BCL writes `Read, Write, Audit`, FancyEnum `Read|Write|Audit`.
+Testing a flag, and formatting a combination that isn't a declared member. The output differs cosmetically: the BCL writes `Read, Write, Audit`, FancyEnum `Read|Write|Audit`. `FancyEnum_Format` varies between launches (see the note at the top).
 
 ```
 
 BenchmarkDotNet v0.15.8, macOS Tahoe 26.6.1 (25G76) [Darwin 25.6.0]
 Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
-.NET SDK 11.0.100
+.NET SDK 11.0.101
   [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
   DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
 
@@ -193,11 +198,11 @@ Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
 ```
 | Method            | Categories        | Mean       | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
 |------------------ |------------------ |-----------:|----------:|----------:|------:|----------:|------------:|
-| Bcl_Format        | FormatCombination | 39.1829 ns | 1.1864 ns | 3.3849 ns |  1.01 |      88 B |        1.00 |
-| FancyEnum_Format  | FormatCombination | 19.7996 ns | 0.6547 ns | 1.9099 ns |  0.51 |      56 B |        0.64 |
+| Bcl_Format        | FormatCombination | 33.5029 ns | 0.5175 ns | 0.4841 ns |  1.00 |      88 B |        1.00 |
+| FancyEnum_Format  | FormatCombination | 44.7161 ns | 0.2495 ns | 0.2334 ns |  1.33 |      56 B |        0.64 |
 |                   |                   |            |           |           |       |           |             |
-| Bcl_HasFlag       | HasFlag           |  0.0240 ns | 0.0179 ns | 0.0523 ns |     ? |         - |           ? |
-| FancyEnum_HasFlag | HasFlag           |  0.0101 ns | 0.0121 ns | 0.0355 ns |     ? |         - |           ? |
+| Bcl_HasFlag       | HasFlag           |  0.0000 ns | 0.0000 ns | 0.0000 ns |     ? |         - |           ? |
+| FancyEnum_HasFlag | HasFlag           |  0.0000 ns | 0.0000 ns | 0.0000 ns |     ? |         - |           ? |
 
 ## Is a value declared?
 
@@ -207,7 +212,7 @@ For a contiguous and a sparse enum. FancyEnum's check is `!IsUnknown`.
 
 BenchmarkDotNet v0.15.8, macOS Tahoe 26.6.1 (25G76) [Darwin 25.6.0]
 Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
-.NET SDK 11.0.100
+.NET SDK 11.0.101
   [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
   DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
 
@@ -215,21 +220,21 @@ Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
 ```
 | Method               | Categories | Mean      | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
 |--------------------- |----------- |----------:|----------:|----------:|------:|----------:|------------:|
-| Bcl_Contiguous       | Contiguous | 1.0441 ns | 0.0460 ns | 0.0829 ns | 1.006 |         - |          NA |
+| Bcl_Contiguous       | Contiguous | 1.0730 ns | 0.0042 ns | 0.0035 ns | 1.000 |         - |          NA |
 | FancyEnum_Contiguous | Contiguous | 0.0000 ns | 0.0000 ns | 0.0000 ns | 0.000 |         - |          NA |
 |                      |            |           |           |           |       |           |             |
-| Bcl_Sparse           | Sparse     | 3.6704 ns | 0.0978 ns | 0.2523 ns |  1.00 |         - |          NA |
-| FancyEnum_Sparse     | Sparse     | 1.1522 ns | 0.0468 ns | 0.0794 ns |  0.32 |         - |          NA |
+| Bcl_Sparse           | Sparse     | 3.3390 ns | 0.0484 ns | 0.0404 ns |  1.00 |         - |          NA |
+| FancyEnum_Sparse     | Sparse     | 0.1152 ns | 0.0043 ns | 0.0040 ns |  0.03 |         - |          NA |
 
 ## Enumerating every member
 
-Summing every member's value, once for each FancyEnum `ValuesType`: the default `Span`, `InlineArray` (a storable copy) and `StaticCollection` (a cached `IReadOnlyList`, also through its `AsSpan`). FancyEnum leaves out `Unknown`, so it walks 24 members where the others walk 25. NetEscapades' `GetValues()` returns a new array per call, which .NET 10's JIT can stack-allocate here because the array never leaves the loop.
+Summing every member's value, once for each FancyEnum `ValuesType`: the default `Span`, `InlineArray` (a storable copy) and `StaticCollection` (a cached `IReadOnlyList`, also through its `AsSpan`). FancyEnum leaves out `Unknown`, so it walks 24 members where the others walk 25. NetEscapades' `GetValues()` returns a new array per call, which .NET 10's JIT can stack-allocate here because the array never leaves the loop. `FancyEnum_InlineArray` and `NetEscapades` vary between launches (see the note at the top).
 
 ```
 
 BenchmarkDotNet v0.15.8, macOS Tahoe 26.6.1 (25G76) [Darwin 25.6.0]
 Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
-.NET SDK 11.0.100
+.NET SDK 11.0.101
   [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
   DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
 
@@ -237,12 +242,12 @@ Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
 ```
 | Method                            | Mean      | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
 |---------------------------------- |----------:|----------:|----------:|------:|----------:|------------:|
-| Bcl                               | 35.037 ns | 0.7251 ns | 0.8351 ns |  1.00 |     128 B |        1.00 |
-| FancyEnum_Span                    | 10.261 ns | 0.2310 ns | 0.4873 ns |  0.29 |         - |        0.00 |
-| FancyEnum_InlineArray             |  9.572 ns | 0.2138 ns | 0.2100 ns |  0.27 |         - |        0.00 |
-| FancyEnum_StaticCollection        |  8.745 ns | 0.1647 ns | 0.1375 ns |  0.25 |         - |        0.00 |
-| FancyEnum_StaticCollection_AsSpan |  8.845 ns | 0.1891 ns | 0.1858 ns |  0.25 |         - |        0.00 |
-| NetEscapades                      |  9.998 ns | 0.2170 ns | 0.2971 ns |  0.29 |         - |        0.00 |
+| Bcl                               | 29.260 ns | 0.4957 ns | 0.4868 ns |  1.00 |     128 B |        1.00 |
+| FancyEnum_Span                    |  8.354 ns | 0.1793 ns | 0.1589 ns |  0.29 |         - |        0.00 |
+| FancyEnum_InlineArray             | 37.507 ns | 0.2279 ns | 0.2020 ns |  1.28 |         - |        0.00 |
+| FancyEnum_StaticCollection        |  8.367 ns | 0.0836 ns | 0.0741 ns |  0.29 |         - |        0.00 |
+| FancyEnum_StaticCollection_AsSpan |  8.319 ns | 0.0391 ns | 0.0326 ns |  0.28 |         - |        0.00 |
+| NetEscapades                      | 37.709 ns | 0.1621 ns | 0.1517 ns |  1.29 |         - |        0.00 |
 
 ## Formatting into a buffer
 
@@ -252,7 +257,7 @@ Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
 
 BenchmarkDotNet v0.15.8, macOS Tahoe 26.6.1 (25G76) [Darwin 25.6.0]
 Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
-.NET SDK 11.0.100
+.NET SDK 11.0.101
   [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
   DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
 
@@ -260,13 +265,13 @@ Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
 ```
 | Method    | Mean     | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
 |---------- |---------:|----------:|----------:|------:|----------:|------------:|
-| Bcl       | 4.054 ns | 0.1039 ns | 0.1236 ns |  1.00 |         - |          NA |
-| FancyEnum | 2.319 ns | 0.0640 ns | 0.0599 ns |  0.57 |         - |          NA |
+| Bcl       | 3.543 ns | 0.0231 ns | 0.0205 ns |  1.00 |         - |          NA |
+| FancyEnum | 2.096 ns | 0.0071 ns | 0.0063 ns |  0.59 |         - |          NA |
 
 ## Running them
 
 ```bash
-# Full precision (about 50 minutes on an M1 Max), then regenerate this page:
+# Full precision (about 30 minutes on an M1 Max), then regenerate this page:
 dotnet run -c Release --project benchmarks/FancyEnumGenerator.Benchmarks -- --filter "*"
 dotnet run benchmarks/combine_results.cs
 

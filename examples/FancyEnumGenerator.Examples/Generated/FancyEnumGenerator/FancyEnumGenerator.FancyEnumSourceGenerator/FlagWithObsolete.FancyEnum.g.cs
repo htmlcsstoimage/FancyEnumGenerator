@@ -199,7 +199,7 @@ public static partial class FlagWithObsoleteFancyEnumExtensions {
 			return true;
 		}
 		/// <summary>Whether this value is <c>Unknown</c> or isn't any declared member.</summary>
-		public bool IsUnknown => value is not (thisEnum.Search or thisEnum.Export or thisEnum.Sharing);
+		public bool IsUnknown => !FancyIsDeclared((int)value);
 		/// <summary>This value, or <c>FirstNonUnknown</c> if <c>IsUnknown</c>.</summary>
 		public global::FlagWithObsolete ValueOrDefaultIfUnknown => value.IsUnknown ? thisEnum.Search : value;
 		/// <summary><c>ValueOrDefaultIfUnknown</c> as its underlying numeric value.</summary>
@@ -220,14 +220,7 @@ public static partial class FlagWithObsoleteFancyEnumExtensions {
 			if((underlying & ~FancyFlagAllDefined) == 0){
 				return (thisEnum)underlying;
 			}
-			return underlying switch{
-				(int)0 => thisEnum.Unknown,
-				(int)1 => thisEnum.Search,
-				(int)4 => thisEnum.Export,
-				(int)8 => thisEnum.Sharing,
-				_ => thisEnum.Unknown
-			};
-			
+			return FancyIsDeclared(underlying) ? (thisEnum)underlying : thisEnum.Unknown;
 		}
 		/// <summary>Like <c>FromUnderlying</c>, but returns <c>FirstNonUnknown</c> instead when the value isn't a declared member (or a combination of declared flags) (or is the Unknown member).</summary>
 		/// <param name="underlying">The numeric value to convert.</param>
@@ -235,13 +228,7 @@ public static partial class FlagWithObsoleteFancyEnumExtensions {
 			if(underlying != 0 && (underlying & ~FancyFlagAllDefined) == 0){
 				return (thisEnum)underlying;
 			}
-			return underlying switch{
-				(int)1 => thisEnum.Search,
-				(int)4 => thisEnum.Export,
-				(int)8 => thisEnum.Sharing,
-				_ => thisEnum.Search
-			};
-			
+			return FancyIsDeclared(underlying) ? (thisEnum)underlying : thisEnum.Search;
 		}
 		/// <summary>Parses a member's name or its <c>ToStringFancy()</c> string. Exact matches only: no numeric strings, whitespace trimming, or comma-separated flags. Ignores case.</summary>
 		/// <param name="input">The text to parse.</param>
@@ -266,6 +253,7 @@ public static partial class FlagWithObsoleteFancyEnumExtensions {
 		public static global::System.ReadOnlySpan<global::FlagWithObsolete> Values => [thisEnum.Search, thisEnum.Export, thisEnum.Sharing];
 		#endif
 	}
+	private static bool FancyIsDeclared(int value) => (thisEnum)value is thisEnum.Search or thisEnum.Export or thisEnum.Sharing;
 	private static bool TryParseFancyCaseSensitive(CharSpan input, out global::FlagWithObsolete result) {
 		ulong hash0;
 		switch (input.Length){

@@ -1,6 +1,7 @@
-// Enough same-length names that the parsers hash them (more than 8 per length), with a pair whose packed windows
-// fold to the same value, so they always share a slot; and names ending in a 1-character window (letters, digits, '_'),
-// which is compared directly. The second enum has the same names with hashing turned off.
+// Names of 8 to 16 characters, which go in the lookup table, and enough names of other lengths that the parsers hash
+// them (more than 8 per length), with pairs whose packed windows fold to the same value, so in a hashed switch they always
+// share a slot; and names ending in a 1-character window (letters, digits, '_'), which the switches compare directly. The
+// second enum has the same names with the table and hashing turned off.
 using FancyEnumGenerator.Attributes;
 
 namespace FancyEnumGenerator.RuntimeTests.Enums;
@@ -94,6 +95,30 @@ public enum Hashed
     PairPairPairPairA = 83,
     PairPairPairPairb = 84,
     PairPairPairPair_ = 85,
+    AxxxxxxxAyyyyyyyTail0001 = 86,
+    ExxxxxxxCyyyyyyyTail0001 = 87,
+    FarLongerSharedPrefix001 = 88,
+    FarLongerSharedPrefix002 = 89,
+    FarLongerSharedPrefix003 = 90,
+    FarLongerSharedPrefix004 = 91,
+    FarLongerSharedPrefix005 = 92,
+    FarLongerSharedPrefix006 = 93,
+    FarLongerSharedPrefix007 = 94,
+    FarLongerSharedPrefix008 = 95,
+    FarLongerSharedPrefix009 = 96,
+    FarLongerSharedPrefix010 = 97,
+    Id001 = 98,
+    Id002 = 99,
+    Id003 = 100,
+    Id004 = 101,
+    Id005 = 102,
+    Id006 = 103,
+    Id007 = 104,
+    Id008 = 105,
+    Id009 = 106,
+    Id010 = 107,
+    Id011 = 108,
+    Id012 = 109,
 }
 
 [FancyEnum(CreateByteParsing = true, NoHashedParsing = true)]
@@ -185,6 +210,30 @@ public enum Unhashed
     PairPairPairPairA = 83,
     PairPairPairPairb = 84,
     PairPairPairPair_ = 85,
+    AxxxxxxxAyyyyyyyTail0001 = 86,
+    ExxxxxxxCyyyyyyyTail0001 = 87,
+    FarLongerSharedPrefix001 = 88,
+    FarLongerSharedPrefix002 = 89,
+    FarLongerSharedPrefix003 = 90,
+    FarLongerSharedPrefix004 = 91,
+    FarLongerSharedPrefix005 = 92,
+    FarLongerSharedPrefix006 = 93,
+    FarLongerSharedPrefix007 = 94,
+    FarLongerSharedPrefix008 = 95,
+    FarLongerSharedPrefix009 = 96,
+    FarLongerSharedPrefix010 = 97,
+    Id001 = 98,
+    Id002 = 99,
+    Id003 = 100,
+    Id004 = 101,
+    Id005 = 102,
+    Id006 = 103,
+    Id007 = 104,
+    Id008 = 105,
+    Id009 = 106,
+    Id010 = 107,
+    Id011 = 108,
+    Id012 = 109,
 }
 
 /// <summary>A member parsed from the empty string, with enough names for the packed parser (length 0 has no windows).</summary>

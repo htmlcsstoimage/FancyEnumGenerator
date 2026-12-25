@@ -126,6 +126,24 @@ public class OptionTests
         Assert.DoesNotContain("// Hashed:", few.GeneratedSource("E.FancyEnum.g.cs"));
     }
 
+    private const string TableNames = "public enum E { Unknown, FirstName, SecondName, ThirdName, FourthName, FifthName, SixthName, SeventhName, EighthName }";
+
+    /// <summary>The lookup table needs .NET 9+ and at least 8 names of 8 to 16 characters, and <c>NoHashedParsing</c> turns it off too.</summary>
+    [Fact]
+    public void TableParsingOnlyWhereItAppliesAndDeterministic()
+    {
+        static string Generate(string source, IEnumerable<string>? symbols = null) =>
+            GeneratorHarness.Run([Usings + source], symbols: symbols).GeneratedSource("E.FancyEnum.g.cs");
+
+        var table = Generate("[FancyEnum(CreateByteParsing = true)] " + TableNames);
+        Assert.Contains("class TryParseFancyTable", table);
+        Assert.Equal(table, Generate("[FancyEnum(CreateByteParsing = true)] " + TableNames));
+
+        Assert.DoesNotContain("FindSlot", Generate("[FancyEnum(NoHashedParsing = true)] " + TableNames));
+        Assert.DoesNotContain("FindSlot", Generate("[FancyEnum] " + TableNames.Replace(", EighthName", "")));
+        Assert.DoesNotContain("FindSlot", Generate("[FancyEnum] " + TableNames, GeneratorHarness.Net8Symbols));
+    }
+
     [Fact]
     public void NoHashedParsingFromAttributeAssemblyAndMsBuild()
     {

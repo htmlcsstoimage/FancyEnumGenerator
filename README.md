@@ -11,10 +11,10 @@ A Roslyn incremental source generator that turns a plain C# enum into a fast, al
   attribute and the generator writes both directions. Add a member and there's no `case` to forget.
 - **Fast.** Generated `ToStringFancy`/`TryParseFancy` are plain `switch` expressions over the underlying primitive, with
   no reflection and no boxing. In the [benchmarks](https://github.com/htmlcsstoimage/FancyEnumGenerator/blob/main/docs/benchmarks.md) on .NET 10:
-  - Parsing a name takes 2.2 ns against `Enum.Parse`'s 47 ns on a 25-member enum, and 3.8 ns against 307 ns on a
-    200-member one. A miss costs about the same as a hit, and it stays fast on a shuffled mix of inputs (6.1 ns).
-  - `ToStringFancy()` returns a string literal: under 1 ns and nothing allocated, where `ToString()` takes 7.5 ns and 24 B.
-  - Parsing from a `[Description]` takes 2.4 ns, against 7.1 µs and 3.4 KB for the usual reflection.
+  - Parsing a name takes 1.8 ns against `Enum.Parse`'s 48 ns on a 25-member enum, and 1.9 ns against 258 ns on a
+    200-member one. A miss costs no more than a hit, and it stays fast on a shuffled mix of inputs (3.2 ns).
+  - `ToStringFancy()` returns a string literal: under 1 ns and nothing allocated, where `ToString()` takes 6.9 ns and 24 B.
+  - Parsing from a `[Description]` takes 1.9 ns, against 5.8 µs and 3.4 KB for the usual reflection.
   - Nothing is built at runtime by default: no static caches and no first-call cost ([Footprint](#footprint)).
 - Works with public and internal enums, nested types, `[Flags]` enums, and any underlying numeric type.
 
@@ -319,13 +319,13 @@ and which libraries each one compares, are in [docs/benchmarks.md](https://githu
 
 | | BCL | FancyEnum | NetEscapades | Enums.NET |
 |---|--:|--:|--:|--:|
-| `ToString` | 7.5 ns, 24 B | <1 ns | <1 ns | <1 ns |
-| Parse, hit (25 members) | 46.7 ns | 2.2 ns | 38.5 ns | 14.7 ns |
-| Parse, hit (200 members) | 306.6 ns | 3.8 ns | 257.3 ns | 13.8 ns |
-| Parse, miss (200 members) | 588.4 ns | 5.4 ns | 373.3 ns | 13.6 ns |
-| Parse, shuffled inputs (200 members) | 296.9 ns | 6.1 ns | 252.6 ns | 13.4 ns |
-| Parse, ignoring case | 69.0 ns | 3.3 ns | 54.1 ns | 24.4 ns |
-| Parse from `[Description]` | 7.1 µs, 3.4 KB (reflection) | 2.4 ns | | |
+| `ToString` | 6.9 ns, 24 B | <1 ns | <1 ns | <1 ns |
+| Parse, hit (25 members) | 48.4 ns | 1.8 ns | 36.0 ns | 10.8 ns |
+| Parse, hit (200 members) | 258.3 ns | 1.9 ns | 225.3 ns | 10.8 ns |
+| Parse, miss (200 members) | 473.8 ns | 1.3 ns | 378.4 ns | 12.7 ns |
+| Parse, shuffled inputs (200 members) | 280.1 ns | 3.2 ns | 241.8 ns | 12.3 ns |
+| Parse, ignoring case | 56.9 ns | 2.1 ns | 46.8 ns | 17.1 ns |
+| Parse from `[Description]` | 5.8 µs, 3.4 KB (reflection) | 1.9 ns | | |
 
 Nothing here allocates except where noted.
 
@@ -336,9 +336,10 @@ Nothing here allocates except where noted.
   on first use. The one exception is the opt-in `ValuesType = StaticCollection`, which adds one array of the members,
   created once.
 - **Code size, in exchange.** The generated code is compiled into your assembly. In a release build that's about 6 KB
-  for a 25-member enum with default settings, about 10 KB with UTF-8 parsing, `TryFormat` and a cached collection
-  all on, and about 32 KB for a 200-member enum. Much of that is parsing: exact and case-insensitive lookups each get
-  their own set of `switch` cases. On top of that comes about 4 KB of shared parsing helpers, once per assembly. The
+  for a 25-member enum with default settings, about 8 KB with UTF-8 parsing, `TryFormat` and a cached collection
+  all on, and about 24 KB for a 200-member enum (on .NET 9+; 10 KB and 32 KB before that). Much of that is parsing:
+  exact and case-insensitive lookups each get their own `switch` cases or lookup table. On top of that comes about
+  5 KB of shared parsing helpers, once per assembly. The
   BCL and reflection-based libraries add no code to your assembly; instead they build their caches at runtime.
 
 ## Acknowledgements
