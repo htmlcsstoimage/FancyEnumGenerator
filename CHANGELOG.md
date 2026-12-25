@@ -4,7 +4,7 @@ All notable changes to FancyEnumGenerator. The format follows [Keep a Changelog]
 and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, a minor version bump (0.1 → 0.2) can
 include breaking changes, and each one comes with upgrade notes.
 
-## [Unreleased]
+## [1.1.0] - 2026-12-25
 
 ### Changed
 
@@ -13,7 +13,7 @@ include breaking changes, and each one comes with upgrade notes.
   one vector, hash to a single slot, and compare in one go. See [the lookup table](docs/how-it-works.md#the-lookup-table).
   Compared side by side on an M1 Max, .NET 10:
 
-  | Parse | 1.0.1 | Now |
+  | Parse | 1.0.1 | 1.1.0 |
   |---|---:|---:|
   | Hit (25 members) | 2.9 ns | 2.3 ns |
   | Hit (200 members) | 4.7 ns | 2.4 ns |
@@ -177,6 +177,7 @@ A note on Debug builds: the JIT doesn't optimize `RuntimeHelpers.CreateSpan` in 
 
 - First public release.
 
+[1.1.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.1.2...v0.2.0
