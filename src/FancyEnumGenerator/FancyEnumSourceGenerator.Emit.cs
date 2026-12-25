@@ -48,7 +48,7 @@ public sealed partial class FancyEnumSourceGenerator
             .Distinct(StringComparer.Ordinal)
             .OrderBy(static field => field, StringComparer.Ordinal)
             .ToArray();
-        var collidingFields = FindCollidingFields(model, fields, diagnostics);
+        var collidingFields = FindCollidingFields(model, fields, diagnostics, out var fieldMemberNames);
         if (collidingFields.Count > 0)
         {
             fields = fields.Where(field => !collidingFields.Contains(field)).ToArray();
@@ -111,10 +111,11 @@ public sealed partial class FancyEnumSourceGenerator
         }
 
         writer.AppendLine($"/// <summary>FancyEnum-generated extension members, and compile-time constants, for {enumCref}.</summary>");
-        var classMembers = new List<Action<CodeWriter.BracedWriter>>();
+        var classMembers = new PrivateMembers(fieldMemberNames);
+        var isDeclaredName = classMembers.FreeName(IsDeclaredName);
         if (nonUnknownMembers.Length > 0 && !nonUnknownMembersAreContiguous)
         {
-            classMembers.Add(classWriter => AppendIsDeclared(classWriter, model, nonUnknownMembers));
+            classMembers.Add(classWriter => AppendIsDeclared(classWriter, model, nonUnknownMembers, isDeclaredName, classMembers.FreeName(DeclaredBitsName)));
         }
         // Partial, so consumers can add their own members (extension blocks included) to the same class, reachable through
         // the same using directive as the generated ones.
@@ -165,7 +166,7 @@ public sealed partial class FancyEnumSourceGenerator
                     }
                     else
                     {
-                        valueExtension.AppendLine($"public bool IsUnknown => !{IsDeclaredName}(({model.UnderlyingType})value);");
+                        valueExtension.AppendLine($"public bool IsUnknown => !{isDeclaredName}(({model.UnderlyingType})value);");
                     }
                     AppendDoc(valueExtension, "This value, or <c>FirstNonUnknown</c> if <c>IsUnknown</c>.");
                     valueExtension.AppendLine($"public {model.FullyQualifiedName} ValueOrDefaultIfUnknown => value.IsUnknown ? {firstNonUnknownExpression} : value;");
@@ -227,7 +228,7 @@ public sealed partial class FancyEnumSourceGenerator
                     }
                     else
                     {
-                        fromUnderlyingWriter.AppendLine($"return {IsDeclaredName}(underlying) ? ({EnumTypeAlias})underlying : {unknownExpression};");
+                        fromUnderlyingWriter.AppendLine($"return {isDeclaredName}(underlying) ? ({EnumTypeAlias})underlying : {unknownExpression};");
                     }
                 }
 
@@ -258,7 +259,7 @@ public sealed partial class FancyEnumSourceGenerator
                     }
                     else
                     {
-                        fromUnderlyingNonUnknownWriter.AppendLine($"return {IsDeclaredName}(underlying) ? ({EnumTypeAlias})underlying : {firstNonUnknownExpression};");
+                        fromUnderlyingNonUnknownWriter.AppendLine($"return {isDeclaredName}(underlying) ? ({EnumTypeAlias})underlying : {firstNonUnknownExpression};");
                     }
                 }
 
@@ -292,7 +293,7 @@ public sealed partial class FancyEnumSourceGenerator
             }
 
             // Private helpers the parsers above delegate to. They live at class level, outside the extension blocks.
-            foreach (var classMember in classMembers)
+            foreach (var classMember in classMembers.Writers)
             {
                 classMember(classWriter);
             }
@@ -345,6 +346,31 @@ public sealed partial class FancyEnumSourceGenerator
     }
 
     /// <summary>
+    /// Private members to write at class level, outside the extension blocks. A field's generated members can have any name,
+    /// so ask <see cref="FreeName"/> for each private one: what the generator needs internally should never break a field.
+    /// </summary>
+    private sealed class PrivateMembers(ICollection<string> fieldMemberNames)
+    {
+        public List<Action<CodeWriter.BracedWriter>> Writers { get; } = [];
+
+        public void Add(Action<CodeWriter.BracedWriter> writer) => Writers.Add(writer);
+
+        /// <summary><paramref name="name"/>, with underscores added until no field's member has it. The same name always gets the same answer.</summary>
+        public string FreeName(string name)
+        {
+            while (fieldMemberNames.Contains(name))
+            {
+                name += "_";
+            }
+            return name;
+        }
+    }
+
+    /// <summary>The private method that parses with or without ignoring case, for the public parser <paramref name="methodName"/>.</summary>
+    private static string ParserModeName(PrivateMembers classMembers, string methodName, bool ignoreCase) =>
+        classMembers.FreeName($"{methodName}{(ignoreCase ? "CaseInsensitive" : "CaseSensitive")}");
+
+    /// <summary>
     /// Member names a mapped field may not generate. Reserved unconditionally, not only when the matching option is on,
     /// so turning an option on later can never break an existing field.
     /// </summary>
@@ -357,7 +383,7 @@ public sealed partial class FancyEnumSourceGenerator
         ["FirstNonUnknown"] = "FancyEnum", ["FromUnderlying"] = "FancyEnum", ["FromUnderlyingNonUnknown"] = "FancyEnum",
         ["TryParseFancy"] = "FancyEnum", ["IsValidPrefixFancy"] = "FancyEnum", ["ParseOrUnknown"] = "FancyEnum",
         ["ParseOrDefault"] = "FancyEnum", ["Values"] = "FancyEnum", ["AsSpan"] = "FancyEnum",
-        ["s_values"] = "FancyEnum", ["s_valuesInitialized"] = "FancyEnum", [AllDefinedFlagsName] = "FancyEnum", [IsDeclaredName] = "FancyEnum", [DeclaredBitsName] = "FancyEnum",
+        ["s_values"] = "FancyEnum", ["s_valuesInitialized"] = "FancyEnum", [AllDefinedFlagsName] = "FancyEnum",
         // Real instance members of every enum: an extension member with one of these names could never be called.
         ["ToString"] = "System.Enum", ["Equals"] = "System.Enum", ["GetHashCode"] = "System.Enum", ["GetType"] = "System.Enum",
         ["HasFlag"] = "System.Enum", ["CompareTo"] = "System.Enum", ["GetTypeCode"] = "System.Enum",
@@ -366,8 +392,9 @@ public sealed partial class FancyEnumSourceGenerator
     /// <summary>
     /// Reports (HENUM014) and returns the fields that would generate a member clashing with a reserved name or with a
     /// member another field generates - either would otherwise be a compile error inside the generated file.
+    /// <paramref name="memberNames"/> gets the names of every member the fields generate, for <see cref="PrivateMembers"/>.
     /// </summary>
-    private static HashSet<string> FindCollidingFields(EnumModel model, string[] fields, List<DiagnosticInfo> diagnostics)
+    private static HashSet<string> FindCollidingFields(EnumModel model, string[] fields, List<DiagnosticInfo> diagnostics, out ICollection<string> memberNames)
     {
         var colliding = new HashSet<string>(StringComparer.Ordinal);
         var generatedBy = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -413,6 +440,7 @@ public sealed partial class FancyEnumSourceGenerator
                 break;
             }
         }
+        memberNames = generatedBy.Keys;
         return colliding;
     }
 
@@ -506,13 +534,13 @@ public sealed partial class FancyEnumSourceGenerator
     /// constant if 64 are enough and otherwise in static data: a range check and a lookup, where a pattern over the members
     /// compiles to a binary search, whose branches varied input mispredicts.
     /// </summary>
-    private static void AppendIsDeclared(CodeWriter.BracedWriter writer, EnumModel model, EnumMemberModel[] members)
+    private static void AppendIsDeclared(CodeWriter.BracedWriter writer, EnumModel model, EnumMemberModel[] members, string isDeclaredName, string declaredBitsName)
     {
         var lowest = members[0].NumericValue;
         var span = members[^1].NumericValue - lowest + 1;
         if (members.Length < BitmapThreshold || span > (decimal)BitmapSpanPerMember * members.Length)
         {
-            writer.AppendLine($"private static bool {IsDeclaredName}({model.UnderlyingType} value) => ({EnumTypeAlias})value is {string.Join(" or ", members.Select(static member => $"{EnumTypeAlias}.{member.Name}"))};");
+            writer.AppendLine($"private static bool {isDeclaredName}({model.UnderlyingType} value) => ({EnumTypeAlias})value is {string.Join(" or ", members.Select(static member => $"{EnumTypeAlias}.{member.Name}"))};");
             return;
         }
 
@@ -529,14 +557,14 @@ public sealed partial class FancyEnumSourceGenerator
                 bytes[bit / 8] |= (byte)(1 << (bit % 8));
             }
             writer.WriteComment(Code($"One bit per number from {lowest} to {members[^1].NumericValue}, set if a member has that value."));
-            writer.AppendLine($"private static global::System.ReadOnlySpan<byte> {DeclaredBitsName} => [{string.Join(", ", bytes)}];");
+            writer.AppendLine($"private static global::System.ReadOnlySpan<byte> {declaredBitsName} => [{string.Join(", ", bytes)}];");
         }
         writer.AppendLine("[global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]");
-        using var methodWriter = writer.StartBraced($"private static bool {IsDeclaredName}({model.UnderlyingType} value)");
+        using var methodWriter = writer.StartBraced($"private static bool {isDeclaredName}({model.UnderlyingType} value)");
         methodWriter.AppendLine($"var offset = {offset};");
         if (span > 64)
         {
-            methodWriter.AppendLine(Code($"return offset < {(int)span} && (({DeclaredBitsName}[(int)(offset >> 3)] >> (int)(offset & 7)) & 1) != 0;"));
+            methodWriter.AppendLine(Code($"return offset < {(int)span} && (({declaredBitsName}[(int)(offset >> 3)] >> (int)(offset & 7)) & 1) != 0;"));
         }
         else
         {
@@ -1107,7 +1135,7 @@ public sealed partial class FancyEnumSourceGenerator
         }
     }
 
-    private static void AppendParsers(CodeWriter.BracedWriter writer, EnumModel model, EnumMemberModel[] members, MappingSettingsModel settings, List<DiagnosticInfo> diagnostics, bool useTable, List<Action<CodeWriter.BracedWriter>> classMembers)
+    private static void AppendParsers(CodeWriter.BracedWriter writer, EnumModel model, EnumMemberModel[] members, MappingSettingsModel settings, List<DiagnosticInfo> diagnostics, bool useTable, PrivateMembers classMembers)
     {
         var fieldMappings = members.Select(member => (Member: member, Mapping: member.Mappings.FirstOrDefault(mapping => mapping.FieldName == settings.FieldName))).Where(static item => item.Mapping is not null).ToArray();
         var unavailableReasons = new List<string>();
@@ -1159,7 +1187,7 @@ public sealed partial class FancyEnumSourceGenerator
         AppendParserOverloads(writer, model, parserMembers, $"TryParseFrom_{settings.FieldName.ToSafeCSharpIdentifier()}", settings.FieldName, $"a member's <c>{XmlDoc(settings.FieldName)}</c> value", settings.ParseCaseSensitive ?? model.ParseCaseSensitive, diagnostics, useTable, classMembers);
     }
 
-    private static void AppendParserOverloads(CodeWriter.BracedWriter writer, EnumModel model, IEnumerable<(EnumMemberModel Member, string Token)> parserMembers, string methodName, string parserSource, string acceptsDoc, bool caseSensitive, List<DiagnosticInfo> diagnostics, bool useTable, List<Action<CodeWriter.BracedWriter>> classMembers, bool includeBytePrefixParser = false)
+    private static void AppendParserOverloads(CodeWriter.BracedWriter writer, EnumModel model, IEnumerable<(EnumMemberModel Member, string Token)> parserMembers, string methodName, string parserSource, string acceptsDoc, bool caseSensitive, List<DiagnosticInfo> diagnostics, bool useTable, PrivateMembers classMembers, bool includeBytePrefixParser = false)
     {
         static (EnumMemberModel Member, string Token) PreferNonUnknown(IEnumerable<(EnumMemberModel Member, string Token)> candidates) =>
             candidates.OrderBy(static item => IsUnknownMember(item.Member) ? 1 : 0).First();
@@ -1207,7 +1235,7 @@ public sealed partial class FancyEnumSourceGenerator
         }
     }
 
-    private static void AppendParser(CodeWriter.BracedWriter writer, EnumModel model, List<(EnumMemberModel Member, string Token)> members, string methodName, string acceptsDoc, bool caseSensitive, bool isBytes, bool useTable, List<Action<CodeWriter.BracedWriter>> classMembers)
+    private static void AppendParser(CodeWriter.BracedWriter writer, EnumModel model, List<(EnumMemberModel Member, string Token)> members, string methodName, string acceptsDoc, bool caseSensitive, bool isBytes, bool useTable, PrivateMembers classMembers)
     {
         var spanType = isBytes ? ByteSpanAlias : CharSpanAlias;
         var summary = $"Parses {acceptsDoc}{(isBytes ? ", from UTF-8 bytes" : "")}. Exact matches only: no numeric strings, whitespace trimming, or comma-separated flags.";
@@ -1232,7 +1260,7 @@ public sealed partial class FancyEnumSourceGenerator
         {
             // A one-liner, so it inlines into its callers; where ignoreCase is a constant (as in the overload above), the
             // branch folds away and the call goes straight to the right parser.
-            writer.AppendLine($"{signature} => ignoreCase ? {methodName}CaseInsensitive(input, out result) : {methodName}CaseSensitive(input, out result);");
+            writer.AppendLine($"{signature} => ignoreCase ? {ParserModeName(classMembers, methodName, ignoreCase: true)}(input, out result) : {ParserModeName(classMembers, methodName, ignoreCase: false)}(input, out result);");
             AppendPackedParser(model, members, methodName, isBytes, useTable, classMembers);
         }
     }
@@ -1414,7 +1442,7 @@ public sealed partial class FancyEnumSourceGenerator
     }
 
     /// <summary>
-    /// A lookup table for every ASCII token of 8 to 16 characters, whatever its length (.NET 9+; see
+    /// A lookup table for every ASCII token of 8 to 16 characters, whatever its length (.NET 10+; see
     /// <see cref="AppendTable"/>). <see cref="Shifts"/> gives each group of tokens an offset that moves them all to free
     /// slots, so each slot holds at most one token and a lookup never searches.
     /// </summary>
@@ -1551,7 +1579,7 @@ public sealed partial class FancyEnumSourceGenerator
     /// UTF-8 keeps its rule: non-ASCII tokens match case-sensitively.
     /// </para>
     /// </remarks>
-    private static void AppendPackedParser(EnumModel model, List<(EnumMemberModel Member, string Token)> members, string methodName, bool isBytes, bool useTable, List<Action<CodeWriter.BracedWriter>> classMembers)
+    private static void AppendPackedParser(EnumModel model, List<(EnumMemberModel Member, string Token)> members, string methodName, bool isBytes, bool useTable, PrivateMembers classMembers)
     {
         var buckets = members.GroupBy(member => GetInputLength(member.Token, isBytes)).OrderBy(static group => group.Key).Select(group =>
         {
@@ -1569,7 +1597,8 @@ public sealed partial class FancyEnumSourceGenerator
             return bucket;
         }).ToList();
 
-        // On .NET 9+, a table takes the ASCII tokens of 8 to 16 characters; the switches keep the rest.
+        // On .NET 10+, a table takes the ASCII tokens of 8 to 16 characters; the switches keep the rest.
+        var tableName = classMembers.FreeName($"{methodName}Table");
         TablePlan? exactTable = null, ignoreTable = null;
         if (useTable && !model.NoHashedParsing)
         {
@@ -1591,7 +1620,7 @@ public sealed partial class FancyEnumSourceGenerator
             {
                 classMembers.Add(classWriter =>
                 {
-                    using var tableWriter = classWriter.StartBraced($"private static class {methodName}Table");
+                    using var tableWriter = classWriter.StartBraced($"private static class {tableName}");
                     AppendTable(tableWriter, model, exactTable, "Exact", ignoreCase: false);
                     AppendTable(tableWriter, model, ignoreTable, "IgnoreCase", ignoreCase: true);
                 });
@@ -1609,17 +1638,17 @@ public sealed partial class FancyEnumSourceGenerator
 
         var useHelpers = Math.Max(buckets.Sum(static bucket => bucket.ExactAscii.Count + bucket.ExactNonAscii.Count), buckets.Sum(static bucket => bucket.IgnoreAscii.Count + bucket.IgnoreNonAscii.Count)) > PackedHelperThreshold;
         var spanType = isBytes ? ByteSpanAlias : CharSpanAlias;
-        string HelperName(bool ignoreCase, int length) => Code($"{methodName}__{(ignoreCase ? "IgnoreCase" : "Exact")}{length}");
+        string HelperName(bool ignoreCase, int length) => classMembers.FreeName(Code($"{methodName}__{(ignoreCase ? "IgnoreCase" : "Exact")}{length}"));
 
         classMembers.Add(classWriter =>
         {
             foreach (var ignoreCase in new[] { false, true })
             {
-                using var modeWriter = classWriter.StartBraced($"private static bool {methodName}{(ignoreCase ? "CaseInsensitive" : "CaseSensitive")}({spanType} input, out {model.FullyQualifiedName} result)");
+                using var modeWriter = classWriter.StartBraced($"private static bool {ParserModeName(classMembers, methodName, ignoreCase)}({spanType} input, out {model.FullyQualifiedName} result)");
                 var searched = Searched(ignoreCase);
                 if ((ignoreCase ? ignoreTable : exactTable) is { } table)
                 {
-                    AppendTableLookup(modeWriter, table, $"{methodName}Table.{(ignoreCase ? "IgnoreCase" : "Exact")}", ignoreCase, missIsFinal: searched.Count > 0 && !searched.Any(static bucket => FitsTable(bucket.Length)));
+                    AppendTableLookup(modeWriter, table, $"{tableName}.{(ignoreCase ? "IgnoreCase" : "Exact")}", ignoreCase, missIsFinal: searched.Count > 0 && !searched.Any(static bucket => FitsTable(bucket.Length)));
                 }
                 if (!useHelpers)
                 {

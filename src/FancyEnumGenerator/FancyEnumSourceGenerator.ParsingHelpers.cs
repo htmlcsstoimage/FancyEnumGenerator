@@ -106,7 +106,7 @@ public sealed partial class FancyEnumSourceGenerator
                 """),
         };
         var vectorized = width == 8 ? "\n" + """
-                    #if NET9_0_OR_GREATER
+                    #if NET10_0_OR_GREATER
                     if (BitConverter.IsLittleEndian) {
                         // One 16-byte load, narrowed with saturation: a non-ASCII char becomes a byte of 0x80 or more, which no
                         // packed token has, so it needs no check of its own.
@@ -178,7 +178,7 @@ public sealed partial class FancyEnumSourceGenerator
                 return ignoreCase ? UpperAscii(packed) : packed;
             }
 
-            #if NET9_0_OR_GREATER
+            #if NET10_0_OR_GREATER
             // Finds an input of 8 to 16 characters (or UTF-8 bytes) in a table the generator built: its slot, or -1. The first 8
             // and last 8 characters, overlapping if need be, cover the whole input, so together with the length they identify it.
             // They're loaded as one vector of 16 bytes, non-ASCII ones as 0x80 or more, which no token has.

@@ -161,6 +161,6 @@ internal readonly record struct TargetFeatures(bool HasCreateSpan, bool HasInlin
     public static TargetFeatures From(IEnumerable<string> preprocessorSymbols)
     {
         var symbols = preprocessorSymbols as ICollection<string> ?? preprocessorSymbols.ToArray();
-        return new TargetFeatures(symbols.Contains("NET7_0_OR_GREATER"), symbols.Contains("NET8_0_OR_GREATER"), symbols.Contains("NET9_0_OR_GREATER"));
+        return new TargetFeatures(symbols.Contains("NET7_0_OR_GREATER"), symbols.Contains("NET8_0_OR_GREATER"), symbols.Contains("NET10_0_OR_GREATER"));
     }
 }

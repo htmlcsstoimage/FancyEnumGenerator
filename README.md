@@ -337,7 +337,7 @@ Nothing here allocates except where noted.
   created once.
 - **Code size, in exchange.** The generated code is compiled into your assembly. In a release build that's about 6 KB
   for a 25-member enum with default settings, about 8 KB with UTF-8 parsing, `TryFormat` and a cached collection
-  all on, and about 24 KB for a 200-member enum (on .NET 9+; 10 KB and 32 KB before that). Much of that is parsing:
+  all on, and about 24 KB for a 200-member enum (on .NET 10+; 10 KB and 32 KB before that). Much of that is parsing:
   exact and case-insensitive lookups each get their own `switch` cases or lookup table. On top of that comes about
   5 KB of shared parsing helpers, once per assembly. The
   BCL and reflection-based libraries add no code to your assembly; instead they build their caches at runtime.

@@ -91,20 +91,24 @@ public class ParserExecutionTests
     [Theory]
     [InlineData("net10.0", false)]
     [InlineData("net10.0", true)]
+    [InlineData("net9.0", false)]
+    [InlineData("net9.0", true)]
     [InlineData("net8.0", false)]
     [InlineData("netstandard2.0", false)]
     [InlineData("netstandard2.0", true)]
     public void ParsersMatchLikeOrdinalOnEveryTarget(string target, bool noHashedParsing)
     {
-        var symbols = target switch
+        var profile = target switch
         {
-            "net10.0" => GeneratorHarness.Net10Symbols,
-            "net8.0" => GeneratorHarness.Net8Symbols,
-            _ => GeneratorHarness.NetStandard20Symbols
+            "net9.0" => TargetProfile.Net9,
+            "net8.0" => TargetProfile.Net8,
+            _ => TargetProfile.Net10
         };
+        // The probe needs newer APIs than netstandard2.0 has, so that target's code compiles against .NET 10 here.
+        var symbols = target == "netstandard2.0" ? GeneratorHarness.NetStandard20Symbols : null;
         var source = $"using FancyEnumGenerator.Attributes;\n[FancyEnum(CreateByteParsing = true, NoHashedParsing = {(noHashedParsing ? "true" : "false")})] public enum E {{ {string.Join(", ", Names)} }}\n" +
             $"[FancyEnum(CreateByteParsing = true, AllowNoUnknown = true, NoHashedParsing = {(noHashedParsing ? "true" : "false")})]\n[FancyEnumMemberMappingSettings(\"Code\", ParseFrom = true)]\npublic enum F {{ {string.Join(", ", Repeating.Concat(Punctuated).Distinct(StringComparer.OrdinalIgnoreCase).Select(static (code, index) => $"[FancyEnumMember(\"Code\", {SymbolDisplay.FormatLiteral(code, quote: true)})] F{index}"))} }}\n{Probe}";
-        var run = GeneratorHarness.Run([source], symbols: symbols);
+        var run = GeneratorHarness.Run([source], profile, symbols: symbols);
         run.AssertNoGeneratorDiagnostics();
         Assert.Equal(target == "net10.0" && !noHashedParsing, run.GeneratedSource("E.FancyEnum.g.cs").Contains("FindSlot"));
 

@@ -8,7 +8,7 @@ include breaking changes, and each one comes with upgrade notes.
 
 ### Changed
 
-- **Faster parsing on .NET 9+ for enums with 8 or more names of 8 to 16 characters.** Those names now share one lookup
+- **Faster parsing on .NET 10+ for enums with 8 or more names of 8 to 16 characters.** Those names now share one lookup
   table, with no `switch` on the length and nothing for varied input to mispredict: the first and last 8 characters load as
   one vector, hash to a single slot, and compare in one go. See [the lookup table](docs/how-it-works.md#the-lookup-table).
   Compared side by side on an M1 Max, .NET 10:
@@ -30,7 +30,7 @@ include breaking changes, and each one comes with upgrade notes.
   a bitmap instead of searching for it. On an enum of 62 HTTP status codes with varied input, `FromUnderlying` takes 0.8 ns
   instead of 3.2, and `IsUnknown` 0.9 ns instead of 2.1. `FromUnderlying` also no longer has a `switch` arm per member.
 - **Cheaper comparisons in the other parsers.** The end of a name is compared as its last 8 characters, in one load, instead
-  of in pieces of 4, 2 and 1; and on .NET 9+, packing text no longer needs a separate ASCII check.
+  of in pieces of 4, 2 and 1; and on .NET 10+, packing text no longer needs a separate ASCII check.
 - The shared `FancyEnumParsingHelpers` file is easier to read: it has `using`s instead of fully qualified names.
 
 ### Fixed
@@ -38,6 +38,9 @@ include breaking changes, and each one comes with upgrade notes.
 - **Hashed parsers threw `OverflowException` in projects built with `CheckForOverflowUnderflow`.** The generated hash relies on
   multiplication wrapping, and is now marked `unchecked`. This affected 1.0.0 and 1.0.1, for enums with more than 8
   names of the same length.
+- **Some pairs of field names broke the build.** Next to a `Code` field with `ParseFrom = true`, another parsed field named
+  `CodeCaseSensitive`, `CodeCaseInsensitive` or (rarely) `Code__Exact3` had the same name as one of the parser's private methods.
+  Private helpers now pick a name that no field uses.
 
 ## [1.0.1] - 2026-12-09
 

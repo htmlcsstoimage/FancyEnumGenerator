@@ -33,7 +33,7 @@ tokens there are, and of what lengths, decides it.
 |---|---|
 | Fewer than 4 | Compare each token directly |
 | 4 or more | Switch on length, then `switch` on the input's first 8 characters packed into a `ulong` |
-| 8 or more of 8 to 16 characters, on .NET 9+ | Those go in one [lookup table](#the-lookup-table), whatever their lengths; the rest as above |
+| 8 or more of 8 to 16 characters, on .NET 10+ | Those go in one [lookup table](#the-lookup-table), whatever their lengths; the rest as above |
 | More than 8 of one length, not in the table | That length hashes its packed input into a jump table instead ([hashed lengths](#hashed-lengths)) |
 
 **Direct comparison** is `SequenceEqual` (or `Equals(..., OrdinalIgnoreCase)` when ignoring case), one token after
@@ -56,7 +56,7 @@ overload without it) the branch disappears. Each of those switches on `input.Len
 
 From `HttpHeader`, the 12-character tokens, ignoring case, as generated with
 [`NoHashedParsing`](settings.md#nohashedparsing). By default they'd be in the [lookup table](#the-lookup-table) (or before
-.NET 9, [hashed](#hashed-lengths), as there are 12 of them), but enums with fewer names look just like this. That includes the wire name `Content-Type` and the member
+.NET 10, [hashed](#hashed-lengths), as there are 12 of them), but enums with fewer names look just like this. That includes the wire name `Content-Type` and the member
 names `SecFetchDest`, `SecFetchMode`, and so on. Those four start with the same 8 characters (`SECFETCH`, upper-cased),
 so they share a case. The generator writes each constant's text in a comment above it:
 
@@ -95,7 +95,7 @@ private static bool TryParseFancyCaseInsensitive(ReadOnlySpan<char> input, out H
 **Packing is cheap.** There's one small helper per width, `PackAscii1` to `PackAscii8`, each with exactly the reads
 that width needs, so the JIT inlines every call. (One general helper, branching on its width, was measured first: it
 was too big to inline at dozens of call sites in one parser, and the calls cost more than packing saved.) For UTF-8,
-8 bytes are one load. For text on .NET 9+, 8 characters are one 16-byte vector load and a saturating narrowing, which
+8 bytes are one load. For text on .NET 10+, 8 characters are one 16-byte vector load and a saturating narrowing, which
 turns any non-ASCII character into a byte of 0x80 or more, a value no token has. .NET 8 narrows without saturation, after
 an ASCII check; older targets read 4 characters at a time and narrow them with shifts. Long tokens cost little more: the binary search uses only the first 8 characters, and the
 rest of a candidate is confirmed 8 at a time.
@@ -123,7 +123,7 @@ took the large enum from 7.5 ns to 3.8, and ignoring case from 8.4 ns to 3.3. Th
 ### The lookup table
 
 With many names, what's left to pay for is misprediction: varied input makes the CPU guess wrong at the length `switch`,
-and again at whatever comes after it. So on .NET 9+, when 8 or more tokens have 8 to 16 characters, they all go in one
+and again at whatever comes after it. So on .NET 10+, when 8 or more tokens have 8 to 16 characters, they all go in one
 table, and looking one up takes the same steps whichever it is and however long:
 
 1. Load the first 8 and the last 8 characters. For 8 to 16 characters those always cover the whole input, overlapping if
@@ -170,7 +170,7 @@ about level on a repeated one, except for UTF-8, where a repeated name takes 2.1
 
 ### Hashed lengths
 
-This is for lengths the table doesn't cover: under 8 or over 16 characters, or any length before .NET 9. A binary search is fast when inputs are predictable, but with varied input each of its comparisons is a branch the CPU
+This is for lengths the table doesn't cover: under 8 or over 16 characters, or any length before .NET 10. A binary search is fast when inputs are predictable, but with varied input each of its comparisons is a branch the CPU
 can guess wrong, and tokens sharing a long prefix (`SettingsPage001` to `SettingsPage100`) share one `case` and are
 then checked one by one. So when more than 8 tokens have the same length, that length hashes instead:
 
@@ -190,7 +190,7 @@ switch says what it found:
 ```csharp
 case 15:
 {
-    // Before .NET 9
+    // Before .NET 10
     // Hashed: 100 candidates in 256 slots, at most 1 per slot.
     var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
     var window1 = FancyEnumParsingHelpers.PackAscii8(input, 7, false);

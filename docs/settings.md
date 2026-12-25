@@ -173,9 +173,9 @@ independent of `CreateByteParsing`. See [its own page](is-valid-prefix.md).
 Turns off hashed parsing. By default, the parsers hash the input straight to the string it could be, at the same cost
 however many there are and however much text they share (`SettingsPage001` to `SettingsPage100`):
 
-- On .NET 9+, when 8 or more of an enum's parseable strings have 8 to 16 characters, those go in one
+- On .NET 10+, when 8 or more of an enum's parseable strings have 8 to 16 characters, those go in one
   [lookup table](how-it-works.md#the-lookup-table).
-- When more than 8 strings of any other length have the same length (or any length, before .NET 9), that length
+- When more than 8 strings of any other length have the same length (or any length, before .NET 10), that length
   [hashes into a jump table](how-it-works.md#hashed-lengths).
 
 The generator searches for those hashes at build time. That's quick, but this turns it off for the plain binary search
