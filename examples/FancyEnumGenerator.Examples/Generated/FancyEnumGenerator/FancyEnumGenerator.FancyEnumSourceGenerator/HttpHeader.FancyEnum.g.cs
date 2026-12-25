@@ -365,7 +365,287 @@ public static partial class HttpHeaderFancyEnumExtensions {
 		public static global::System.ReadOnlySpan<global::HttpHeader> Values => [thisEnum.Accept, thisEnum.AcceptCharset, thisEnum.AcceptEncoding, thisEnum.AcceptLanguage, thisEnum.AcceptRanges, thisEnum.AccessControlAllowCredentials, thisEnum.AccessControlAllowHeaders, thisEnum.AccessControlAllowMethods, thisEnum.AccessControlAllowOrigin, thisEnum.AccessControlExposeHeaders, thisEnum.AccessControlMaxAge, thisEnum.AccessControlRequestHeaders, thisEnum.AccessControlRequestMethod, thisEnum.Age, thisEnum.Allow, thisEnum.AltSvc, thisEnum.Authorization, thisEnum.CacheControl, thisEnum.ClearSiteData, thisEnum.Connection, thisEnum.ContentDisposition, thisEnum.ContentEncoding, thisEnum.ContentLanguage, thisEnum.ContentLength, thisEnum.ContentLocation, thisEnum.ContentRange, thisEnum.ContentSecurityPolicy, thisEnum.ContentSecurityPolicyReportOnly, thisEnum.ContentType, thisEnum.Cookie, thisEnum.CrossOriginEmbedderPolicy, thisEnum.CrossOriginOpenerPolicy, thisEnum.CrossOriginResourcePolicy, thisEnum.Date, thisEnum.ETag, thisEnum.Expect, thisEnum.Expires, thisEnum.Forwarded, thisEnum.From, thisEnum.Host, thisEnum.IfMatch, thisEnum.IfModifiedSince, thisEnum.IfNoneMatch, thisEnum.IfRange, thisEnum.IfUnmodifiedSince, thisEnum.KeepAlive, thisEnum.LastModified, thisEnum.Link, thisEnum.Location, thisEnum.MaxForwards, thisEnum.Origin, thisEnum.PermissionsPolicy, thisEnum.Pragma, thisEnum.Priority, thisEnum.ProxyAuthenticate, thisEnum.ProxyAuthorization, thisEnum.Range, thisEnum.Referer, thisEnum.ReferrerPolicy, thisEnum.RetryAfter, thisEnum.SecFetchDest, thisEnum.SecFetchMode, thisEnum.SecFetchSite, thisEnum.SecFetchUser, thisEnum.SecWebSocketAccept, thisEnum.SecWebSocketExtensions, thisEnum.SecWebSocketKey, thisEnum.SecWebSocketProtocol, thisEnum.SecWebSocketVersion, thisEnum.Server, thisEnum.ServerTiming, thisEnum.SetCookie, thisEnum.StrictTransportSecurity, thisEnum.Te, thisEnum.TimingAllowOrigin, thisEnum.Trailer, thisEnum.TransferEncoding, thisEnum.Upgrade, thisEnum.UpgradeInsecureRequests, thisEnum.UserAgent, thisEnum.Vary, thisEnum.Via, thisEnum.WwwAuthenticate, thisEnum.XContentTypeOptions, thisEnum.XForwardedFor, thisEnum.XForwardedHost, thisEnum.XForwardedProto, thisEnum.XFrameOptions, thisEnum.XRequestId];
 		#endif
 	}
+	private static class TryParseFancyTable {
+		// 71 names of 8 to 16 characters in 128 slots.
+		// An empty slot has zero windows, length 0 and value `default`; no input matches length 0, so it's never returned.
+		internal static global::System.ReadOnlySpan<byte> ExactShifts => [1, 0, 2, 0, 1, 0, 0, 1, 0, 2, 0, 1, 0, 3, 0, 0, 0, 0, 8, 0, 0, 2, 0, 1, 0, 0, 3, 1, 2, 1, 0, 9];
+		internal static global::System.ReadOnlySpan<ulong> ExactWindows => [
+			8017301675215905091UL, 7813589722905658157UL, // "Cache-Control"
+			0UL, 0UL,
+			7594873701691909705UL, 7305804419174786409UL, // "IfModifiedSince"
+			8021863548674336083UL, 8747480814526882671UL, // "SecWebSocketKey"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			7589459766332976195UL, 7022344664424739945UL, // "Clear-Site-Data"
+			3275364211029339971UL, 7306930284701512814UL, // "Content-Range"
+			6065630053242398035UL, 7453010351984225650UL, // "Server-Timing"
+			7521983780960298323UL, 7306086873756300389UL, // "SecFetchMode"
+			8243107338930713172UL, 7453010313431182917UL, // "TransferEncoding"
+			7512976629470290753UL, 8387236816145105780UL, // "AcceptCharset"
+			3275364211029339971UL, 7309475597669133925UL, // "Content-Type"
+			0UL, 0UL,
+			7166464259136906579UL, 8391161874215363444UL, // "Sec-Fetch-Dest"
+			0UL, 0UL,
+			7589817052130600275UL, 7453010351984243301UL, // "ServerTiming"
+			8388327531679673411UL, 7022344665365244243UL, // "ClearSiteData"
+			7306090258443169606UL, 7234298818864837231UL, // "Forwarded"
+			5921517111148241729UL, 8315166010786327924UL, // "Accept-Ranges"
+			0UL, 0UL,
+			7741528618789266771UL, 7307489996737555828UL, // "Set-Cookie"
+			0UL, 0UL,
+			5489171546920674113UL, 7306916077306274124UL, // "Accept-Language"
+			0UL, 0UL,
+			0UL, 0UL,
+			5509149626205105987UL, 7526754601086514286UL, // "ContentLength"
+			7521983780960298323UL, 8391161875204895845UL, // "SecFetchDest"
+			5941495190432673603UL, 7306930284706164325UL, // "ContentRange"
+			0UL, 0UL,
+			8751735916104086096UL, 8751735916104086096UL, // "Priority"
+			8092798575868790360UL, 8317708060515651429UL, // "XFrameOptions"
+			0UL, 0UL,
+			0UL, 0UL,
+			5509149626205105987UL, 7306916077306274124UL, // "ContentLanguage"
+			0UL, 0UL,
+			7237087983830262092UL, 7234304265016340301UL, // "Last-Modified"
+			0UL, 0UL,
+			7945885143651279681UL, 7453010313431182917UL, // "AcceptEncoding"
+			7526769800036964183UL, 7310575174728052325UL, // "WWW-Authenticate"
+			8607064185059696973UL, 8314896574974160710UL, // "Max-Forwards"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			8391162085809410648UL, 7226435116064928101UL, // "XRequestId"
+			0UL, 0UL,
+			7307218442366973783UL, 7310575174728052325UL, // "WwwAuthenticate"
+			0UL, 0UL,
+			0UL, 0UL,
+			7011106745995191105UL, 7306916077306274124UL, // "AcceptLanguage"
+			7596518334882211147UL, 7311146958753460325UL, // "Keep-Alive"
+			7011371719873947209UL, 7521983763898003055UL, // "IfNoneMatch"
+			0UL, 0UL,
+			4984768388655178561UL, 7453010313431182917UL, // "Accept-Encoding"
+			7023207966156808525UL, 8314896574974160710UL, // "MaxForwards"
+			7012795595855455041UL, 8315166010786346096UL, // "AcceptRanges"
+			7957695015157985100UL, 7957695015157985100UL, // "Location"
+			5509149626205105987UL, 7957695015157985100UL, // "ContentLocation"
+			7237954716786706008UL, 8391172887434060914UL, // "XForwardedHost"
+			0UL, 0UL,
+			7594317250110382412UL, 7234304265016340301UL, // "LastModified"
+			0UL, 0UL,
+			0UL, 0UL,
+			3275364211029339971UL, 7306916077306274124UL, // "Content-Language"
+			8243120528624608594UL, 8746950815728545138UL, // "Referrer-Policy"
+			0UL, 0UL,
+			7521983780960298323UL, 7310583902083708005UL, // "SecFetchSite"
+			7237954716786706008UL, 8245886839750423137UL, // "XForwardedFor"
+			3271142128686556745UL, 7521983763894330734UL, // "If-None-Match"
+			7957653169409057091UL, 7813589722905658213UL, // "CacheControl"
+			8315181416901127512UL, 7226357055268156785UL, // "X-Request-Id"
+			0UL, 0UL,
+			0UL, 0UL,
+			7166464259136906579UL, 7310583901094175604UL, // "Sec-Fetch-Site"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			3275364211029339971UL, 7957695015157985100UL, // "Content-Location"
+			7954877847609635669UL, 8389754649991865715UL, // "UserAgent"
+			3275364211029339971UL, 7453010313431182917UL, // "Content-Encoding"
+			8387463345891206482UL, 8243122675505525364UL, // "RetryAfter"
+			7368220464989365586UL, 8243122675500546418UL, // "Retry-After"
+			0UL, 0UL,
+			0UL, 0UL,
+			7166464259136906579UL, 8243121502642791284UL, // "Sec-Fetch-User"
+			0UL, 0UL,
+			0UL, 0UL,
+			8242000126441565528UL, 8245886603510506610UL, // "X-Forwarded-For"
+			0UL, 0UL,
+			7237954716786706008UL, 8031166572274148708UL, // "XForwardedProto"
+			0UL, 0UL,
+			8243120528624608594UL, 8746950815728562789UL, // "ReferrerPolicy"
+			7596287720154228051UL, 7307489996737573989UL, // "SetCookie"
+			8820707168001226049UL, 7957695015159490930UL, // "Authorization"
+			0UL, 0UL,
+			7306880583880504149UL, 8389754649987347045UL, // "User-Agent"
+			7306930284701509193UL, 7306930284701509193UL, // "If-Range"
+			0UL, 0UL,
+			0UL, 0UL,
+			8532469997344482635UL, 7311146958757848421UL, // "KeepAlive"
+			0UL, 0UL,
+			8242000126441565528UL, 8391172886511248740UL, // "X-Forwarded-Host"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			4840653200579322689UL, 8387236816145105709UL, // "Accept-Charset"
+			0UL, 0UL,
+			0UL, 0UL,
+			3275364211029339971UL, 7526754601086496116UL, // "Content-Length"
+			0UL, 0UL,
+			7521983780960298323UL, 8243121503632323685UL, // "SecFetchUser"
+			7521983763894330953UL, 7521983763894330953UL, // "If-Match"
+			0UL, 0UL,
+			7598807758576447299UL, 7957695015191670382UL, // "Connection"
+			3271140969650990424UL, 8317708060515651373UL, // "X-Frame-Options"
+			5004746467939610435UL, 7453010313431182917UL, // "ContentEncoding"
+			6085610378508529475UL, 7309475598859920756UL, // "ContentType"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			7166464259136906579UL, 7306086872766767988UL, // "Sec-Fetch-Mode"
+		];
+		internal static global::System.ReadOnlySpan<byte> ExactLengths => [13, 0, 15, 15, 0, 0, 0, 0, 0, 0, 0, 0, 15, 13, 13, 12, 16, 13, 12, 0, 14, 0, 12, 13, 9, 13, 0, 10, 0, 15, 0, 0, 13, 12, 12, 0, 8, 13, 0, 0, 15, 0, 13, 0, 14, 16, 12, 0, 0, 0, 10, 0, 15, 0, 0, 14, 10, 11, 0, 15, 11, 12, 8, 15, 14, 0, 12, 0, 0, 16, 15, 0, 12, 13, 13, 12, 12, 0, 0, 14, 0, 0, 0, 0, 16, 9, 16, 10, 11, 0, 0, 14, 0, 0, 15, 0, 15, 0, 14, 9, 13, 0, 10, 8, 0, 0, 9, 0, 16, 0, 0, 0, 14, 0, 0, 14, 0, 12, 8, 0, 10, 15, 15, 11, 0, 0, 0, 14];
+		internal static global::System.ReadOnlySpan<global::HttpHeader> ExactValues => [thisEnum.CacheControl, default, thisEnum.IfModifiedSince, thisEnum.SecWebSocketKey, default, default, default, default, default, default, default, default, thisEnum.ClearSiteData, thisEnum.ContentRange, thisEnum.ServerTiming, thisEnum.SecFetchMode, thisEnum.TransferEncoding, thisEnum.AcceptCharset, thisEnum.ContentType, default, thisEnum.SecFetchDest, default, thisEnum.ServerTiming, thisEnum.ClearSiteData, thisEnum.Forwarded, thisEnum.AcceptRanges, default, thisEnum.SetCookie, default, thisEnum.AcceptLanguage, default, default, thisEnum.ContentLength, thisEnum.SecFetchDest, thisEnum.ContentRange, default, thisEnum.Priority, thisEnum.XFrameOptions, default, default, thisEnum.ContentLanguage, default, thisEnum.LastModified, default, thisEnum.AcceptEncoding, thisEnum.WwwAuthenticate, thisEnum.MaxForwards, default, default, default, thisEnum.XRequestId, default, thisEnum.WwwAuthenticate, default, default, thisEnum.AcceptLanguage, thisEnum.KeepAlive, thisEnum.IfNoneMatch, default, thisEnum.AcceptEncoding, thisEnum.MaxForwards, thisEnum.AcceptRanges, thisEnum.Location, thisEnum.ContentLocation, thisEnum.XForwardedHost, default, thisEnum.LastModified, default, default, thisEnum.ContentLanguage, thisEnum.ReferrerPolicy, default, thisEnum.SecFetchSite, thisEnum.XForwardedFor, thisEnum.IfNoneMatch, thisEnum.CacheControl, thisEnum.XRequestId, default, default, thisEnum.SecFetchSite, default, default, default, default, thisEnum.ContentLocation, thisEnum.UserAgent, thisEnum.ContentEncoding, thisEnum.RetryAfter, thisEnum.RetryAfter, default, default, thisEnum.SecFetchUser, default, default, thisEnum.XForwardedFor, default, thisEnum.XForwardedProto, default, thisEnum.ReferrerPolicy, thisEnum.SetCookie, thisEnum.Authorization, default, thisEnum.UserAgent, thisEnum.IfRange, default, default, thisEnum.KeepAlive, default, thisEnum.XForwardedHost, default, default, default, thisEnum.AcceptCharset, default, default, thisEnum.ContentLength, default, thisEnum.SecFetchUser, thisEnum.IfMatch, default, thisEnum.Connection, thisEnum.XFrameOptions, thisEnum.ContentEncoding, thisEnum.ContentType, default, default, default, thisEnum.SecFetchMode];
+		// 71 names of 8 to 16 characters, upper-cased, in 128 slots.
+		// An empty slot has zero windows, length 0 and value `default`; no input matches length 0, so it's never returned.
+		internal static global::System.ReadOnlySpan<byte> IgnoreCaseShifts => [0, 0, 6, 0, 0, 0, 1, 1, 0, 6, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 5, 0, 4, 0, 0, 0, 5];
+		internal static global::System.ReadOnlySpan<ulong> IgnoreCaseWindows => [
+			4705493388312331849UL, 5207098233616420431UL, // "IFNONEMATCH"
+			5927114595625217368UL, 6076287493668619588UL, // "X-FORWARDED-HOST"
+			5207098250678715731UL, 4995698508704207941UL, // "SECFETCHSITE"
+			5642809484339531596UL, 5642809484339531596UL, // "LOCATION"
+			5932452668827914051UL, 4992044754424581701UL, // "CONTENTRANGE"
+			0UL, 0UL,
+			6072612999444841810UL, 5928237145223942740UL, // "RETRYAFTER"
+			0UL, 0UL,
+			0UL, 0UL,
+			4991204727624716102UL, 4919413288046383695UL, // "FORWARDED"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			5500107104600346435UL, 5642809484339531596UL, // "CONTENTLOCATION"
+			0UL, 0UL,
+			4984733066305160001UL, 5138124782612729413UL, // "ACCEPT-ENCODING"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			6292178792217067853UL, 6000011044155707206UL, // "MAX-FORWARDS"
+			4923069185968260696UL, 6076287494054560850UL, // "XFORWARDEDHOST"
+			4851578866294277459UL, 5928236109800162132UL, // "SEC-FETCH-USER"
+			0UL, 0UL,
+			0UL, 0UL,
+			4851578866294277459UL, 4995698508251546452UL, // "SEC-FETCH-SITE"
+			0UL, 0UL,
+			0UL, 0UL,
+			3266321689424580419UL, 4994590204826504773UL, // "CONTENT-TYPE"
+			5207098233614845513UL, 5207098233614845513UL, // "IF-MATCH"
+			4992044754422023753UL, 4992044754422023753UL, // "IF-RANGE"
+			6505821637182772545UL, 5642809484341037394UL, // "AUTHORIZATION"
+			5927114595625217368UL, 5931036394503095378UL, // "X-FORWARDED-FOR"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			5639992454230135637UL, 6074869119710283091UL, // "USERAGENT"
+			5711458528024281411UL, 5498704192087212845UL, // "CACHE-CONTROL"
+			5279431856730882380UL, 4919418734197886797UL, // "LASTMODIFIED"
+			5715985217647494483UL, 6432630468080517967UL, // "SECWEBSOCKETKEY"
+			6217584603964982603UL, 4996261428476265797UL, // "KEEPALIVE"
+			0UL, 0UL,
+			5207098250678715731UL, 5928236110252823621UL, // "SECFETCHUSER"
+			0UL, 0UL,
+			5786920244305086040UL, 6002822529697206085UL, // "XFRAMEOPTIONS"
+			5642802822962692419UL, 5498704192087212869UL, // "CACHECONTROL"
+			0UL, 0UL,
+			0UL, 0UL,
+			3266321689424580419UL, 5211869070270147924UL, // "CONTENT-LENGTH"
+			4840617878229304129UL, 6072351285326660397UL, // "ACCEPT-CHARSET"
+			6436850385285632592UL, 6436850385285632592UL, // "PRIORITY"
+			5062377317797741906UL, 5928237145221060946UL, // "RETRY-AFTER"
+			0UL, 0UL,
+			5921481788798223169UL, 6000280479969979732UL, // "ACCEPT-RANGES"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			4706917264291742529UL, 6000280479969989712UL, // "ACCEPTRANGES"
+			5281668125874799947UL, 4996261428473974853UL, // "KEEP-ALIVE"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			3266321689424580419UL, 4992030546487820620UL, // "CONTENT-LANGUAGE"
+			0UL, 0UL,
+			0UL, 0UL,
+			4708322435875225933UL, 6000011044155707206UL, // "MAXFORWARDS"
+			4705228414431478593UL, 4992030546487820620UL, // "ACCEPTLANGUAGE"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			5279988170875553353UL, 4990918888893203785UL, // "IFMODIFIEDSINCE"
+			0UL, 0UL,
+			5928221808112259668UL, 5138124782612729413UL, // "TRANSFERENCODING"
+			6073477185233308739UL, 4707459271985744211UL, // "CLEARSITEDATA"
+			0UL, 0UL,
+			6065594730892379475UL, 5138124821167877458UL, // "SERVER-TIMING"
+			3262098448048336216UL, 6002822529697206061UL, // "X-FRAME-OPTIONS"
+			4992030374873092949UL, 6074869119707861573UL, // "USER-AGENT"
+			5281402189872645459UL, 4992604465921217605UL, // "SETCOOKIE"
+			0UL, 0UL,
+			0UL, 0UL,
+			3266321689424580419UL, 4992044754422027342UL, // "CONTENT-RANGE"
+			5928234997806155090UL, 6432065284912196946UL, // "REFERRER-POLICY"
+			0UL, 0UL,
+			5283922227757993795UL, 5642809484373216846UL, // "CONNECTION"
+			5500107104600346435UL, 4992030546487820620UL, // "CONTENTLANGUAGE"
+			5207098250678715731UL, 4991201480376800325UL, // "SECFETCHMODE"
+			5640006812087567169UL, 5138124782612729413UL, // "ACCEPTENCODING"
+			0UL, 0UL,
+			4992332912085391191UL, 4995689643909598789UL, // "WWWAUTHENTICATE"
+			6000295886084779352UL, 4920513908076533073UL, // "X-REQUEST-ID"
+			0UL, 0UL,
+			6076276554990965336UL, 4920556784501215557UL, // "XREQUESTID"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			3262099607620765257UL, 5207098233614845262UL, // "IF-NONE-MATCH"
+			4923069185968260696UL, 5931036493304058433UL, // "XFORWARDEDFOR"
+			4923069185968260696UL, 5716281041992566084UL, // "XFORWARDEDPROTO"
+			0UL, 0UL,
+			4851578866294277459UL, 4991201479924138836UL, // "SEC-FETCH-MODE"
+			5207098297906578241UL, 6072351285326660436UL, // "ACCEPTCHARSET"
+			0UL, 0UL,
+			4995703946334850883UL, 5138124782612729413UL, // "CONTENTENCODING"
+			4922237774822850892UL, 4919418734197886797UL, // "LAST-MODIFIED"
+			5489136224570655553UL, 4992030546487820620UL, // "ACCEPT-LANGUAGE"
+			0UL, 0UL,
+			5500107104600346435UL, 5211869070270157902UL, // "CONTENTLENGTH"
+			0UL, 0UL,
+			0UL, 0UL,
+			0UL, 0UL,
+			4851578866294277459UL, 6076276481372734292UL, // "SEC-FETCH-DEST"
+			3266321689424580419UL, 5138124782612729413UL, // "CONTENT-ENCODING"
+			5283616619141352515UL, 4707459271582110793UL, // "CLEAR-SITE-DATA"
+			0UL, 0UL,
+			5283938720566887763UL, 5138124821167886917UL, // "SERVERTIMING"
+			5928234997806155090UL, 6432065284912206405UL, // "REFERRERPOLICY"
+			0UL, 0UL,
+			5207098250678715731UL, 6076276481825395781UL, // "SECFETCHDEST"
+			5426643225946637651UL, 4992604465921207636UL, // "SET-COOKIE"
+			5211884407196440407UL, 4995689643909598789UL, // "WWW-AUTHENTICATE"
+			6076567856903769923UL, 4994590205480420692UL, // "CONTENTTYPE"
+			3266321689424580419UL, 5642809484339531596UL, // "CONTENT-LOCATION"
+			0UL, 0UL,
+			0UL, 0UL,
+		];
+		internal static global::System.ReadOnlySpan<byte> IgnoreCaseLengths => [11, 16, 12, 8, 12, 0, 10, 0, 0, 9, 0, 0, 0, 15, 0, 15, 0, 0, 0, 12, 14, 14, 0, 0, 14, 0, 0, 12, 8, 8, 13, 15, 0, 0, 0, 9, 13, 12, 15, 9, 0, 12, 0, 13, 12, 0, 0, 14, 14, 8, 11, 0, 13, 0, 0, 0, 0, 0, 12, 10, 0, 0, 0, 16, 0, 0, 11, 14, 0, 0, 0, 0, 15, 0, 16, 13, 0, 13, 15, 10, 9, 0, 0, 13, 15, 0, 10, 15, 12, 14, 0, 15, 12, 0, 10, 0, 0, 0, 0, 13, 13, 15, 0, 14, 13, 0, 15, 13, 15, 0, 13, 0, 0, 0, 14, 16, 15, 0, 12, 14, 0, 12, 10, 16, 11, 16, 0, 0];
+		internal static global::System.ReadOnlySpan<global::HttpHeader> IgnoreCaseValues => [thisEnum.IfNoneMatch, thisEnum.XForwardedHost, thisEnum.SecFetchSite, thisEnum.Location, thisEnum.ContentRange, default, thisEnum.RetryAfter, default, default, thisEnum.Forwarded, default, default, default, thisEnum.ContentLocation, default, thisEnum.AcceptEncoding, default, default, default, thisEnum.MaxForwards, thisEnum.XForwardedHost, thisEnum.SecFetchUser, default, default, thisEnum.SecFetchSite, default, default, thisEnum.ContentType, thisEnum.IfMatch, thisEnum.IfRange, thisEnum.Authorization, thisEnum.XForwardedFor, default, default, default, thisEnum.UserAgent, thisEnum.CacheControl, thisEnum.LastModified, thisEnum.SecWebSocketKey, thisEnum.KeepAlive, default, thisEnum.SecFetchUser, default, thisEnum.XFrameOptions, thisEnum.CacheControl, default, default, thisEnum.ContentLength, thisEnum.AcceptCharset, thisEnum.Priority, thisEnum.RetryAfter, default, thisEnum.AcceptRanges, default, default, default, default, default, thisEnum.AcceptRanges, thisEnum.KeepAlive, default, default, default, thisEnum.ContentLanguage, default, default, thisEnum.MaxForwards, thisEnum.AcceptLanguage, default, default, default, default, thisEnum.IfModifiedSince, default, thisEnum.TransferEncoding, thisEnum.ClearSiteData, default, thisEnum.ServerTiming, thisEnum.XFrameOptions, thisEnum.UserAgent, thisEnum.SetCookie, default, default, thisEnum.ContentRange, thisEnum.ReferrerPolicy, default, thisEnum.Connection, thisEnum.ContentLanguage, thisEnum.SecFetchMode, thisEnum.AcceptEncoding, default, thisEnum.WwwAuthenticate, thisEnum.XRequestId, default, thisEnum.XRequestId, default, default, default, default, thisEnum.IfNoneMatch, thisEnum.XForwardedFor, thisEnum.XForwardedProto, default, thisEnum.SecFetchMode, thisEnum.AcceptCharset, default, thisEnum.ContentEncoding, thisEnum.LastModified, thisEnum.AcceptLanguage, default, thisEnum.ContentLength, default, default, default, thisEnum.SecFetchDest, thisEnum.ContentEncoding, thisEnum.ClearSiteData, default, thisEnum.ServerTiming, thisEnum.ReferrerPolicy, default, thisEnum.SecFetchDest, thisEnum.SetCookie, thisEnum.WwwAuthenticate, thisEnum.ContentType, thisEnum.ContentLocation, default, default];
+	}
 	private static bool TryParseFancyCaseSensitive(CharSpan input, out global::HttpHeader result) {
+		if (input.Length is >= 8 and <= 16) {
+			var slot = FancyEnumParsingHelpers.FindSlot(input, false, 0xE220A8397B1DCDAFUL, TryParseFancyTable.ExactShifts, TryParseFancyTable.ExactWindows, TryParseFancyTable.ExactLengths);
+			if(slot >= 0){
+				result = TryParseFancyTable.ExactValues[slot]; return true;
+			}
+			result = default;
+			return false;
+		}
 		ulong hash0;
 		ulong hash1;
 		switch (input.Length){
@@ -486,520 +766,6 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					
 				}
 				break;
-			case 8:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-				switch (hash0){
-					// "If-Range"
-					case 7306930284701509193UL:
-						result = thisEnum.IfRange; return true;
-					// "If-Match"
-					case 7521983763894330953UL:
-						result = thisEnum.IfMatch; return true;
-					// "Location"
-					case 7957695015157985100UL:
-						result = thisEnum.Location; return true;
-					// "Priority"
-					case 8751735916104086096UL:
-						result = thisEnum.Priority; return true;
-					
-				}
-				break;
-			case 9:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-				switch (hash0){
-					// "Forwarde"
-					case 7306090258443169606UL:
-						// ..."d"
-						if(input[8] == 'd'){
-							result = thisEnum.Forwarded; return true;
-						}
-						break;
-					// "SetCooki"
-					case 7596287720154228051UL:
-						// ..."e"
-						if(input[8] == 'e'){
-							result = thisEnum.SetCookie; return true;
-						}
-						break;
-					// "UserAgen"
-					case 7954877847609635669UL:
-						// ..."t"
-						if(input[8] == 't'){
-							result = thisEnum.UserAgent; return true;
-						}
-						break;
-					// "KeepAliv"
-					case 8532469997344482635UL:
-						// ..."e"
-						if(input[8] == 'e'){
-							result = thisEnum.KeepAlive; return true;
-						}
-						break;
-					
-				}
-				break;
-			case 10:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-				switch (hash0){
-					// "User-Age"
-					case 7306880583880504149UL:
-						// ..."nt"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, false) == 29806UL){
-							result = thisEnum.UserAgent; return true;
-						}
-						break;
-					// "Keep-Ali"
-					case 7596518334882211147UL:
-						// ..."ve"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, false) == 25974UL){
-							result = thisEnum.KeepAlive; return true;
-						}
-						break;
-					// "Connecti"
-					case 7598807758576447299UL:
-						// ..."on"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, false) == 28271UL){
-							result = thisEnum.Connection; return true;
-						}
-						break;
-					// "Set-Cook"
-					case 7741528618789266771UL:
-						// ..."ie"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, false) == 25961UL){
-							result = thisEnum.SetCookie; return true;
-						}
-						break;
-					// "RetryAft"
-					case 8387463345891206482UL:
-						// ..."er"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, false) == 29285UL){
-							result = thisEnum.RetryAfter; return true;
-						}
-						break;
-					// "XRequest"
-					case 8391162085809410648UL:
-						// ..."Id"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, false) == 25673UL){
-							result = thisEnum.XRequestId; return true;
-						}
-						break;
-					
-				}
-				break;
-			case 11:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-				switch (hash0){
-					// "ContentT"
-					case 6085610378508529475UL:
-						// ..."ype"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, false) == 6647929UL){
-							result = thisEnum.ContentType; return true;
-						}
-						break;
-					// "IfNoneMa"
-					case 7011371719873947209UL:
-						// ..."tch"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, false) == 6841204UL){
-							result = thisEnum.IfNoneMatch; return true;
-						}
-						break;
-					// "MaxForwa"
-					case 7023207966156808525UL:
-						// ..."rds"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, false) == 7562354UL){
-							result = thisEnum.MaxForwards; return true;
-						}
-						break;
-					// "Retry-Af"
-					case 7368220464989365586UL:
-						// ..."ter"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, false) == 7497076UL){
-							result = thisEnum.RetryAfter; return true;
-						}
-						break;
-					
-				}
-				break;
-			case 12:
-				{
-					// Hashed: 12 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-					var window1 = FancyEnumParsingHelpers.PackAscii4(input, 8, false);
-					switch ((int)(((window0 ^ (window1 << 1)) * 0x8E1F7555983AA92FUL) >> 59)){
-						// "X-Request-Id"
-						case 1:
-							if(window0 == 8315181416901127512UL && window1 == 1682517364UL){
-								result = thisEnum.XRequestId; return true;
-							}
-							break;
-						// "SecFetchUser"
-						case 3:
-							if(window0 == 7521983780960298323UL && window1 == 1919251285UL){
-								result = thisEnum.SecFetchUser; return true;
-							}
-							break;
-						// "SecFetchSite"
-						case 5:
-							if(window0 == 7521983780960298323UL && window1 == 1702127955UL){
-								result = thisEnum.SecFetchSite; return true;
-							}
-							break;
-						// "LastModified"
-						case 9:
-							if(window0 == 7594317250110382412UL && window1 == 1684367718UL){
-								result = thisEnum.LastModified; return true;
-							}
-							break;
-						// "SecFetchDest"
-						case 12:
-							if(window0 == 7521983780960298323UL && window1 == 1953719620UL){
-								result = thisEnum.SecFetchDest; return true;
-							}
-							break;
-						// "ContentRange"
-						case 14:
-							if(window0 == 5941495190432673603UL && window1 == 1701277281UL){
-								result = thisEnum.ContentRange; return true;
-							}
-							break;
-						// "Max-Forwards"
-						case 16:
-							if(window0 == 8607064185059696973UL && window1 == 1935962721UL){
-								result = thisEnum.MaxForwards; return true;
-							}
-							break;
-						// "Content-Type"
-						case 17:
-							if(window0 == 3275364211029339971UL && window1 == 1701869908UL){
-								result = thisEnum.ContentType; return true;
-							}
-							break;
-						// "CacheControl"
-						case 22:
-							if(window0 == 7957653169409057091UL && window1 == 1819243124UL){
-								result = thisEnum.CacheControl; return true;
-							}
-							break;
-						// "ServerTiming"
-						case 25:
-							if(window0 == 7589817052130600275UL && window1 == 1735289197UL){
-								result = thisEnum.ServerTiming; return true;
-							}
-							break;
-						// "AcceptRanges"
-						case 27:
-							if(window0 == 7012795595855455041UL && window1 == 1936025454UL){
-								result = thisEnum.AcceptRanges; return true;
-							}
-							break;
-						// "SecFetchMode"
-						case 29:
-							if(window0 == 7521983780960298323UL && window1 == 1701080909UL){
-								result = thisEnum.SecFetchMode; return true;
-							}
-							break;
-						// (empty)
-						case 0: case 2: case 4: case 6: case 7: case 8: case 10: case 11: case 13: case 15: case 18: case 19: case 20: case 21: case 23: case 24: case 26: case 28: case 30: case 31:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 13:
-				{
-					// Hashed: 12 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-					switch ((int)((window0 * 0x06C45D188009454FUL) >> 59)){
-						// "Accept-Ranges"
-						case 0:
-							if(window0 == 5921517111148241729UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 495622516321UL){
-								result = thisEnum.AcceptRanges; return true;
-							}
-							break;
-						// "XForwardedFor"
-						case 1:
-							if(window0 == 7237954716786706008UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 491493155941UL){
-								result = thisEnum.XForwardedFor; return true;
-							}
-							break;
-						// "Server-Timing"
-						case 5:
-							if(window0 == 6065630053242398035UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 444234034537UL){
-								result = thisEnum.ServerTiming; return true;
-							}
-							break;
-						// "Authorization"
-						case 10:
-							if(window0 == 8820707168001226049UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 474315584609UL){
-								result = thisEnum.Authorization; return true;
-							}
-							break;
-						// "ContentLength"
-						case 11:
-							if(window0 == 5509149626205105987UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 448629534309UL){
-								result = thisEnum.ContentLength; return true;
-							}
-							break;
-						// "Last-Modified"
-						case 17:
-							if(window0 == 7237087983830262092UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 431198135913UL){
-								result = thisEnum.LastModified; return true;
-							}
-							break;
-						// "Cache-Control"
-						case 21:
-							if(window0 == 8017301675215905091UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 465726239854UL){
-								result = thisEnum.CacheControl; return true;
-							}
-							break;
-						// "If-None-Match"
-						case 23:
-							if(window0 == 3271142128686556745UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 448345170253UL){
-								result = thisEnum.IfNoneMatch; return true;
-							}
-							break;
-						// "AcceptCharset"
-						case 24:
-							if(window0 == 7512976629470290753UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 499918271073UL){
-								result = thisEnum.AcceptCharset; return true;
-							}
-							break;
-						// "Content-Range"
-						case 25:
-							if(window0 == 3275364211029339971UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 435526984018UL){
-								result = thisEnum.ContentRange; return true;
-							}
-							break;
-						// "ClearSiteData"
-						case 27:
-							if(window0 == 8388327531679673411UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 418564359269UL){
-								result = thisEnum.ClearSiteData; return true;
-							}
-							break;
-						// "XFrameOptions"
-						case 28:
-							if(window0 == 8092798575868790360UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 495774034292UL){
-								result = thisEnum.XFrameOptions; return true;
-							}
-							break;
-						// (empty)
-						case 2: case 3: case 4: case 6: case 7: case 8: case 9: case 12: case 13: case 14: case 15: case 16: case 18: case 19: case 20: case 22: case 26: case 29: case 30: case 31:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 14:
-				{
-					// Hashed: 10 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-					var window1 = FancyEnumParsingHelpers.PackAscii6(input, 8, false);
-					switch ((int)(((window0 ^ (window1 << 1)) * 0xF88BB8A8724C81EDUL) >> 59)){
-						// "Sec-Fetch-Dest"
-						case 5:
-							if(window0 == 7166464259136906579UL && window1 == 128038969027944UL){
-								result = thisEnum.SecFetchDest; return true;
-							}
-							break;
-						// "AcceptEncoding"
-						case 6:
-							if(window0 == 7945885143651279681UL && window1 == 113723912253283UL){
-								result = thisEnum.AcceptEncoding; return true;
-							}
-							break;
-						// "Sec-Fetch-Mode"
-						case 9:
-							if(window0 == 7166464259136906579UL && window1 == 111482038463848UL){
-								result = thisEnum.SecFetchMode; return true;
-							}
-							break;
-						// "XForwardedHost"
-						case 15:
-							if(window0 == 7237954716786706008UL && window1 == 128039137076325UL){
-								result = thisEnum.XForwardedHost; return true;
-							}
-							break;
-						// "AcceptLanguage"
-						case 17:
-							if(window0 == 7011106745995191105UL && window1 == 111494691121006UL){
-								result = thisEnum.AcceptLanguage; return true;
-							}
-							break;
-						// "Sec-Fetch-User"
-						case 22:
-							if(window0 == 7166464259136906579UL && window1 == 125780052225384UL){
-								result = thisEnum.SecFetchUser; return true;
-							}
-							break;
-						// "Content-Length"
-						case 23:
-							if(window0 == 3275364211029339971UL && window1 == 114849160783180UL){
-								result = thisEnum.ContentLength; return true;
-							}
-							break;
-						// "Accept-Charset"
-						case 24:
-							if(window0 == 4840653200579322689UL && window1 == 127979077394792UL){
-								result = thisEnum.AcceptCharset; return true;
-							}
-							break;
-						// "ReferrerPolicy"
-						case 28:
-							if(window0 == 8243120528624608594UL && window1 == 133467877437264UL){
-								result = thisEnum.ReferrerPolicy; return true;
-							}
-							break;
-						// "Sec-Fetch-Site"
-						case 31:
-							if(window0 == 7166464259136906579UL && window1 == 111550657670504UL){
-								result = thisEnum.SecFetchSite; return true;
-							}
-							break;
-						// (empty)
-						case 0: case 1: case 2: case 3: case 4: case 7: case 8: case 10: case 11: case 12: case 13: case 14: case 16: case 18: case 19: case 20: case 21: case 25: case 26: case 27: case 29: case 30:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 15:
-				{
-					// Hashed: 13 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-					var window1 = FancyEnumParsingHelpers.PackAscii7(input, 8, false);
-					switch ((int)(((window0 ^ (window1 << 1)) * 0x6E789E6AA1B965F5UL) >> 59)){
-						// "Accept-Language"
-						case 0:
-							if(window0 == 5489171546920674113UL && window1 == 28542640926977633UL){
-								result = thisEnum.AcceptLanguage; return true;
-							}
-							break;
-						// "ContentEncoding"
-						case 2:
-							if(window0 == 5004746467939610435UL && window1 == 29113321536840558UL){
-								result = thisEnum.ContentEncoding; return true;
-							}
-							break;
-						// "Clear-Site-Data"
-						case 4:
-							if(window0 == 7589459766332976195UL && window1 == 27431033845409140UL){
-								result = thisEnum.ClearSiteData; return true;
-							}
-							break;
-						// "SecWebSocketKey"
-						case 9:
-							if(window0 == 8021863548674336083UL && window1 == 34169846931745635UL){
-								result = thisEnum.SecWebSocketKey; return true;
-							}
-							break;
-						// "X-Frame-Options"
-						case 13:
-							if(window0 == 3271140969650990424UL && window1 == 32491047111389263UL){
-								result = thisEnum.XFrameOptions; return true;
-							}
-							break;
-						// "ContentLocation"
-						case 16:
-							if(window0 == 5509149626205105987UL && window1 == 31084746152960879UL){
-								result = thisEnum.ContentLocation; return true;
-							}
-							break;
-						// "Referrer-Policy"
-						case 17:
-							if(window0 == 8243120528624608594UL && window1 == 34167776623939629UL){
-								result = thisEnum.ReferrerPolicy; return true;
-							}
-							break;
-						// "ContentLanguage"
-						case 19:
-							if(window0 == 5509149626205105987UL && window1 == 28542640926977633UL){
-								result = thisEnum.ContentLanguage; return true;
-							}
-							break;
-						// "IfModifiedSince"
-						case 20:
-							if(window0 == 7594873701691909705UL && window1 == 28538298512401509UL){
-								result = thisEnum.IfModifiedSince; return true;
-							}
-							break;
-						// "XForwardedProto"
-						case 21:
-							if(window0 == 7237954716786706008UL && window1 == 31371744422945893UL){
-								result = thisEnum.XForwardedProto; return true;
-							}
-							break;
-						// "X-Forwarded-For"
-						case 27:
-							if(window0 == 8242000126441565528UL && window1 == 32210494544962916UL){
-								result = thisEnum.XForwardedFor; return true;
-							}
-							break;
-						// "Accept-Encoding"
-						case 30:
-							if(window0 == 4984768388655178561UL && window1 == 29113321536840558UL){
-								result = thisEnum.AcceptEncoding; return true;
-							}
-							break;
-						// "WwwAuthenticate"
-						case 31:
-							if(window0 == 7307218442366973783UL && window1 == 28556934276281454UL){
-								result = thisEnum.WwwAuthenticate; return true;
-							}
-							break;
-						// (empty)
-						case 1: case 3: case 5: case 6: case 7: case 8: case 10: case 11: case 12: case 14: case 15: case 18: case 22: case 23: case 24: case 25: case 26: case 28: case 29:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 16:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-				switch (hash0){
-					// "Content-"
-					case 3275364211029339971UL:
-						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, false);
-						// ..."Encoding"
-						if(hash1 == 7453010313431182917UL){
-							result = thisEnum.ContentEncoding; return true;
-						}
-						// ..."Language"
-						if(hash1 == 7306916077306274124UL){
-							result = thisEnum.ContentLanguage; return true;
-						}
-						// ..."Location"
-						if(hash1 == 7957695015157985100UL){
-							result = thisEnum.ContentLocation; return true;
-						}
-						break;
-					// "WWW-Auth"
-					case 7526769800036964183UL:
-						// ..."enticate"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7310575174728052325UL){
-							result = thisEnum.WwwAuthenticate; return true;
-						}
-						break;
-					// "X-Forwar"
-					case 8242000126441565528UL:
-						// ..."ded-Host"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8391172886511248740UL){
-							result = thisEnum.XForwardedHost; return true;
-						}
-						break;
-					// "Transfer"
-					case 8243107338930713172UL:
-						// ..."Encoding"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7453010313431182917UL){
-							result = thisEnum.TransferEncoding; return true;
-						}
-						break;
-					
-				}
-				break;
 			case 17:
 				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
 				switch (hash0){
@@ -1068,35 +834,35 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "ContentD"
 					case 4932688873901682499UL:
 						// ..."isposition"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598814415792665449UL && FancyEnumParsingHelpers.PackAscii2(input, 16, false) == 28271UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598814415792665449UL && FancyEnumParsingHelpers.PackAscii8(input, 10, false) == 7957695015293251440UL){
 							result = thisEnum.ContentDisposition; return true;
 						}
 						break;
 					// "Permissi"
 					case 7598543892949132624UL:
 						// ..."ons-Policy"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7596569061617790575UL && FancyEnumParsingHelpers.PackAscii2(input, 16, false) == 31075UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7596569061617790575UL && FancyEnumParsingHelpers.PackAscii8(input, 10, false) == 8746950815728545139UL){
 							result = thisEnum.PermissionsPolicy; return true;
 						}
 						break;
 					// "SecWebSo"
 					case 8021863548674336083UL:
 						// ..."cketAccept"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7305792153301904227UL && FancyEnumParsingHelpers.PackAscii2(input, 16, false) == 29808UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7305792153301904227UL && FancyEnumParsingHelpers.PackAscii8(input, 10, false) == 8390317583332635749UL){
 							result = thisEnum.SecWebSocketAccept; return true;
 						}
 						break;
 					// "ProxyAut"
 					case 8391685470642205264UL:
 						// ..."horization"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598805649663881064UL && FancyEnumParsingHelpers.PackAscii2(input, 16, false) == 28271UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598805649663881064UL && FancyEnumParsingHelpers.PackAscii8(input, 10, false) == 7957695015159490930UL){
 							result = thisEnum.ProxyAuthorization; return true;
 						}
 						break;
 					// "Proxy-Au"
 					case 8449084375658623568UL:
 						// ..."thenticate"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7017568593162627188UL && FancyEnumParsingHelpers.PackAscii2(input, 16, false) == 25972UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7017568593162627188UL && FancyEnumParsingHelpers.PackAscii8(input, 10, false) == 7310575174728052325UL){
 							result = thisEnum.ProxyAuthenticate; return true;
 						}
 						break;
@@ -1109,49 +875,49 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "Content-"
 					case 3275364211029339971UL:
 						// ..."Disposition"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8388362703419435332UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 7237481UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8388362703419435332UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 7957695015293251440UL){
 							result = thisEnum.ContentDisposition; return true;
 						}
 						break;
 					// "Timing-A"
 					case 4696523710330136916UL:
 						// ..."llow-Origin"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598222578023361644UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 7235943UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598222578023361644UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 7956003919313710455UL){
 							result = thisEnum.TimingAllowOrigin; return true;
 						}
 						break;
 					// "If-Unmod"
 					case 7237123446850545225UL:
 						// ..."ified-Since"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7589459706270803561UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 6644590UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7589459706270803561UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 7305804419171181669UL){
 							result = thisEnum.IfUnmodifiedSince; return true;
 						}
 						break;
 					// "AccessCo"
 					case 8017378701109060417UL:
 						// ..."ntrolMaxAge"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8674299485413864558UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 6645569UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8674299485413864558UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 7306880905716264047UL){
 							result = thisEnum.AccessControlMaxAge; return true;
 						}
 						break;
 					// "SecWebSo"
 					case 8021863548674336083UL:
 						// ..."cketVersion"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8318822883701123939UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 7237481UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8318822883701123939UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 7957695011148355188UL){
 							result = thisEnum.SecWebSocketVersion; return true;
 						}
 						break;
 					// "XContent"
 					case 8389754706581209944UL:
 						// ..."TypeOptions"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598821957587466580UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 7564911UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598821957587466580UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 8317708060515651429UL){
 							result = thisEnum.XContentTypeOptions; return true;
 						}
 						break;
 					// "Proxy-Au"
 					case 8449084375658623568UL:
 						// ..."thorization"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8386118574450632820UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 7237481UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8386118574450632820UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 7957695015159490930UL){
 							result = thisEnum.ProxyAuthorization; return true;
 						}
 						break;
@@ -1164,14 +930,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "Sec-WebS"
 					case 6008476277963711827UL:
 						// ..."ocket-Accept"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7152047661182051183UL && FancyEnumParsingHelpers.PackAscii4(input, 16, false) == 1953523043UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7152047661182051183UL && FancyEnumParsingHelpers.PackAscii8(input, 12, false) == 8390317583332617588UL){
 							result = thisEnum.SecWebSocketAccept; return true;
 						}
 						break;
 					// "SecWebSo"
 					case 8021863548674336083UL:
 						// ..."cketProtocol"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8390050320690277219UL && FancyEnumParsingHelpers.PackAscii4(input, 16, false) == 1819239279UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8390050320690277219UL && FancyEnumParsingHelpers.PackAscii8(input, 12, false) == 7813573208857080400UL){
 							result = thisEnum.SecWebSocketProtocol; return true;
 						}
 						break;
@@ -1184,14 +950,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "Sec-WebS"
 					case 6008476277963711827UL:
 						// ..."ocket-Version"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7302073823768830831UL && FancyEnumParsingHelpers.PackAscii5(input, 16, false) == 474315584370UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7302073823768830831UL && FancyEnumParsingHelpers.PackAscii8(input, 13, false) == 7957695011148355117UL){
 							result = thisEnum.SecWebSocketVersion; return true;
 						}
 						break;
 					// "ContentS"
 					case 6013552784470601539UL:
 						// ..."ecurityPolicy"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5798793991456908133UL && FancyEnumParsingHelpers.PackAscii5(input, 16, false) == 521358896239UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5798793991456908133UL && FancyEnumParsingHelpers.PackAscii8(input, 13, false) == 8746950815728564596UL){
 							result = thisEnum.ContentSecurityPolicy; return true;
 						}
 						break;
@@ -1204,28 +970,28 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "Access-C"
 					case 4840652113952596801UL:
 						// ..."ontrol-Max-Age"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5561220340789833327UL && FancyEnumParsingHelpers.PackAscii6(input, 16, false) == 111494149535841UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5561220340789833327UL && FancyEnumParsingHelpers.PackAscii8(input, 14, false) == 7306880583980895533UL){
 							result = thisEnum.AccessControlMaxAge; return true;
 						}
 						break;
 					// "Sec-WebS"
 					case 6008476277963711827UL:
 						// ..."ocket-Protocol"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8237133696401630063UL && FancyEnumParsingHelpers.PackAscii6(input, 16, false) == 119225665418351UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8237133696401630063UL && FancyEnumParsingHelpers.PackAscii8(input, 14, false) == 7813573208857080400UL){
 							result = thisEnum.SecWebSocketProtocol; return true;
 						}
 						break;
 					// "X-Conten"
 					case 7954892334481747288UL:
 						// ..."t-Type-Options"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5705327836694588788UL && FancyEnumParsingHelpers.PackAscii6(input, 16, false) == 126918152778864UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5705327836694588788UL && FancyEnumParsingHelpers.PackAscii8(input, 14, false) == 8317708060515651373UL){
 							result = thisEnum.XContentTypeOptions; return true;
 						}
 						break;
 					// "SecWebSo"
 					case 8021863548674336083UL:
 						// ..."cketExtensions"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7310600334830037859UL && FancyEnumParsingHelpers.PackAscii6(input, 16, false) == 126918152778606UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7310600334830037859UL && FancyEnumParsingHelpers.PackAscii8(input, 14, false) == 8317708060498748788UL){
 							result = thisEnum.SecWebSocketExtensions; return true;
 						}
 						break;
@@ -1238,28 +1004,28 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "Content-"
 					case 3275364211029339971UL:
 						// ..."Security-Policy"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8751735916204352851UL && FancyEnumParsingHelpers.PackAscii7(input, 16, false) == 34167776623939629UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8751735916204352851UL && FancyEnumParsingHelpers.PackAscii8(input, 15, false) == 8746950815728545145UL){
 							result = thisEnum.ContentSecurityPolicy; return true;
 						}
 						break;
 					// "UpgradeI"
 					case 5288743707110502485UL:
 						// ..."nsecureRequests"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5937277532262200174UL && FancyEnumParsingHelpers.PackAscii7(input, 16, false) == 32497661293982053UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5937277532262200174UL && FancyEnumParsingHelpers.PackAscii8(input, 15, false) == 8319401291259405650UL){
 							result = thisEnum.UpgradeInsecureRequests; return true;
 						}
 						break;
 					// "CrossOri"
 					case 7598222878603964995UL:
 						// ..."ginOpenerPolicy"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7308890778312272231UL && FancyEnumParsingHelpers.PackAscii7(input, 16, false) == 34167776623939698UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7308890778312272231UL && FancyEnumParsingHelpers.PackAscii8(input, 15, false) == 8746950815728562789UL){
 							result = thisEnum.CrossOriginOpenerPolicy; return true;
 						}
 						break;
 					// "StrictTr"
 					case 8238337588687172691UL:
 						// ..."ansportSecurity"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 6013557225400004193UL && FancyEnumParsingHelpers.PackAscii7(input, 16, false) == 34186468422673253UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 6013557225400004193UL && FancyEnumParsingHelpers.PackAscii8(input, 15, false) == 8751735916204352851UL){
 							result = thisEnum.StrictTransportSecurity; return true;
 						}
 						break;
@@ -1337,18 +1103,18 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 8017378701109060417UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, false);
 						// ..."ntrolExposeHeaders"
-						if(hash1 == 8104303861481763950UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7306071583135986543UL && FancyEnumParsingHelpers.PackAscii2(input, 24, false) == 29554UL){
+						if(hash1 == 8104303861481763950UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7306071583135986543UL && FancyEnumParsingHelpers.PackAscii8(input, 18, false) == 8318822943511890021UL){
 							result = thisEnum.AccessControlExposeHeaders; return true;
 						}
 						// ..."ntrolRequestMethod"
-						if(hash1 == 8171027724613350510UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7526752260583548277UL && FancyEnumParsingHelpers.PackAscii2(input, 24, false) == 25711UL){
+						if(hash1 == 8171027724613350510UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7526752260583548277UL && FancyEnumParsingHelpers.PackAscii8(input, 18, false) == 7237117975332746355UL){
 							result = thisEnum.AccessControlRequestMethod; return true;
 						}
 						break;
 					// "Cross-Or"
 					case 8236852217365099075UL:
 						// ..."igin-Opener-Policy"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7309429251766839145UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7596569061617722734UL && FancyEnumParsingHelpers.PackAscii2(input, 24, false) == 31075UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7309429251766839145UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7596569061617722734UL && FancyEnumParsingHelpers.PackAscii8(input, 18, false) == 8746950815728545138UL){
 							result = thisEnum.CrossOriginOpenerPolicy; return true;
 						}
 						break;
@@ -1361,14 +1127,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "Access-C"
 					case 4840652113952596801UL:
 						// ..."ontrol-Allow-Origin"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 4696529212334698095UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7598222578023361644UL && FancyEnumParsingHelpers.PackAscii3(input, 24, false) == 7235943UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 4696529212334698095UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7598222578023361644UL && FancyEnumParsingHelpers.PackAscii8(input, 19, false) == 7956003919313710455UL){
 							result = thisEnum.AccessControlAllowOrigin; return true;
 						}
 						break;
 					// "AccessCo"
 					case 8017378701109060417UL:
 						// ..."ntrolRequestHeaders"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8171027724613350510UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7233173838399497589UL && FancyEnumParsingHelpers.PackAscii3(input, 24, false) == 7565925UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8171027724613350510UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7233173838399497589UL && FancyEnumParsingHelpers.PackAscii8(input, 19, false) == 8318822943511890036UL){
 							result = thisEnum.AccessControlRequestHeaders; return true;
 						}
 						break;
@@ -1382,11 +1148,11 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 4840652113952596801UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, false);
 						// ..."ontrol-Allow-Headers"
-						if(hash1 == 4696529212334698095UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7018094954441305196UL && FancyEnumParsingHelpers.PackAscii4(input, 24, false) == 1936876900UL){
+						if(hash1 == 4696529212334698095UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7018094954441305196UL && FancyEnumParsingHelpers.PackAscii8(input, 20, false) == 8318822943511889965UL){
 							result = thisEnum.AccessControlAllowHeaders; return true;
 						}
 						// ..."ontrol-Allow-Methods"
-						if(hash1 == 4696529212334698095UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8387194738720074860UL && FancyEnumParsingHelpers.PackAscii4(input, 24, false) == 1935961960UL){
+						if(hash1 == 4696529212334698095UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8387194738720074860UL && FancyEnumParsingHelpers.PackAscii8(input, 20, false) == 8314893306452856109UL){
 							result = thisEnum.AccessControlAllowMethods; return true;
 						}
 						break;
@@ -1394,11 +1160,11 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 8236852217365099075UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, false);
 						// ..."igin-Embedder-Policy"
-						if(hash1 == 7092401049606645609UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8020960905697453157UL && FancyEnumParsingHelpers.PackAscii4(input, 24, false) == 2036558188UL){
+						if(hash1 == 7092401049606645609UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8020960905697453157UL && FancyEnumParsingHelpers.PackAscii8(input, 20, false) == 8746950815728545138UL){
 							result = thisEnum.CrossOriginEmbedderPolicy; return true;
 						}
 						// ..."igin-Resource-Policy"
-						if(hash1 == 8315142642088896361UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8020960849830245743UL && FancyEnumParsingHelpers.PackAscii4(input, 24, false) == 2036558188UL){
+						if(hash1 == 8315142642088896361UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8020960849830245743UL && FancyEnumParsingHelpers.PackAscii8(input, 20, false) == 8746950815728545125UL){
 							result = thisEnum.CrossOriginResourcePolicy; return true;
 						}
 						break;
@@ -1412,18 +1178,18 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 4840652113952596801UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, false);
 						// ..."ontrol-Expose-Headers"
-						if(hash1 == 4984759588486409839UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7298133109905518712UL && FancyEnumParsingHelpers.PackAscii5(input, 24, false) == 495840486497UL){
+						if(hash1 == 4984759588486409839UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7298133109905518712UL && FancyEnumParsingHelpers.PackAscii8(input, 21, false) == 8318822943511889965UL){
 							result = thisEnum.AccessControlExposeHeaders; return true;
 						}
 						// ..."ontrol-Request-Method"
-						if(hash1 == 5921508310979473007UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 5561229153844687205UL && FancyEnumParsingHelpers.PackAscii5(input, 24, false) == 431365846117UL){
+						if(hash1 == 5921508310979473007UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 5561229153844687205UL && FancyEnumParsingHelpers.PackAscii8(input, 21, false) == 7237117975332728180UL){
 							result = thisEnum.AccessControlRequestMethod; return true;
 						}
 						break;
 					// "AccessCo"
 					case 8017378701109060417UL:
 						// ..."ntrolAllowCredentials"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7812691387563013230UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7954874703691347823UL && FancyEnumParsingHelpers.PackAscii5(input, 24, false) == 495739562356UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7812691387563013230UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7954874703691347823UL && FancyEnumParsingHelpers.PackAscii8(input, 21, false) == 8317129717399315812UL){
 							result = thisEnum.AccessControlAllowCredentials; return true;
 						}
 						break;
@@ -1432,13 +1198,13 @@ public static partial class HttpHeaderFancyEnumExtensions {
 				break;
 			case 30:
 				// "Access-Control-Request-Headers"
-				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 4840652113952596801UL && FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5921508310979473007UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 5200941183655047525UL && FancyEnumParsingHelpers.PackAscii6(input, 24, false) == 126935164543333UL){
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 4840652113952596801UL && FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5921508310979473007UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 5200941183655047525UL && FancyEnumParsingHelpers.PackAscii8(input, 22, false) == 8318822943511889965UL){
 					result = thisEnum.AccessControlRequestHeaders; return true;
 				}
 				break;
 			case 31:
 				// "ContentSecurityPolicyReportOnly"
-				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 6013552784470601539UL && FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5798793991456908133UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8098970186208078959UL && FancyEnumParsingHelpers.PackAscii7(input, 24, false) == 34177693217223279UL){
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 6013552784470601539UL && FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5798793991456908133UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8098970186208078959UL && FancyEnumParsingHelpers.PackAscii8(input, 23, false) == 8749489463609159536UL){
 					result = thisEnum.ContentSecurityPolicyReportOnly; return true;
 				}
 				break;
@@ -1450,7 +1216,7 @@ public static partial class HttpHeaderFancyEnumExtensions {
 				break;
 			case 35:
 				// "Content-Security-Policy-Report-Only"
-				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 3275364211029339971UL && FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8751735916204352851UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 3276759508330696749UL && FancyEnumParsingHelpers.PackAscii8(input, 24, false) == 5705344337793017170UL && FancyEnumParsingHelpers.PackAscii3(input, 32, false) == 7957614UL){
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 3275364211029339971UL && FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8751735916204352851UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 3276759508330696749UL && FancyEnumParsingHelpers.PackAscii8(input, 24, false) == 5705344337793017170UL && FancyEnumParsingHelpers.PackAscii8(input, 27, false) == 8749489462418109039UL){
 					result = thisEnum.ContentSecurityPolicyReportOnly; return true;
 				}
 				break;
@@ -1460,6 +1226,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 		return false;
 	}
 	private static bool TryParseFancyCaseInsensitive(CharSpan input, out global::HttpHeader result) {
+		if (input.Length is >= 8 and <= 16) {
+			var slot = FancyEnumParsingHelpers.FindSlot(input, true, 0xE220A8397B1DCDAFUL, TryParseFancyTable.IgnoreCaseShifts, TryParseFancyTable.IgnoreCaseWindows, TryParseFancyTable.IgnoreCaseLengths);
+			if(slot >= 0){
+				result = TryParseFancyTable.IgnoreCaseValues[slot]; return true;
+			}
+			result = default;
+			return false;
+		}
 		ulong hash0;
 		ulong hash1;
 		switch (input.Length){
@@ -1574,520 +1348,6 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					
 				}
 				break;
-			case 8:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-				switch (hash0){
-					// "IF-RANGE"
-					case 4992044754422023753UL:
-						result = thisEnum.IfRange; return true;
-					// "IF-MATCH"
-					case 5207098233614845513UL:
-						result = thisEnum.IfMatch; return true;
-					// "LOCATION"
-					case 5642809484339531596UL:
-						result = thisEnum.Location; return true;
-					// "PRIORITY"
-					case 6436850385285632592UL:
-						result = thisEnum.Priority; return true;
-					
-				}
-				break;
-			case 9:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-				switch (hash0){
-					// "FORWARDE"
-					case 4991204727624716102UL:
-						// ..."D"
-						if((input[8] | 0x20) == 'd'){
-							result = thisEnum.Forwarded; return true;
-						}
-						break;
-					// "SETCOOKI"
-					case 5281402189872645459UL:
-						// ..."E"
-						if((input[8] | 0x20) == 'e'){
-							result = thisEnum.SetCookie; return true;
-						}
-						break;
-					// "USERAGEN"
-					case 5639992454230135637UL:
-						// ..."T"
-						if((input[8] | 0x20) == 't'){
-							result = thisEnum.UserAgent; return true;
-						}
-						break;
-					// "KEEPALIV"
-					case 6217584603964982603UL:
-						// ..."E"
-						if((input[8] | 0x20) == 'e'){
-							result = thisEnum.KeepAlive; return true;
-						}
-						break;
-					
-				}
-				break;
-			case 10:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-				switch (hash0){
-					// "USER-AGE"
-					case 4992030374873092949UL:
-						// ..."NT"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, true) == 21582UL){
-							result = thisEnum.UserAgent; return true;
-						}
-						break;
-					// "KEEP-ALI"
-					case 5281668125874799947UL:
-						// ..."VE"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, true) == 17750UL){
-							result = thisEnum.KeepAlive; return true;
-						}
-						break;
-					// "CONNECTI"
-					case 5283922227757993795UL:
-						// ..."ON"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, true) == 20047UL){
-							result = thisEnum.Connection; return true;
-						}
-						break;
-					// "SET-COOK"
-					case 5426643225946637651UL:
-						// ..."IE"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, true) == 17737UL){
-							result = thisEnum.SetCookie; return true;
-						}
-						break;
-					// "RETRYAFT"
-					case 6072612999444841810UL:
-						// ..."ER"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, true) == 21061UL){
-							result = thisEnum.RetryAfter; return true;
-						}
-						break;
-					// "XREQUEST"
-					case 6076276554990965336UL:
-						// ..."ID"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, true) == 17481UL){
-							result = thisEnum.XRequestId; return true;
-						}
-						break;
-					
-				}
-				break;
-			case 11:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-				switch (hash0){
-					// "IFNONEMA"
-					case 4705493388312331849UL:
-						// ..."TCH"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, true) == 4735828UL){
-							result = thisEnum.IfNoneMatch; return true;
-						}
-						break;
-					// "MAXFORWA"
-					case 4708322435875225933UL:
-						// ..."RDS"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, true) == 5456978UL){
-							result = thisEnum.MaxForwards; return true;
-						}
-						break;
-					// "RETRY-AF"
-					case 5062377317797741906UL:
-						// ..."TER"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, true) == 5391700UL){
-							result = thisEnum.RetryAfter; return true;
-						}
-						break;
-					// "CONTENTT"
-					case 6076567856903769923UL:
-						// ..."YPE"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, true) == 4542553UL){
-							result = thisEnum.ContentType; return true;
-						}
-						break;
-					
-				}
-				break;
-			case 12:
-				{
-					// Hashed: 12 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-					var window1 = FancyEnumParsingHelpers.PackAscii4(input, 8, true);
-					switch ((int)(((window0 ^ (window1 << 1)) * 0xC3CF17102B7F7F87UL) >> 59)){
-						// "CONTENT-TYPE"
-						case 0:
-							if(window0 == 3266321689424580419UL && window1 == 1162893652UL){
-								result = thisEnum.ContentType; return true;
-							}
-							break;
-						// "MAX-FORWARDS"
-						case 2:
-							if(window0 == 6292178792217067853UL && window1 == 1396986433UL){
-								result = thisEnum.MaxForwards; return true;
-							}
-							break;
-						// "SECFETCHSITE"
-						case 8:
-							if(window0 == 5207098250678715731UL && window1 == 1163151699UL){
-								result = thisEnum.SecFetchSite; return true;
-							}
-							break;
-						// "CONTENTRANGE"
-						case 9:
-							if(window0 == 5932452668827914051UL && window1 == 1162300993UL){
-								result = thisEnum.ContentRange; return true;
-							}
-							break;
-						// "X-REQUEST-ID"
-						case 10:
-							if(window0 == 6000295886084779352UL && window1 == 1145646420UL){
-								result = thisEnum.XRequestId; return true;
-							}
-							break;
-						// "SECFETCHUSER"
-						case 11:
-							if(window0 == 5207098250678715731UL && window1 == 1380275029UL){
-								result = thisEnum.SecFetchUser; return true;
-							}
-							break;
-						// "SECFETCHDEST"
-						case 16:
-							if(window0 == 5207098250678715731UL && window1 == 1414743364UL){
-								result = thisEnum.SecFetchDest; return true;
-							}
-							break;
-						// "CACHECONTROL"
-						case 19:
-							if(window0 == 5642802822962692419UL && window1 == 1280266836UL){
-								result = thisEnum.CacheControl; return true;
-							}
-							break;
-						// "SERVERTIMING"
-						case 24:
-							if(window0 == 5283938720566887763UL && window1 == 1196312909UL){
-								result = thisEnum.ServerTiming; return true;
-							}
-							break;
-						// "LASTMODIFIED"
-						case 25:
-							if(window0 == 5279431856730882380UL && window1 == 1145391430UL){
-								result = thisEnum.LastModified; return true;
-							}
-							break;
-						// "ACCEPTRANGES"
-						case 27:
-							if(window0 == 4706917264291742529UL && window1 == 1397049166UL){
-								result = thisEnum.AcceptRanges; return true;
-							}
-							break;
-						// "SECFETCHMODE"
-						case 31:
-							if(window0 == 5207098250678715731UL && window1 == 1162104653UL){
-								result = thisEnum.SecFetchMode; return true;
-							}
-							break;
-						// (empty)
-						case 1: case 3: case 4: case 5: case 6: case 7: case 12: case 13: case 14: case 15: case 17: case 18: case 20: case 21: case 22: case 23: case 26: case 28: case 29: case 30:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 13:
-				{
-					// Hashed: 12 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-					switch ((int)((window0 * 0x8621A03FE0BBDB7BUL) >> 59)){
-						// "SERVER-TIMING"
-						case 0:
-							if(window0 == 6065594730892379475UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 306256104777UL){
-								result = thisEnum.ServerTiming; return true;
-							}
-							break;
-						// "AUTHORIZATION"
-						case 3:
-							if(window0 == 6505821637182772545UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 336337654849UL){
-								result = thisEnum.Authorization; return true;
-							}
-							break;
-						// "XFRAMEOPTIONS"
-						case 7:
-							if(window0 == 5786920244305086040UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 357796104532UL){
-								result = thisEnum.XFrameOptions; return true;
-							}
-							break;
-						// "XFORWARDEDFOR"
-						case 8:
-							if(window0 == 4923069185968260696UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 353517323333UL){
-								result = thisEnum.XForwardedFor; return true;
-							}
-							break;
-						// "CLEARSITEDATA"
-						case 10:
-							if(window0 == 6073477185233308739UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 280586437701UL){
-								result = thisEnum.ClearSiteData; return true;
-							}
-							break;
-						// "IF-NONE-MATCH"
-						case 14:
-							if(window0 == 3262099607620765257UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 310367240525UL){
-								result = thisEnum.IfNoneMatch; return true;
-							}
-							break;
-						// "CACHE-CONTROL"
-						case 17:
-							if(window0 == 5711458528024281411UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 327748310094UL){
-								result = thisEnum.CacheControl; return true;
-							}
-							break;
-						// "CONTENTLENGTH"
-						case 19:
-							if(window0 == 5500107104600346435UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 310651604549UL){
-								result = thisEnum.ContentLength; return true;
-							}
-							break;
-						// "LAST-MODIFIED"
-						case 21:
-							if(window0 == 4922237774822850892UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 293220206153UL){
-								result = thisEnum.LastModified; return true;
-							}
-							break;
-						// "CONTENT-RANGE"
-						case 22:
-							if(window0 == 3266321689424580419UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 297549054290UL){
-								result = thisEnum.ContentRange; return true;
-							}
-							break;
-						// "ACCEPT-RANGES"
-						case 27:
-							if(window0 == 5921481788798223169UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 357644586561UL){
-								result = thisEnum.AcceptRanges; return true;
-							}
-							break;
-						// "ACCEPTCHARSET"
-						case 29:
-							if(window0 == 5207098297906578241UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 361940341313UL){
-								result = thisEnum.AcceptCharset; return true;
-							}
-							break;
-						// (empty)
-						case 1: case 2: case 4: case 5: case 6: case 9: case 11: case 12: case 13: case 15: case 16: case 18: case 20: case 23: case 24: case 25: case 26: case 28: case 30: case 31:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 14:
-				{
-					// Hashed: 10 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-					var window1 = FancyEnumParsingHelpers.PackAscii6(input, 8, true);
-					switch ((int)(((window0 ^ (window1 << 1)) * 0x7D29825C75521255UL) >> 59)){
-						// "SEC-FETCH-USER"
-						case 3:
-							if(window0 == 4851578866294277459UL && window1 == 90457704312136UL){
-								result = thisEnum.SecFetchUser; return true;
-							}
-							break;
-						// "ACCEPT-CHARSET"
-						case 8:
-							if(window0 == 4840617878229304129UL && window1 == 92656727376200UL){
-								result = thisEnum.AcceptCharset; return true;
-							}
-							break;
-						// "ACCEPTENCODING"
-						case 11:
-							if(window0 == 5640006812087567169UL && window1 == 78401562234691UL){
-								result = thisEnum.AcceptEncoding; return true;
-							}
-							break;
-						// "CONTENT-LENGTH"
-						case 13:
-							if(window0 == 3266321689424580419UL && window1 == 79526810764620UL){
-								result = thisEnum.ContentLength; return true;
-							}
-							break;
-						// "SEC-FETCH-MODE"
-						case 17:
-							if(window0 == 4851578866294277459UL && window1 == 76159690550600UL){
-								result = thisEnum.SecFetchMode; return true;
-							}
-							break;
-						// "SEC-FETCH-SITE"
-						case 20:
-							if(window0 == 4851578866294277459UL && window1 == 76228309757256UL){
-								result = thisEnum.SecFetchSite; return true;
-							}
-							break;
-						// "REFERRERPOLICY"
-						case 21:
-							if(window0 == 5928234997806155090UL && window1 == 98145527418704UL){
-								result = thisEnum.ReferrerPolicy; return true;
-							}
-							break;
-						// "ACCEPTLANGUAGE"
-						case 23:
-							if(window0 == 4705228414431478593UL && window1 == 76172341102414UL){
-								result = thisEnum.AcceptLanguage; return true;
-							}
-							break;
-						// "XFORWARDEDHOST"
-						case 28:
-							if(window0 == 4923069185968260696UL && window1 == 92716789154885UL){
-								result = thisEnum.XForwardedHost; return true;
-							}
-							break;
-						// "SEC-FETCH-DEST"
-						case 30:
-							if(window0 == 4851578866294277459UL && window1 == 92716621114696UL){
-								result = thisEnum.SecFetchDest; return true;
-							}
-							break;
-						// (empty)
-						case 0: case 1: case 2: case 4: case 5: case 6: case 7: case 9: case 10: case 12: case 14: case 15: case 16: case 18: case 19: case 22: case 24: case 25: case 26: case 27: case 29: case 31:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 15:
-				{
-					// Hashed: 13 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-					var window1 = FancyEnumParsingHelpers.PackAscii7(input, 8, true);
-					switch ((int)(((window0 ^ (window1 << 1)) * 0x1B39896A51A8749BUL) >> 59)){
-						// "ACCEPT-ENCODING"
-						case 1:
-							if(window0 == 4984733066305160001UL && window1 == 20070799932080974UL){
-								result = thisEnum.AcceptEncoding; return true;
-							}
-							break;
-						// "SECWEBSOCKETKEY"
-						case 3:
-							if(window0 == 5715985217647494483UL && window1 == 25127462765939523UL){
-								result = thisEnum.SecWebSocketKey; return true;
-							}
-							break;
-						// "IFMODIFIEDSINCE"
-						case 6:
-							if(window0 == 5279988170875553353UL && window1 == 19495776909739077UL){
-								result = thisEnum.IfModifiedSince; return true;
-							}
-							break;
-						// "CONTENTLOCATION"
-						case 12:
-							if(window0 == 5500107104600346435UL && window1 == 22042224548201295UL){
-								result = thisEnum.ContentLocation; return true;
-							}
-							break;
-						// "CONTENTLANGUAGE"
-						case 14:
-							if(window0 == 5500107104600346435UL && window1 == 19500119322218049UL){
-								result = thisEnum.ContentLanguage; return true;
-							}
-							break;
-						// "X-FRAME-OPTIONS"
-						case 17:
-							if(window0 == 3262098448048336216UL && window1 == 23448525506629711UL){
-								result = thisEnum.XFrameOptions; return true;
-							}
-							break;
-						// "XFORWARDEDPROTO"
-						case 19:
-							if(window0 == 4923069185968260696UL && window1 == 22329222820283461UL){
-								result = thisEnum.XForwardedProto; return true;
-							}
-							break;
-						// "ACCEPT-LANGUAGE"
-						case 21:
-							if(window0 == 5489136224570655553UL && window1 == 19500119322218049UL){
-								result = thisEnum.AcceptLanguage; return true;
-							}
-							break;
-						// "CONTENTENCODING"
-						case 23:
-							if(window0 == 4995703946334850883UL && window1 == 20070799932080974UL){
-								result = thisEnum.ContentEncoding; return true;
-							}
-							break;
-						// "WWWAUTHENTICATE"
-						case 26:
-							if(window0 == 4992332912085391191UL && window1 == 19514412671521870UL){
-								result = thisEnum.WwwAuthenticate; return true;
-							}
-							break;
-						// "CLEAR-SITE-DATA"
-						case 27:
-							if(window0 == 5283616619141352515UL && window1 == 18388512779617620UL){
-								result = thisEnum.ClearSiteData; return true;
-							}
-							break;
-						// "REFERRER-POLICY"
-						case 30:
-							if(window0 == 5928234997806155090UL && window1 == 25125255019188269UL){
-								result = thisEnum.ReferrerPolicy; return true;
-							}
-							break;
-						// "X-FORWARDED-FOR"
-						case 31:
-							if(window0 == 5927114595625217368UL && window1 == 23168110916027716UL){
-								result = thisEnum.XForwardedFor; return true;
-							}
-							break;
-						// (empty)
-						case 0: case 2: case 4: case 5: case 7: case 8: case 9: case 10: case 11: case 13: case 15: case 16: case 18: case 20: case 22: case 24: case 25: case 28: case 29:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 16:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-				switch (hash0){
-					// "CONTENT-"
-					case 3266321689424580419UL:
-						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, true);
-						// ..."ENCODING"
-						if(hash1 == 5138124782612729413UL){
-							result = thisEnum.ContentEncoding; return true;
-						}
-						// ..."LANGUAGE"
-						if(hash1 == 4992030546487820620UL){
-							result = thisEnum.ContentLanguage; return true;
-						}
-						// ..."LOCATION"
-						if(hash1 == 5642809484339531596UL){
-							result = thisEnum.ContentLocation; return true;
-						}
-						break;
-					// "WWW-AUTH"
-					case 5211884407196440407UL:
-						// ..."ENTICATE"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4995689643909598789UL){
-							result = thisEnum.WwwAuthenticate; return true;
-						}
-						break;
-					// "X-FORWAR"
-					case 5927114595625217368UL:
-						// ..."DED-HOST"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6076287493668619588UL){
-							result = thisEnum.XForwardedHost; return true;
-						}
-						break;
-					// "TRANSFER"
-					case 5928221808112259668UL:
-						// ..."ENCODING"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5138124782612729413UL){
-							result = thisEnum.TransferEncoding; return true;
-						}
-						break;
-					
-				}
-				break;
 			case 17:
 				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
 				switch (hash0){
@@ -2156,35 +1416,35 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "CONTENTD"
 					case 4923646352296922947UL:
 						// ..."ISPOSITION"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283928884974211913UL && FancyEnumParsingHelpers.PackAscii2(input, 16, true) == 20047UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283928884974211913UL && FancyEnumParsingHelpers.PackAscii8(input, 10, true) == 5642809484474797904UL){
 							result = thisEnum.ContentDisposition; return true;
 						}
 						break;
 					// "PERMISSI"
 					case 5283658362130679120UL:
 						// ..."ONS-POLICY"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5281683668775161423UL && FancyEnumParsingHelpers.PackAscii2(input, 16, true) == 22851UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5281683668775161423UL && FancyEnumParsingHelpers.PackAscii8(input, 10, true) == 6432065284912196947UL){
 							result = thisEnum.PermissionsPolicy; return true;
 						}
 						break;
 					// "SECWEBSO"
 					case 5715985217647494483UL:
 						// ..."CKETACCEPT"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4990906759922404163UL && FancyEnumParsingHelpers.PackAscii2(input, 16, true) == 21584UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4990906759922404163UL && FancyEnumParsingHelpers.PackAscii8(input, 10, true) == 6075432052516279365UL){
 							result = thisEnum.SecWebSocketAccept; return true;
 						}
 						break;
 					// "PROXYAUT"
 					case 6076835124195840592UL:
 						// ..."HORIZATION"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283920118845427528UL && FancyEnumParsingHelpers.PackAscii2(input, 16, true) == 20047UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283920118845427528UL && FancyEnumParsingHelpers.PackAscii8(input, 10, true) == 5642809484341037394UL){
 							result = thisEnum.ProxyAuthorization; return true;
 						}
 						break;
 					// "PROXY-AU"
 					case 6143241228466999888UL:
 						// ..."THENTICATE"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4702683062344173652UL && FancyEnumParsingHelpers.PackAscii2(input, 16, true) == 17748UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4702683062344173652UL && FancyEnumParsingHelpers.PackAscii8(input, 10, true) == 4995689643909598789UL){
 							result = thisEnum.ProxyAuthenticate; return true;
 						}
 						break;
@@ -2197,49 +1457,49 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "CONTENT-"
 					case 3266321689424580419UL:
 						// ..."DISPOSITION"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6073477172600981828UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 5132105UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6073477172600981828UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 5642809484474797904UL){
 							result = thisEnum.ContentDisposition; return true;
 						}
 						break;
 					// "TIMING-A"
 					case 4696488387980118356UL:
 						// ..."LLOW-ORIGIN"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283372369015950412UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 5130567UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283372369015950412UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 5641118388497362263UL){
 							result = thisEnum.TimingAllowOrigin; return true;
 						}
 						break;
 					// "IF-UNMOD"
 					case 4922237916571059785UL:
 						// ..."IFIED-SINCE"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283616559079179849UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 4539214UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283616559079179849UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 4990918888891696197UL){
 							result = thisEnum.IfUnmodifiedSince; return true;
 						}
 						break;
 					// "ACCESSCO"
 					case 5711500369545347905UL:
 						// ..."NTROLMAXAGE"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6359449138967499854UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 4540225UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6359449138967499854UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 4992030559271996495UL){
 							result = thisEnum.AccessControlMaxAge; return true;
 						}
 						break;
 					// "SECWEBSO"
 					case 5715985217647494483UL:
 						// ..."CKETVERSION"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6003937490321623875UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 5132105UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6003937490321623875UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 5642809480329909844UL){
 							result = thisEnum.SecWebSocketVersion; return true;
 						}
 						break;
 					// "XCONTENT"
 					case 6074869175762764632UL:
 						// ..."TYPEOPTIONS"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283936564207966548UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 5459535UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283936564207966548UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 6002822529697206085UL){
 							result = thisEnum.XContentTypeOptions; return true;
 						}
 						break;
 					// "PROXY-AU"
 					case 6143241228466999888UL:
 						// ..."THORIZATION"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6071233043632179284UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 5132105UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6071233043632179284UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 5642809484341037394UL){
 							result = thisEnum.ProxyAuthorization; return true;
 						}
 						break;
@@ -2252,14 +1512,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "SECWEBSO"
 					case 5715985217647494483UL:
 						// ..."CKETPROTOCOL"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6075164927310777155UL && FancyEnumParsingHelpers.PackAscii4(input, 16, true) == 1280262991UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6075164927310777155UL && FancyEnumParsingHelpers.PackAscii8(input, 12, true) == 5498687678038626896UL){
 							result = thisEnum.SecWebSocketProtocol; return true;
 						}
 						break;
 					// "SEC-WEBS"
 					case 5999433894334776659UL:
 						// ..."OCKET-ACCEPT"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4846204513990427471UL && FancyEnumParsingHelpers.PackAscii4(input, 16, true) == 1414546755UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4846204513990427471UL && FancyEnumParsingHelpers.PackAscii8(input, 12, true) == 6075432052516269396UL){
 							result = thisEnum.SecWebSocketAccept; return true;
 						}
 						break;
@@ -2272,14 +1532,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "SEC-WEBS"
 					case 5999433894334776659UL:
 						// ..."OCKET-VERSION"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4996230676577207119UL && FancyEnumParsingHelpers.PackAscii5(input, 16, true) == 336337654610UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4996230676577207119UL && FancyEnumParsingHelpers.PackAscii8(input, 13, true) == 5642809480329909805UL){
 							result = thisEnum.SecWebSocketVersion; return true;
 						}
 						break;
 					// "CONTENTS"
 					case 6004510262865841987UL:
 						// ..."ECURITYPOLICY"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5789751469852148549UL && FancyEnumParsingHelpers.PackAscii5(input, 16, true) == 383380966479UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5789751469852148549UL && FancyEnumParsingHelpers.PackAscii8(input, 13, true) == 6432065284912208212UL){
 							result = thisEnum.ContentSecurityPolicy; return true;
 						}
 						break;
@@ -2292,28 +1552,28 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "ACCESS-C"
 					case 4840616791602578241UL:
 						// ..."ONTROL-MAX-AGE"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5561185018439814735UL && FancyEnumParsingHelpers.PackAscii6(input, 16, true) == 76172338485313UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5561185018439814735UL && FancyEnumParsingHelpers.PackAscii8(input, 14, true) == 4992030374973492525UL){
 							result = thisEnum.AccessControlMaxAge; return true;
 						}
 						break;
 					// "X-CONTEN"
 					case 5640006803665399128UL:
 						// ..."T-TYPE-OPTIONS"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5705292514346675540UL && FancyEnumParsingHelpers.PackAscii6(input, 16, true) == 91595802760272UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5705292514346675540UL && FancyEnumParsingHelpers.PackAscii8(input, 14, true) == 6002822529697206061UL){
 							result = thisEnum.XContentTypeOptions; return true;
 						}
 						break;
 					// "SECWEBSO"
 					case 5715985217647494483UL:
 						// ..."CKETEXTENSIONS"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4995714941450537795UL && FancyEnumParsingHelpers.PackAscii6(input, 16, true) == 91595802760014UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4995714941450537795UL && FancyEnumParsingHelpers.PackAscii8(input, 14, true) == 6002822529680295252UL){
 							result = thisEnum.SecWebSocketExtensions; return true;
 						}
 						break;
 					// "SEC-WEBS"
 					case 5999433894334776659UL:
 						// ..."OCKET-PROTOCOL"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5931290549210006351UL && FancyEnumParsingHelpers.PackAscii6(input, 16, true) == 83903315399759UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5931290549210006351UL && FancyEnumParsingHelpers.PackAscii8(input, 14, true) == 5498687678038626896UL){
 							result = thisEnum.SecWebSocketProtocol; return true;
 						}
 						break;
@@ -2326,28 +1586,28 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "CONTENT-"
 					case 3266321689424580419UL:
 						// ..."SECURITY-POLICY"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6436850385385899347UL && FancyEnumParsingHelpers.PackAscii7(input, 16, true) == 25125255019188269UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6436850385385899347UL && FancyEnumParsingHelpers.PackAscii8(input, 15, true) == 6432065284912196953UL){
 							result = thisEnum.ContentSecurityPolicy; return true;
 						}
 						break;
 					// "UPGRADEI"
 					case 5279701185505742933UL:
 						// ..."NSECUREREQUESTS"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5928235010657440590UL && FancyEnumParsingHelpers.PackAscii7(input, 16, true) == 23455139689222469UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5928235010657440590UL && FancyEnumParsingHelpers.PackAscii8(input, 15, true) == 6004515760440952146UL){
 							result = thisEnum.UpgradeInsecureRequests; return true;
 						}
 						break;
 					// "CROSSORI"
 					case 5283372532157600323UL:
 						// ..."GINOPENERPOLICY"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4994005248030689607UL && FancyEnumParsingHelpers.PackAscii7(input, 16, true) == 25125255019188306UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4994005248030689607UL && FancyEnumParsingHelpers.PackAscii8(input, 15, true) == 6432065284912206405UL){
 							result = thisEnum.CrossOriginOpenerPolicy; return true;
 						}
 						break;
 					// "STRICTTR"
 					case 5932459257123460179UL:
 						// ..."ANSPORTSECURITY"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6004514703795244609UL && FancyEnumParsingHelpers.PackAscii7(input, 16, true) == 25143946817913669UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6004514703795244609UL && FancyEnumParsingHelpers.PackAscii8(input, 15, true) == 6436850385385899347UL){
 							result = thisEnum.StrictTransportSecurity; return true;
 						}
 						break;
@@ -2425,18 +1685,18 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 5711500369545347905UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, true);
 						// ..."NTROLEXPOSEHEADERS"
-						if(hash1 == 5789453515035399246UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4991186052854403919UL && FancyEnumParsingHelpers.PackAscii2(input, 24, true) == 21330UL){
+						if(hash1 == 5789453515035399246UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4991186052854403919UL && FancyEnumParsingHelpers.PackAscii8(input, 18, true) == 6003937412693444677UL){
 							result = thisEnum.AccessControlExposeHeaders; return true;
 						}
 						// ..."NTROLREQUESTMETHOD"
-						if(hash1 == 5856177378166985806UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5211866867204048213UL && FancyEnumParsingHelpers.PackAscii2(input, 24, true) == 17487UL){
+						if(hash1 == 5856177378166985806UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5211866867204048213UL && FancyEnumParsingHelpers.PackAscii8(input, 18, true) == 4922232444516389971UL){
 							result = thisEnum.AccessControlRequestMethod; return true;
 						}
 						break;
 					// "CROSS-OR"
 					case 5931009070173475395UL:
 						// ..."IGIN-OPENER-POLICY"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4994579042759427913UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5281683668775093582UL && FancyEnumParsingHelpers.PackAscii2(input, 24, true) == 22851UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4994579042759427913UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5281683668775093582UL && FancyEnumParsingHelpers.PackAscii8(input, 18, true) == 6432065284912196946UL){
 							result = thisEnum.CrossOriginOpenerPolicy; return true;
 						}
 						break;
@@ -2449,14 +1709,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "ACCESS-C"
 					case 4840616791602578241UL:
 						// ..."ONTROL-ALLOW-ORIGIN"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4696493889984679503UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5283372369015950412UL && FancyEnumParsingHelpers.PackAscii3(input, 24, true) == 5130567UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4696493889984679503UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5283372369015950412UL && FancyEnumParsingHelpers.PackAscii8(input, 19, true) == 5641118388497362263UL){
 							result = thisEnum.AccessControlAllowOrigin; return true;
 						}
 						break;
 					// "ACCESSCO"
 					case 5711500369545347905UL:
 						// ..."NTROLREQUESTHEADERS"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5856177378166985806UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4918288445019997525UL && FancyEnumParsingHelpers.PackAscii3(input, 24, true) == 5460549UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5856177378166985806UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4918288445019997525UL && FancyEnumParsingHelpers.PackAscii8(input, 19, true) == 6003937412693444692UL){
 							result = thisEnum.AccessControlRequestHeaders; return true;
 						}
 						break;
@@ -2470,11 +1730,11 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 4840616791602578241UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, true);
 						// ..."ONTROL-ALLOW-HEADERS"
-						if(hash1 == 4696493889984679503UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4703244745433893964UL && FancyEnumParsingHelpers.PackAscii4(input, 24, true) == 1397900612UL){
+						if(hash1 == 4696493889984679503UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4703244745433893964UL && FancyEnumParsingHelpers.PackAscii8(input, 20, true) == 6003937412693444653UL){
 							result = thisEnum.AccessControlAllowHeaders; return true;
 						}
 						// ..."ONTROL-ALLOW-METHODS"
-						if(hash1 == 4696493889984679503UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 6072344529712663628UL && FancyEnumParsingHelpers.PackAscii4(input, 24, true) == 1396985672UL){
+						if(hash1 == 4696493889984679503UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 6072344529712663628UL && FancyEnumParsingHelpers.PackAscii8(input, 20, true) == 6000007775634410797UL){
 							result = thisEnum.AccessControlAllowMethods; return true;
 						}
 						break;
@@ -2482,11 +1742,11 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 5931009070173475395UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, true);
 						// ..."IGIN-EMBEDDER-POLICY"
-						if(hash1 == 4777550840599234377UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5715117758505829445UL && FancyEnumParsingHelpers.PackAscii4(input, 24, true) == 1497581900UL){
+						if(hash1 == 4777550840599234377UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5715117758505829445UL && FancyEnumParsingHelpers.PackAscii8(input, 20, true) == 6432065284912196946UL){
 							result = thisEnum.CrossOriginEmbedderPolicy; return true;
 						}
 						// ..."IGIN-RESOURCE-POLICY"
-						if(hash1 == 6000292433081485129UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5715117702638622031UL && FancyEnumParsingHelpers.PackAscii4(input, 24, true) == 1497581900UL){
+						if(hash1 == 6000292433081485129UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5715117702638622031UL && FancyEnumParsingHelpers.PackAscii8(input, 20, true) == 6432065284912196933UL){
 							result = thisEnum.CrossOriginResourcePolicy; return true;
 						}
 						break;
@@ -2500,18 +1760,18 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 4840616791602578241UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, true);
 						// ..."ONTROL-EXPOSE-HEADERS"
-						if(hash1 == 4984724266136391247UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4992289962713895000UL && FancyEnumParsingHelpers.PackAscii5(input, 24, true) == 357862556737UL){
+						if(hash1 == 4984724266136391247UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4992289962713895000UL && FancyEnumParsingHelpers.PackAscii8(input, 21, true) == 6003937412693444653UL){
 							result = thisEnum.AccessControlExposeHeaders; return true;
 						}
 						// ..."ONTROL-REQUEST-METHOD"
-						if(hash1 == 5921472988629454415UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5561193831494668613UL && FancyEnumParsingHelpers.PackAscii5(input, 24, true) == 293387916357UL){
+						if(hash1 == 5921472988629454415UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5561193831494668613UL && FancyEnumParsingHelpers.PackAscii8(input, 21, true) == 4922232444516379988UL){
 							result = thisEnum.AccessControlRequestMethod; return true;
 						}
 						break;
 					// "ACCESSCO"
 					case 5711500369545347905UL:
 						// ..."NTROLALLOWCREDENTIALS"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5497841041116648526UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5639989172874991439UL && FancyEnumParsingHelpers.PackAscii5(input, 24, true) == 357761632596UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5497841041116648526UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5639989172874991439UL && FancyEnumParsingHelpers.PackAscii8(input, 21, true) == 6002244186580862276UL){
 							result = thisEnum.AccessControlAllowCredentials; return true;
 						}
 						break;
@@ -2520,13 +1780,13 @@ public static partial class HttpHeaderFancyEnumExtensions {
 				break;
 			case 30:
 				// "ACCESS-CONTROL-REQUEST-HEADERS"
-				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 4840616791602578241UL && FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5921472988629454415UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5200905861305028933UL && FancyEnumParsingHelpers.PackAscii6(input, 24, true) == 91612814524741UL){
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 4840616791602578241UL && FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5921472988629454415UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5200905861305028933UL && FancyEnumParsingHelpers.PackAscii8(input, 22, true) == 6003937412693444653UL){
 					result = thisEnum.AccessControlRequestHeaders; return true;
 				}
 				break;
 			case 31:
 				// "CONTENTSECURITYPOLICYREPORTONLY"
-				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 6004510262865841987UL && FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5789751469852148549UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5784119839761714255UL && FancyEnumParsingHelpers.PackAscii7(input, 24, true) == 25135172149334607UL){
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 6004510262865841987UL && FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5789751469852148549UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5784119839761714255UL && FancyEnumParsingHelpers.PackAscii8(input, 23, true) == 6434604070229659472UL){
 					result = thisEnum.ContentSecurityPolicyReportOnly; return true;
 				}
 				break;
@@ -2538,7 +1798,7 @@ public static partial class HttpHeaderFancyEnumExtensions {
 				break;
 			case 35:
 				// "CONTENT-SECURITY-POLICY-REPORT-ONLY"
-				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 3266321689424580419UL && FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6436850385385899347UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 3267716986725945389UL && FancyEnumParsingHelpers.PackAscii8(input, 24, true) == 5705309015442998610UL && FancyEnumParsingHelpers.PackAscii3(input, 32, true) == 5852238UL){
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 3266321689424580419UL && FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6436850385385899347UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 3267716986725945389UL && FancyEnumParsingHelpers.PackAscii8(input, 24, true) == 5705309015442998610UL && FancyEnumParsingHelpers.PackAscii8(input, 27, true) == 6434604069575479887UL){
 					result = thisEnum.ContentSecurityPolicyReportOnly; return true;
 				}
 				break;
@@ -2548,6 +1808,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 		return false;
 	}
 	private static bool TryParseFancyCaseSensitive(ByteSpan input, out global::HttpHeader result) {
+		if (input.Length is >= 8 and <= 16) {
+			var slot = FancyEnumParsingHelpers.FindSlot(input, false, 0xE220A8397B1DCDAFUL, TryParseFancyTable.ExactShifts, TryParseFancyTable.ExactWindows, TryParseFancyTable.ExactLengths);
+			if(slot >= 0){
+				result = TryParseFancyTable.ExactValues[slot]; return true;
+			}
+			result = default;
+			return false;
+		}
 		ulong hash0;
 		ulong hash1;
 		switch (input.Length){
@@ -2668,520 +1936,6 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					
 				}
 				break;
-			case 8:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-				switch (hash0){
-					// "If-Range"
-					case 7306930284701509193UL:
-						result = thisEnum.IfRange; return true;
-					// "If-Match"
-					case 7521983763894330953UL:
-						result = thisEnum.IfMatch; return true;
-					// "Location"
-					case 7957695015157985100UL:
-						result = thisEnum.Location; return true;
-					// "Priority"
-					case 8751735916104086096UL:
-						result = thisEnum.Priority; return true;
-					
-				}
-				break;
-			case 9:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-				switch (hash0){
-					// "Forwarde"
-					case 7306090258443169606UL:
-						// ..."d"
-						if(input[8] == 'd'){
-							result = thisEnum.Forwarded; return true;
-						}
-						break;
-					// "SetCooki"
-					case 7596287720154228051UL:
-						// ..."e"
-						if(input[8] == 'e'){
-							result = thisEnum.SetCookie; return true;
-						}
-						break;
-					// "UserAgen"
-					case 7954877847609635669UL:
-						// ..."t"
-						if(input[8] == 't'){
-							result = thisEnum.UserAgent; return true;
-						}
-						break;
-					// "KeepAliv"
-					case 8532469997344482635UL:
-						// ..."e"
-						if(input[8] == 'e'){
-							result = thisEnum.KeepAlive; return true;
-						}
-						break;
-					
-				}
-				break;
-			case 10:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-				switch (hash0){
-					// "User-Age"
-					case 7306880583880504149UL:
-						// ..."nt"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, false) == 29806UL){
-							result = thisEnum.UserAgent; return true;
-						}
-						break;
-					// "Keep-Ali"
-					case 7596518334882211147UL:
-						// ..."ve"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, false) == 25974UL){
-							result = thisEnum.KeepAlive; return true;
-						}
-						break;
-					// "Connecti"
-					case 7598807758576447299UL:
-						// ..."on"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, false) == 28271UL){
-							result = thisEnum.Connection; return true;
-						}
-						break;
-					// "Set-Cook"
-					case 7741528618789266771UL:
-						// ..."ie"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, false) == 25961UL){
-							result = thisEnum.SetCookie; return true;
-						}
-						break;
-					// "RetryAft"
-					case 8387463345891206482UL:
-						// ..."er"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, false) == 29285UL){
-							result = thisEnum.RetryAfter; return true;
-						}
-						break;
-					// "XRequest"
-					case 8391162085809410648UL:
-						// ..."Id"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, false) == 25673UL){
-							result = thisEnum.XRequestId; return true;
-						}
-						break;
-					
-				}
-				break;
-			case 11:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-				switch (hash0){
-					// "ContentT"
-					case 6085610378508529475UL:
-						// ..."ype"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, false) == 6647929UL){
-							result = thisEnum.ContentType; return true;
-						}
-						break;
-					// "IfNoneMa"
-					case 7011371719873947209UL:
-						// ..."tch"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, false) == 6841204UL){
-							result = thisEnum.IfNoneMatch; return true;
-						}
-						break;
-					// "MaxForwa"
-					case 7023207966156808525UL:
-						// ..."rds"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, false) == 7562354UL){
-							result = thisEnum.MaxForwards; return true;
-						}
-						break;
-					// "Retry-Af"
-					case 7368220464989365586UL:
-						// ..."ter"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, false) == 7497076UL){
-							result = thisEnum.RetryAfter; return true;
-						}
-						break;
-					
-				}
-				break;
-			case 12:
-				{
-					// Hashed: 12 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-					var window1 = FancyEnumParsingHelpers.PackAscii4(input, 8, false);
-					switch ((int)(((window0 ^ (window1 << 1)) * 0x8E1F7555983AA92FUL) >> 59)){
-						// "X-Request-Id"
-						case 1:
-							if(window0 == 8315181416901127512UL && window1 == 1682517364UL){
-								result = thisEnum.XRequestId; return true;
-							}
-							break;
-						// "SecFetchUser"
-						case 3:
-							if(window0 == 7521983780960298323UL && window1 == 1919251285UL){
-								result = thisEnum.SecFetchUser; return true;
-							}
-							break;
-						// "SecFetchSite"
-						case 5:
-							if(window0 == 7521983780960298323UL && window1 == 1702127955UL){
-								result = thisEnum.SecFetchSite; return true;
-							}
-							break;
-						// "LastModified"
-						case 9:
-							if(window0 == 7594317250110382412UL && window1 == 1684367718UL){
-								result = thisEnum.LastModified; return true;
-							}
-							break;
-						// "SecFetchDest"
-						case 12:
-							if(window0 == 7521983780960298323UL && window1 == 1953719620UL){
-								result = thisEnum.SecFetchDest; return true;
-							}
-							break;
-						// "ContentRange"
-						case 14:
-							if(window0 == 5941495190432673603UL && window1 == 1701277281UL){
-								result = thisEnum.ContentRange; return true;
-							}
-							break;
-						// "Max-Forwards"
-						case 16:
-							if(window0 == 8607064185059696973UL && window1 == 1935962721UL){
-								result = thisEnum.MaxForwards; return true;
-							}
-							break;
-						// "Content-Type"
-						case 17:
-							if(window0 == 3275364211029339971UL && window1 == 1701869908UL){
-								result = thisEnum.ContentType; return true;
-							}
-							break;
-						// "CacheControl"
-						case 22:
-							if(window0 == 7957653169409057091UL && window1 == 1819243124UL){
-								result = thisEnum.CacheControl; return true;
-							}
-							break;
-						// "ServerTiming"
-						case 25:
-							if(window0 == 7589817052130600275UL && window1 == 1735289197UL){
-								result = thisEnum.ServerTiming; return true;
-							}
-							break;
-						// "AcceptRanges"
-						case 27:
-							if(window0 == 7012795595855455041UL && window1 == 1936025454UL){
-								result = thisEnum.AcceptRanges; return true;
-							}
-							break;
-						// "SecFetchMode"
-						case 29:
-							if(window0 == 7521983780960298323UL && window1 == 1701080909UL){
-								result = thisEnum.SecFetchMode; return true;
-							}
-							break;
-						// (empty)
-						case 0: case 2: case 4: case 6: case 7: case 8: case 10: case 11: case 13: case 15: case 18: case 19: case 20: case 21: case 23: case 24: case 26: case 28: case 30: case 31:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 13:
-				{
-					// Hashed: 12 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-					switch ((int)((window0 * 0x06C45D188009454FUL) >> 59)){
-						// "Accept-Ranges"
-						case 0:
-							if(window0 == 5921517111148241729UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 495622516321UL){
-								result = thisEnum.AcceptRanges; return true;
-							}
-							break;
-						// "XForwardedFor"
-						case 1:
-							if(window0 == 7237954716786706008UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 491493155941UL){
-								result = thisEnum.XForwardedFor; return true;
-							}
-							break;
-						// "Server-Timing"
-						case 5:
-							if(window0 == 6065630053242398035UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 444234034537UL){
-								result = thisEnum.ServerTiming; return true;
-							}
-							break;
-						// "Authorization"
-						case 10:
-							if(window0 == 8820707168001226049UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 474315584609UL){
-								result = thisEnum.Authorization; return true;
-							}
-							break;
-						// "ContentLength"
-						case 11:
-							if(window0 == 5509149626205105987UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 448629534309UL){
-								result = thisEnum.ContentLength; return true;
-							}
-							break;
-						// "Last-Modified"
-						case 17:
-							if(window0 == 7237087983830262092UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 431198135913UL){
-								result = thisEnum.LastModified; return true;
-							}
-							break;
-						// "Cache-Control"
-						case 21:
-							if(window0 == 8017301675215905091UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 465726239854UL){
-								result = thisEnum.CacheControl; return true;
-							}
-							break;
-						// "If-None-Match"
-						case 23:
-							if(window0 == 3271142128686556745UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 448345170253UL){
-								result = thisEnum.IfNoneMatch; return true;
-							}
-							break;
-						// "AcceptCharset"
-						case 24:
-							if(window0 == 7512976629470290753UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 499918271073UL){
-								result = thisEnum.AcceptCharset; return true;
-							}
-							break;
-						// "Content-Range"
-						case 25:
-							if(window0 == 3275364211029339971UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 435526984018UL){
-								result = thisEnum.ContentRange; return true;
-							}
-							break;
-						// "ClearSiteData"
-						case 27:
-							if(window0 == 8388327531679673411UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 418564359269UL){
-								result = thisEnum.ClearSiteData; return true;
-							}
-							break;
-						// "XFrameOptions"
-						case 28:
-							if(window0 == 8092798575868790360UL && FancyEnumParsingHelpers.PackAscii5(input, 8, false) == 495774034292UL){
-								result = thisEnum.XFrameOptions; return true;
-							}
-							break;
-						// (empty)
-						case 2: case 3: case 4: case 6: case 7: case 8: case 9: case 12: case 13: case 14: case 15: case 16: case 18: case 19: case 20: case 22: case 26: case 29: case 30: case 31:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 14:
-				{
-					// Hashed: 10 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-					var window1 = FancyEnumParsingHelpers.PackAscii6(input, 8, false);
-					switch ((int)(((window0 ^ (window1 << 1)) * 0xF88BB8A8724C81EDUL) >> 59)){
-						// "Sec-Fetch-Dest"
-						case 5:
-							if(window0 == 7166464259136906579UL && window1 == 128038969027944UL){
-								result = thisEnum.SecFetchDest; return true;
-							}
-							break;
-						// "AcceptEncoding"
-						case 6:
-							if(window0 == 7945885143651279681UL && window1 == 113723912253283UL){
-								result = thisEnum.AcceptEncoding; return true;
-							}
-							break;
-						// "Sec-Fetch-Mode"
-						case 9:
-							if(window0 == 7166464259136906579UL && window1 == 111482038463848UL){
-								result = thisEnum.SecFetchMode; return true;
-							}
-							break;
-						// "XForwardedHost"
-						case 15:
-							if(window0 == 7237954716786706008UL && window1 == 128039137076325UL){
-								result = thisEnum.XForwardedHost; return true;
-							}
-							break;
-						// "AcceptLanguage"
-						case 17:
-							if(window0 == 7011106745995191105UL && window1 == 111494691121006UL){
-								result = thisEnum.AcceptLanguage; return true;
-							}
-							break;
-						// "Sec-Fetch-User"
-						case 22:
-							if(window0 == 7166464259136906579UL && window1 == 125780052225384UL){
-								result = thisEnum.SecFetchUser; return true;
-							}
-							break;
-						// "Content-Length"
-						case 23:
-							if(window0 == 3275364211029339971UL && window1 == 114849160783180UL){
-								result = thisEnum.ContentLength; return true;
-							}
-							break;
-						// "Accept-Charset"
-						case 24:
-							if(window0 == 4840653200579322689UL && window1 == 127979077394792UL){
-								result = thisEnum.AcceptCharset; return true;
-							}
-							break;
-						// "ReferrerPolicy"
-						case 28:
-							if(window0 == 8243120528624608594UL && window1 == 133467877437264UL){
-								result = thisEnum.ReferrerPolicy; return true;
-							}
-							break;
-						// "Sec-Fetch-Site"
-						case 31:
-							if(window0 == 7166464259136906579UL && window1 == 111550657670504UL){
-								result = thisEnum.SecFetchSite; return true;
-							}
-							break;
-						// (empty)
-						case 0: case 1: case 2: case 3: case 4: case 7: case 8: case 10: case 11: case 12: case 13: case 14: case 16: case 18: case 19: case 20: case 21: case 25: case 26: case 27: case 29: case 30:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 15:
-				{
-					// Hashed: 13 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-					var window1 = FancyEnumParsingHelpers.PackAscii7(input, 8, false);
-					switch ((int)(((window0 ^ (window1 << 1)) * 0x6E789E6AA1B965F5UL) >> 59)){
-						// "Accept-Language"
-						case 0:
-							if(window0 == 5489171546920674113UL && window1 == 28542640926977633UL){
-								result = thisEnum.AcceptLanguage; return true;
-							}
-							break;
-						// "ContentEncoding"
-						case 2:
-							if(window0 == 5004746467939610435UL && window1 == 29113321536840558UL){
-								result = thisEnum.ContentEncoding; return true;
-							}
-							break;
-						// "Clear-Site-Data"
-						case 4:
-							if(window0 == 7589459766332976195UL && window1 == 27431033845409140UL){
-								result = thisEnum.ClearSiteData; return true;
-							}
-							break;
-						// "SecWebSocketKey"
-						case 9:
-							if(window0 == 8021863548674336083UL && window1 == 34169846931745635UL){
-								result = thisEnum.SecWebSocketKey; return true;
-							}
-							break;
-						// "X-Frame-Options"
-						case 13:
-							if(window0 == 3271140969650990424UL && window1 == 32491047111389263UL){
-								result = thisEnum.XFrameOptions; return true;
-							}
-							break;
-						// "ContentLocation"
-						case 16:
-							if(window0 == 5509149626205105987UL && window1 == 31084746152960879UL){
-								result = thisEnum.ContentLocation; return true;
-							}
-							break;
-						// "Referrer-Policy"
-						case 17:
-							if(window0 == 8243120528624608594UL && window1 == 34167776623939629UL){
-								result = thisEnum.ReferrerPolicy; return true;
-							}
-							break;
-						// "ContentLanguage"
-						case 19:
-							if(window0 == 5509149626205105987UL && window1 == 28542640926977633UL){
-								result = thisEnum.ContentLanguage; return true;
-							}
-							break;
-						// "IfModifiedSince"
-						case 20:
-							if(window0 == 7594873701691909705UL && window1 == 28538298512401509UL){
-								result = thisEnum.IfModifiedSince; return true;
-							}
-							break;
-						// "XForwardedProto"
-						case 21:
-							if(window0 == 7237954716786706008UL && window1 == 31371744422945893UL){
-								result = thisEnum.XForwardedProto; return true;
-							}
-							break;
-						// "X-Forwarded-For"
-						case 27:
-							if(window0 == 8242000126441565528UL && window1 == 32210494544962916UL){
-								result = thisEnum.XForwardedFor; return true;
-							}
-							break;
-						// "Accept-Encoding"
-						case 30:
-							if(window0 == 4984768388655178561UL && window1 == 29113321536840558UL){
-								result = thisEnum.AcceptEncoding; return true;
-							}
-							break;
-						// "WwwAuthenticate"
-						case 31:
-							if(window0 == 7307218442366973783UL && window1 == 28556934276281454UL){
-								result = thisEnum.WwwAuthenticate; return true;
-							}
-							break;
-						// (empty)
-						case 1: case 3: case 5: case 6: case 7: case 8: case 10: case 11: case 12: case 14: case 15: case 18: case 22: case 23: case 24: case 25: case 26: case 28: case 29:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 16:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
-				switch (hash0){
-					// "Content-"
-					case 3275364211029339971UL:
-						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, false);
-						// ..."Encoding"
-						if(hash1 == 7453010313431182917UL){
-							result = thisEnum.ContentEncoding; return true;
-						}
-						// ..."Language"
-						if(hash1 == 7306916077306274124UL){
-							result = thisEnum.ContentLanguage; return true;
-						}
-						// ..."Location"
-						if(hash1 == 7957695015157985100UL){
-							result = thisEnum.ContentLocation; return true;
-						}
-						break;
-					// "WWW-Auth"
-					case 7526769800036964183UL:
-						// ..."enticate"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7310575174728052325UL){
-							result = thisEnum.WwwAuthenticate; return true;
-						}
-						break;
-					// "X-Forwar"
-					case 8242000126441565528UL:
-						// ..."ded-Host"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8391172886511248740UL){
-							result = thisEnum.XForwardedHost; return true;
-						}
-						break;
-					// "Transfer"
-					case 8243107338930713172UL:
-						// ..."Encoding"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7453010313431182917UL){
-							result = thisEnum.TransferEncoding; return true;
-						}
-						break;
-					
-				}
-				break;
 			case 17:
 				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, false);
 				switch (hash0){
@@ -3250,35 +2004,35 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "ContentD"
 					case 4932688873901682499UL:
 						// ..."isposition"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598814415792665449UL && FancyEnumParsingHelpers.PackAscii2(input, 16, false) == 28271UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598814415792665449UL && FancyEnumParsingHelpers.PackAscii8(input, 10, false) == 7957695015293251440UL){
 							result = thisEnum.ContentDisposition; return true;
 						}
 						break;
 					// "Permissi"
 					case 7598543892949132624UL:
 						// ..."ons-Policy"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7596569061617790575UL && FancyEnumParsingHelpers.PackAscii2(input, 16, false) == 31075UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7596569061617790575UL && FancyEnumParsingHelpers.PackAscii8(input, 10, false) == 8746950815728545139UL){
 							result = thisEnum.PermissionsPolicy; return true;
 						}
 						break;
 					// "SecWebSo"
 					case 8021863548674336083UL:
 						// ..."cketAccept"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7305792153301904227UL && FancyEnumParsingHelpers.PackAscii2(input, 16, false) == 29808UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7305792153301904227UL && FancyEnumParsingHelpers.PackAscii8(input, 10, false) == 8390317583332635749UL){
 							result = thisEnum.SecWebSocketAccept; return true;
 						}
 						break;
 					// "ProxyAut"
 					case 8391685470642205264UL:
 						// ..."horization"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598805649663881064UL && FancyEnumParsingHelpers.PackAscii2(input, 16, false) == 28271UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598805649663881064UL && FancyEnumParsingHelpers.PackAscii8(input, 10, false) == 7957695015159490930UL){
 							result = thisEnum.ProxyAuthorization; return true;
 						}
 						break;
 					// "Proxy-Au"
 					case 8449084375658623568UL:
 						// ..."thenticate"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7017568593162627188UL && FancyEnumParsingHelpers.PackAscii2(input, 16, false) == 25972UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7017568593162627188UL && FancyEnumParsingHelpers.PackAscii8(input, 10, false) == 7310575174728052325UL){
 							result = thisEnum.ProxyAuthenticate; return true;
 						}
 						break;
@@ -3291,49 +2045,49 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "Content-"
 					case 3275364211029339971UL:
 						// ..."Disposition"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8388362703419435332UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 7237481UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8388362703419435332UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 7957695015293251440UL){
 							result = thisEnum.ContentDisposition; return true;
 						}
 						break;
 					// "Timing-A"
 					case 4696523710330136916UL:
 						// ..."llow-Origin"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598222578023361644UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 7235943UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598222578023361644UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 7956003919313710455UL){
 							result = thisEnum.TimingAllowOrigin; return true;
 						}
 						break;
 					// "If-Unmod"
 					case 7237123446850545225UL:
 						// ..."ified-Since"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7589459706270803561UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 6644590UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7589459706270803561UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 7305804419171181669UL){
 							result = thisEnum.IfUnmodifiedSince; return true;
 						}
 						break;
 					// "AccessCo"
 					case 8017378701109060417UL:
 						// ..."ntrolMaxAge"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8674299485413864558UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 6645569UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8674299485413864558UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 7306880905716264047UL){
 							result = thisEnum.AccessControlMaxAge; return true;
 						}
 						break;
 					// "SecWebSo"
 					case 8021863548674336083UL:
 						// ..."cketVersion"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8318822883701123939UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 7237481UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8318822883701123939UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 7957695011148355188UL){
 							result = thisEnum.SecWebSocketVersion; return true;
 						}
 						break;
 					// "XContent"
 					case 8389754706581209944UL:
 						// ..."TypeOptions"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598821957587466580UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 7564911UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7598821957587466580UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 8317708060515651429UL){
 							result = thisEnum.XContentTypeOptions; return true;
 						}
 						break;
 					// "Proxy-Au"
 					case 8449084375658623568UL:
 						// ..."thorization"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8386118574450632820UL && FancyEnumParsingHelpers.PackAscii3(input, 16, false) == 7237481UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8386118574450632820UL && FancyEnumParsingHelpers.PackAscii8(input, 11, false) == 7957695015159490930UL){
 							result = thisEnum.ProxyAuthorization; return true;
 						}
 						break;
@@ -3346,14 +2100,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "Sec-WebS"
 					case 6008476277963711827UL:
 						// ..."ocket-Accept"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7152047661182051183UL && FancyEnumParsingHelpers.PackAscii4(input, 16, false) == 1953523043UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7152047661182051183UL && FancyEnumParsingHelpers.PackAscii8(input, 12, false) == 8390317583332617588UL){
 							result = thisEnum.SecWebSocketAccept; return true;
 						}
 						break;
 					// "SecWebSo"
 					case 8021863548674336083UL:
 						// ..."cketProtocol"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8390050320690277219UL && FancyEnumParsingHelpers.PackAscii4(input, 16, false) == 1819239279UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8390050320690277219UL && FancyEnumParsingHelpers.PackAscii8(input, 12, false) == 7813573208857080400UL){
 							result = thisEnum.SecWebSocketProtocol; return true;
 						}
 						break;
@@ -3366,14 +2120,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "Sec-WebS"
 					case 6008476277963711827UL:
 						// ..."ocket-Version"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7302073823768830831UL && FancyEnumParsingHelpers.PackAscii5(input, 16, false) == 474315584370UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7302073823768830831UL && FancyEnumParsingHelpers.PackAscii8(input, 13, false) == 7957695011148355117UL){
 							result = thisEnum.SecWebSocketVersion; return true;
 						}
 						break;
 					// "ContentS"
 					case 6013552784470601539UL:
 						// ..."ecurityPolicy"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5798793991456908133UL && FancyEnumParsingHelpers.PackAscii5(input, 16, false) == 521358896239UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5798793991456908133UL && FancyEnumParsingHelpers.PackAscii8(input, 13, false) == 8746950815728564596UL){
 							result = thisEnum.ContentSecurityPolicy; return true;
 						}
 						break;
@@ -3386,28 +2140,28 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "Access-C"
 					case 4840652113952596801UL:
 						// ..."ontrol-Max-Age"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5561220340789833327UL && FancyEnumParsingHelpers.PackAscii6(input, 16, false) == 111494149535841UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5561220340789833327UL && FancyEnumParsingHelpers.PackAscii8(input, 14, false) == 7306880583980895533UL){
 							result = thisEnum.AccessControlMaxAge; return true;
 						}
 						break;
 					// "Sec-WebS"
 					case 6008476277963711827UL:
 						// ..."ocket-Protocol"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8237133696401630063UL && FancyEnumParsingHelpers.PackAscii6(input, 16, false) == 119225665418351UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8237133696401630063UL && FancyEnumParsingHelpers.PackAscii8(input, 14, false) == 7813573208857080400UL){
 							result = thisEnum.SecWebSocketProtocol; return true;
 						}
 						break;
 					// "X-Conten"
 					case 7954892334481747288UL:
 						// ..."t-Type-Options"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5705327836694588788UL && FancyEnumParsingHelpers.PackAscii6(input, 16, false) == 126918152778864UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5705327836694588788UL && FancyEnumParsingHelpers.PackAscii8(input, 14, false) == 8317708060515651373UL){
 							result = thisEnum.XContentTypeOptions; return true;
 						}
 						break;
 					// "SecWebSo"
 					case 8021863548674336083UL:
 						// ..."cketExtensions"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7310600334830037859UL && FancyEnumParsingHelpers.PackAscii6(input, 16, false) == 126918152778606UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7310600334830037859UL && FancyEnumParsingHelpers.PackAscii8(input, 14, false) == 8317708060498748788UL){
 							result = thisEnum.SecWebSocketExtensions; return true;
 						}
 						break;
@@ -3420,28 +2174,28 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "Content-"
 					case 3275364211029339971UL:
 						// ..."Security-Policy"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8751735916204352851UL && FancyEnumParsingHelpers.PackAscii7(input, 16, false) == 34167776623939629UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8751735916204352851UL && FancyEnumParsingHelpers.PackAscii8(input, 15, false) == 8746950815728545145UL){
 							result = thisEnum.ContentSecurityPolicy; return true;
 						}
 						break;
 					// "UpgradeI"
 					case 5288743707110502485UL:
 						// ..."nsecureRequests"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5937277532262200174UL && FancyEnumParsingHelpers.PackAscii7(input, 16, false) == 32497661293982053UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5937277532262200174UL && FancyEnumParsingHelpers.PackAscii8(input, 15, false) == 8319401291259405650UL){
 							result = thisEnum.UpgradeInsecureRequests; return true;
 						}
 						break;
 					// "CrossOri"
 					case 7598222878603964995UL:
 						// ..."ginOpenerPolicy"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7308890778312272231UL && FancyEnumParsingHelpers.PackAscii7(input, 16, false) == 34167776623939698UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7308890778312272231UL && FancyEnumParsingHelpers.PackAscii8(input, 15, false) == 8746950815728562789UL){
 							result = thisEnum.CrossOriginOpenerPolicy; return true;
 						}
 						break;
 					// "StrictTr"
 					case 8238337588687172691UL:
 						// ..."ansportSecurity"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 6013557225400004193UL && FancyEnumParsingHelpers.PackAscii7(input, 16, false) == 34186468422673253UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 6013557225400004193UL && FancyEnumParsingHelpers.PackAscii8(input, 15, false) == 8751735916204352851UL){
 							result = thisEnum.StrictTransportSecurity; return true;
 						}
 						break;
@@ -3519,18 +2273,18 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 8017378701109060417UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, false);
 						// ..."ntrolExposeHeaders"
-						if(hash1 == 8104303861481763950UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7306071583135986543UL && FancyEnumParsingHelpers.PackAscii2(input, 24, false) == 29554UL){
+						if(hash1 == 8104303861481763950UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7306071583135986543UL && FancyEnumParsingHelpers.PackAscii8(input, 18, false) == 8318822943511890021UL){
 							result = thisEnum.AccessControlExposeHeaders; return true;
 						}
 						// ..."ntrolRequestMethod"
-						if(hash1 == 8171027724613350510UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7526752260583548277UL && FancyEnumParsingHelpers.PackAscii2(input, 24, false) == 25711UL){
+						if(hash1 == 8171027724613350510UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7526752260583548277UL && FancyEnumParsingHelpers.PackAscii8(input, 18, false) == 7237117975332746355UL){
 							result = thisEnum.AccessControlRequestMethod; return true;
 						}
 						break;
 					// "Cross-Or"
 					case 8236852217365099075UL:
 						// ..."igin-Opener-Policy"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7309429251766839145UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7596569061617722734UL && FancyEnumParsingHelpers.PackAscii2(input, 24, false) == 31075UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7309429251766839145UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7596569061617722734UL && FancyEnumParsingHelpers.PackAscii8(input, 18, false) == 8746950815728545138UL){
 							result = thisEnum.CrossOriginOpenerPolicy; return true;
 						}
 						break;
@@ -3543,14 +2297,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "Access-C"
 					case 4840652113952596801UL:
 						// ..."ontrol-Allow-Origin"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 4696529212334698095UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7598222578023361644UL && FancyEnumParsingHelpers.PackAscii3(input, 24, false) == 7235943UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 4696529212334698095UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7598222578023361644UL && FancyEnumParsingHelpers.PackAscii8(input, 19, false) == 7956003919313710455UL){
 							result = thisEnum.AccessControlAllowOrigin; return true;
 						}
 						break;
 					// "AccessCo"
 					case 8017378701109060417UL:
 						// ..."ntrolRequestHeaders"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8171027724613350510UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7233173838399497589UL && FancyEnumParsingHelpers.PackAscii3(input, 24, false) == 7565925UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8171027724613350510UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7233173838399497589UL && FancyEnumParsingHelpers.PackAscii8(input, 19, false) == 8318822943511890036UL){
 							result = thisEnum.AccessControlRequestHeaders; return true;
 						}
 						break;
@@ -3564,11 +2318,11 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 4840652113952596801UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, false);
 						// ..."ontrol-Allow-Headers"
-						if(hash1 == 4696529212334698095UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7018094954441305196UL && FancyEnumParsingHelpers.PackAscii4(input, 24, false) == 1936876900UL){
+						if(hash1 == 4696529212334698095UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7018094954441305196UL && FancyEnumParsingHelpers.PackAscii8(input, 20, false) == 8318822943511889965UL){
 							result = thisEnum.AccessControlAllowHeaders; return true;
 						}
 						// ..."ontrol-Allow-Methods"
-						if(hash1 == 4696529212334698095UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8387194738720074860UL && FancyEnumParsingHelpers.PackAscii4(input, 24, false) == 1935961960UL){
+						if(hash1 == 4696529212334698095UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8387194738720074860UL && FancyEnumParsingHelpers.PackAscii8(input, 20, false) == 8314893306452856109UL){
 							result = thisEnum.AccessControlAllowMethods; return true;
 						}
 						break;
@@ -3576,11 +2330,11 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 8236852217365099075UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, false);
 						// ..."igin-Embedder-Policy"
-						if(hash1 == 7092401049606645609UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8020960905697453157UL && FancyEnumParsingHelpers.PackAscii4(input, 24, false) == 2036558188UL){
+						if(hash1 == 7092401049606645609UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8020960905697453157UL && FancyEnumParsingHelpers.PackAscii8(input, 20, false) == 8746950815728545138UL){
 							result = thisEnum.CrossOriginEmbedderPolicy; return true;
 						}
 						// ..."igin-Resource-Policy"
-						if(hash1 == 8315142642088896361UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8020960849830245743UL && FancyEnumParsingHelpers.PackAscii4(input, 24, false) == 2036558188UL){
+						if(hash1 == 8315142642088896361UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8020960849830245743UL && FancyEnumParsingHelpers.PackAscii8(input, 20, false) == 8746950815728545125UL){
 							result = thisEnum.CrossOriginResourcePolicy; return true;
 						}
 						break;
@@ -3594,18 +2348,18 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 4840652113952596801UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, false);
 						// ..."ontrol-Expose-Headers"
-						if(hash1 == 4984759588486409839UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7298133109905518712UL && FancyEnumParsingHelpers.PackAscii5(input, 24, false) == 495840486497UL){
+						if(hash1 == 4984759588486409839UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7298133109905518712UL && FancyEnumParsingHelpers.PackAscii8(input, 21, false) == 8318822943511889965UL){
 							result = thisEnum.AccessControlExposeHeaders; return true;
 						}
 						// ..."ontrol-Request-Method"
-						if(hash1 == 5921508310979473007UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 5561229153844687205UL && FancyEnumParsingHelpers.PackAscii5(input, 24, false) == 431365846117UL){
+						if(hash1 == 5921508310979473007UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 5561229153844687205UL && FancyEnumParsingHelpers.PackAscii8(input, 21, false) == 7237117975332728180UL){
 							result = thisEnum.AccessControlRequestMethod; return true;
 						}
 						break;
 					// "AccessCo"
 					case 8017378701109060417UL:
 						// ..."ntrolAllowCredentials"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7812691387563013230UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7954874703691347823UL && FancyEnumParsingHelpers.PackAscii5(input, 24, false) == 495739562356UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 7812691387563013230UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 7954874703691347823UL && FancyEnumParsingHelpers.PackAscii8(input, 21, false) == 8317129717399315812UL){
 							result = thisEnum.AccessControlAllowCredentials; return true;
 						}
 						break;
@@ -3614,13 +2368,13 @@ public static partial class HttpHeaderFancyEnumExtensions {
 				break;
 			case 30:
 				// "Access-Control-Request-Headers"
-				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 4840652113952596801UL && FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5921508310979473007UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 5200941183655047525UL && FancyEnumParsingHelpers.PackAscii6(input, 24, false) == 126935164543333UL){
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 4840652113952596801UL && FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5921508310979473007UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 5200941183655047525UL && FancyEnumParsingHelpers.PackAscii8(input, 22, false) == 8318822943511889965UL){
 					result = thisEnum.AccessControlRequestHeaders; return true;
 				}
 				break;
 			case 31:
 				// "ContentSecurityPolicyReportOnly"
-				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 6013552784470601539UL && FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5798793991456908133UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8098970186208078959UL && FancyEnumParsingHelpers.PackAscii7(input, 24, false) == 34177693217223279UL){
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 6013552784470601539UL && FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 5798793991456908133UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 8098970186208078959UL && FancyEnumParsingHelpers.PackAscii8(input, 23, false) == 8749489463609159536UL){
 					result = thisEnum.ContentSecurityPolicyReportOnly; return true;
 				}
 				break;
@@ -3632,7 +2386,7 @@ public static partial class HttpHeaderFancyEnumExtensions {
 				break;
 			case 35:
 				// "Content-Security-Policy-Report-Only"
-				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 3275364211029339971UL && FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8751735916204352851UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 3276759508330696749UL && FancyEnumParsingHelpers.PackAscii8(input, 24, false) == 5705344337793017170UL && FancyEnumParsingHelpers.PackAscii3(input, 32, false) == 7957614UL){
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, false) == 3275364211029339971UL && FancyEnumParsingHelpers.PackAscii8(input, 8, false) == 8751735916204352851UL && FancyEnumParsingHelpers.PackAscii8(input, 16, false) == 3276759508330696749UL && FancyEnumParsingHelpers.PackAscii8(input, 24, false) == 5705344337793017170UL && FancyEnumParsingHelpers.PackAscii8(input, 27, false) == 8749489462418109039UL){
 					result = thisEnum.ContentSecurityPolicyReportOnly; return true;
 				}
 				break;
@@ -3642,6 +2396,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 		return false;
 	}
 	private static bool TryParseFancyCaseInsensitive(ByteSpan input, out global::HttpHeader result) {
+		if (input.Length is >= 8 and <= 16) {
+			var slot = FancyEnumParsingHelpers.FindSlot(input, true, 0xE220A8397B1DCDAFUL, TryParseFancyTable.IgnoreCaseShifts, TryParseFancyTable.IgnoreCaseWindows, TryParseFancyTable.IgnoreCaseLengths);
+			if(slot >= 0){
+				result = TryParseFancyTable.IgnoreCaseValues[slot]; return true;
+			}
+			result = default;
+			return false;
+		}
 		ulong hash0;
 		ulong hash1;
 		switch (input.Length){
@@ -3756,520 +2518,6 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					
 				}
 				break;
-			case 8:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-				switch (hash0){
-					// "IF-RANGE"
-					case 4992044754422023753UL:
-						result = thisEnum.IfRange; return true;
-					// "IF-MATCH"
-					case 5207098233614845513UL:
-						result = thisEnum.IfMatch; return true;
-					// "LOCATION"
-					case 5642809484339531596UL:
-						result = thisEnum.Location; return true;
-					// "PRIORITY"
-					case 6436850385285632592UL:
-						result = thisEnum.Priority; return true;
-					
-				}
-				break;
-			case 9:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-				switch (hash0){
-					// "FORWARDE"
-					case 4991204727624716102UL:
-						// ..."D"
-						if((input[8] | 0x20) == 'd'){
-							result = thisEnum.Forwarded; return true;
-						}
-						break;
-					// "SETCOOKI"
-					case 5281402189872645459UL:
-						// ..."E"
-						if((input[8] | 0x20) == 'e'){
-							result = thisEnum.SetCookie; return true;
-						}
-						break;
-					// "USERAGEN"
-					case 5639992454230135637UL:
-						// ..."T"
-						if((input[8] | 0x20) == 't'){
-							result = thisEnum.UserAgent; return true;
-						}
-						break;
-					// "KEEPALIV"
-					case 6217584603964982603UL:
-						// ..."E"
-						if((input[8] | 0x20) == 'e'){
-							result = thisEnum.KeepAlive; return true;
-						}
-						break;
-					
-				}
-				break;
-			case 10:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-				switch (hash0){
-					// "USER-AGE"
-					case 4992030374873092949UL:
-						// ..."NT"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, true) == 21582UL){
-							result = thisEnum.UserAgent; return true;
-						}
-						break;
-					// "KEEP-ALI"
-					case 5281668125874799947UL:
-						// ..."VE"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, true) == 17750UL){
-							result = thisEnum.KeepAlive; return true;
-						}
-						break;
-					// "CONNECTI"
-					case 5283922227757993795UL:
-						// ..."ON"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, true) == 20047UL){
-							result = thisEnum.Connection; return true;
-						}
-						break;
-					// "SET-COOK"
-					case 5426643225946637651UL:
-						// ..."IE"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, true) == 17737UL){
-							result = thisEnum.SetCookie; return true;
-						}
-						break;
-					// "RETRYAFT"
-					case 6072612999444841810UL:
-						// ..."ER"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, true) == 21061UL){
-							result = thisEnum.RetryAfter; return true;
-						}
-						break;
-					// "XREQUEST"
-					case 6076276554990965336UL:
-						// ..."ID"
-						if(FancyEnumParsingHelpers.PackAscii2(input, 8, true) == 17481UL){
-							result = thisEnum.XRequestId; return true;
-						}
-						break;
-					
-				}
-				break;
-			case 11:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-				switch (hash0){
-					// "IFNONEMA"
-					case 4705493388312331849UL:
-						// ..."TCH"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, true) == 4735828UL){
-							result = thisEnum.IfNoneMatch; return true;
-						}
-						break;
-					// "MAXFORWA"
-					case 4708322435875225933UL:
-						// ..."RDS"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, true) == 5456978UL){
-							result = thisEnum.MaxForwards; return true;
-						}
-						break;
-					// "RETRY-AF"
-					case 5062377317797741906UL:
-						// ..."TER"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, true) == 5391700UL){
-							result = thisEnum.RetryAfter; return true;
-						}
-						break;
-					// "CONTENTT"
-					case 6076567856903769923UL:
-						// ..."YPE"
-						if(FancyEnumParsingHelpers.PackAscii3(input, 8, true) == 4542553UL){
-							result = thisEnum.ContentType; return true;
-						}
-						break;
-					
-				}
-				break;
-			case 12:
-				{
-					// Hashed: 12 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-					var window1 = FancyEnumParsingHelpers.PackAscii4(input, 8, true);
-					switch ((int)(((window0 ^ (window1 << 1)) * 0xC3CF17102B7F7F87UL) >> 59)){
-						// "CONTENT-TYPE"
-						case 0:
-							if(window0 == 3266321689424580419UL && window1 == 1162893652UL){
-								result = thisEnum.ContentType; return true;
-							}
-							break;
-						// "MAX-FORWARDS"
-						case 2:
-							if(window0 == 6292178792217067853UL && window1 == 1396986433UL){
-								result = thisEnum.MaxForwards; return true;
-							}
-							break;
-						// "SECFETCHSITE"
-						case 8:
-							if(window0 == 5207098250678715731UL && window1 == 1163151699UL){
-								result = thisEnum.SecFetchSite; return true;
-							}
-							break;
-						// "CONTENTRANGE"
-						case 9:
-							if(window0 == 5932452668827914051UL && window1 == 1162300993UL){
-								result = thisEnum.ContentRange; return true;
-							}
-							break;
-						// "X-REQUEST-ID"
-						case 10:
-							if(window0 == 6000295886084779352UL && window1 == 1145646420UL){
-								result = thisEnum.XRequestId; return true;
-							}
-							break;
-						// "SECFETCHUSER"
-						case 11:
-							if(window0 == 5207098250678715731UL && window1 == 1380275029UL){
-								result = thisEnum.SecFetchUser; return true;
-							}
-							break;
-						// "SECFETCHDEST"
-						case 16:
-							if(window0 == 5207098250678715731UL && window1 == 1414743364UL){
-								result = thisEnum.SecFetchDest; return true;
-							}
-							break;
-						// "CACHECONTROL"
-						case 19:
-							if(window0 == 5642802822962692419UL && window1 == 1280266836UL){
-								result = thisEnum.CacheControl; return true;
-							}
-							break;
-						// "SERVERTIMING"
-						case 24:
-							if(window0 == 5283938720566887763UL && window1 == 1196312909UL){
-								result = thisEnum.ServerTiming; return true;
-							}
-							break;
-						// "LASTMODIFIED"
-						case 25:
-							if(window0 == 5279431856730882380UL && window1 == 1145391430UL){
-								result = thisEnum.LastModified; return true;
-							}
-							break;
-						// "ACCEPTRANGES"
-						case 27:
-							if(window0 == 4706917264291742529UL && window1 == 1397049166UL){
-								result = thisEnum.AcceptRanges; return true;
-							}
-							break;
-						// "SECFETCHMODE"
-						case 31:
-							if(window0 == 5207098250678715731UL && window1 == 1162104653UL){
-								result = thisEnum.SecFetchMode; return true;
-							}
-							break;
-						// (empty)
-						case 1: case 3: case 4: case 5: case 6: case 7: case 12: case 13: case 14: case 15: case 17: case 18: case 20: case 21: case 22: case 23: case 26: case 28: case 29: case 30:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 13:
-				{
-					// Hashed: 12 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-					switch ((int)((window0 * 0x8621A03FE0BBDB7BUL) >> 59)){
-						// "SERVER-TIMING"
-						case 0:
-							if(window0 == 6065594730892379475UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 306256104777UL){
-								result = thisEnum.ServerTiming; return true;
-							}
-							break;
-						// "AUTHORIZATION"
-						case 3:
-							if(window0 == 6505821637182772545UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 336337654849UL){
-								result = thisEnum.Authorization; return true;
-							}
-							break;
-						// "XFRAMEOPTIONS"
-						case 7:
-							if(window0 == 5786920244305086040UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 357796104532UL){
-								result = thisEnum.XFrameOptions; return true;
-							}
-							break;
-						// "XFORWARDEDFOR"
-						case 8:
-							if(window0 == 4923069185968260696UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 353517323333UL){
-								result = thisEnum.XForwardedFor; return true;
-							}
-							break;
-						// "CLEARSITEDATA"
-						case 10:
-							if(window0 == 6073477185233308739UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 280586437701UL){
-								result = thisEnum.ClearSiteData; return true;
-							}
-							break;
-						// "IF-NONE-MATCH"
-						case 14:
-							if(window0 == 3262099607620765257UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 310367240525UL){
-								result = thisEnum.IfNoneMatch; return true;
-							}
-							break;
-						// "CACHE-CONTROL"
-						case 17:
-							if(window0 == 5711458528024281411UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 327748310094UL){
-								result = thisEnum.CacheControl; return true;
-							}
-							break;
-						// "CONTENTLENGTH"
-						case 19:
-							if(window0 == 5500107104600346435UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 310651604549UL){
-								result = thisEnum.ContentLength; return true;
-							}
-							break;
-						// "LAST-MODIFIED"
-						case 21:
-							if(window0 == 4922237774822850892UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 293220206153UL){
-								result = thisEnum.LastModified; return true;
-							}
-							break;
-						// "CONTENT-RANGE"
-						case 22:
-							if(window0 == 3266321689424580419UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 297549054290UL){
-								result = thisEnum.ContentRange; return true;
-							}
-							break;
-						// "ACCEPT-RANGES"
-						case 27:
-							if(window0 == 5921481788798223169UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 357644586561UL){
-								result = thisEnum.AcceptRanges; return true;
-							}
-							break;
-						// "ACCEPTCHARSET"
-						case 29:
-							if(window0 == 5207098297906578241UL && FancyEnumParsingHelpers.PackAscii5(input, 8, true) == 361940341313UL){
-								result = thisEnum.AcceptCharset; return true;
-							}
-							break;
-						// (empty)
-						case 1: case 2: case 4: case 5: case 6: case 9: case 11: case 12: case 13: case 15: case 16: case 18: case 20: case 23: case 24: case 25: case 26: case 28: case 30: case 31:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 14:
-				{
-					// Hashed: 10 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-					var window1 = FancyEnumParsingHelpers.PackAscii6(input, 8, true);
-					switch ((int)(((window0 ^ (window1 << 1)) * 0x7D29825C75521255UL) >> 59)){
-						// "SEC-FETCH-USER"
-						case 3:
-							if(window0 == 4851578866294277459UL && window1 == 90457704312136UL){
-								result = thisEnum.SecFetchUser; return true;
-							}
-							break;
-						// "ACCEPT-CHARSET"
-						case 8:
-							if(window0 == 4840617878229304129UL && window1 == 92656727376200UL){
-								result = thisEnum.AcceptCharset; return true;
-							}
-							break;
-						// "ACCEPTENCODING"
-						case 11:
-							if(window0 == 5640006812087567169UL && window1 == 78401562234691UL){
-								result = thisEnum.AcceptEncoding; return true;
-							}
-							break;
-						// "CONTENT-LENGTH"
-						case 13:
-							if(window0 == 3266321689424580419UL && window1 == 79526810764620UL){
-								result = thisEnum.ContentLength; return true;
-							}
-							break;
-						// "SEC-FETCH-MODE"
-						case 17:
-							if(window0 == 4851578866294277459UL && window1 == 76159690550600UL){
-								result = thisEnum.SecFetchMode; return true;
-							}
-							break;
-						// "SEC-FETCH-SITE"
-						case 20:
-							if(window0 == 4851578866294277459UL && window1 == 76228309757256UL){
-								result = thisEnum.SecFetchSite; return true;
-							}
-							break;
-						// "REFERRERPOLICY"
-						case 21:
-							if(window0 == 5928234997806155090UL && window1 == 98145527418704UL){
-								result = thisEnum.ReferrerPolicy; return true;
-							}
-							break;
-						// "ACCEPTLANGUAGE"
-						case 23:
-							if(window0 == 4705228414431478593UL && window1 == 76172341102414UL){
-								result = thisEnum.AcceptLanguage; return true;
-							}
-							break;
-						// "XFORWARDEDHOST"
-						case 28:
-							if(window0 == 4923069185968260696UL && window1 == 92716789154885UL){
-								result = thisEnum.XForwardedHost; return true;
-							}
-							break;
-						// "SEC-FETCH-DEST"
-						case 30:
-							if(window0 == 4851578866294277459UL && window1 == 92716621114696UL){
-								result = thisEnum.SecFetchDest; return true;
-							}
-							break;
-						// (empty)
-						case 0: case 1: case 2: case 4: case 5: case 6: case 7: case 9: case 10: case 12: case 14: case 15: case 16: case 18: case 19: case 22: case 24: case 25: case 26: case 27: case 29: case 31:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 15:
-				{
-					// Hashed: 13 candidates in 32 slots, at most 1 per slot.
-					var window0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-					var window1 = FancyEnumParsingHelpers.PackAscii7(input, 8, true);
-					switch ((int)(((window0 ^ (window1 << 1)) * 0x1B39896A51A8749BUL) >> 59)){
-						// "ACCEPT-ENCODING"
-						case 1:
-							if(window0 == 4984733066305160001UL && window1 == 20070799932080974UL){
-								result = thisEnum.AcceptEncoding; return true;
-							}
-							break;
-						// "SECWEBSOCKETKEY"
-						case 3:
-							if(window0 == 5715985217647494483UL && window1 == 25127462765939523UL){
-								result = thisEnum.SecWebSocketKey; return true;
-							}
-							break;
-						// "IFMODIFIEDSINCE"
-						case 6:
-							if(window0 == 5279988170875553353UL && window1 == 19495776909739077UL){
-								result = thisEnum.IfModifiedSince; return true;
-							}
-							break;
-						// "CONTENTLOCATION"
-						case 12:
-							if(window0 == 5500107104600346435UL && window1 == 22042224548201295UL){
-								result = thisEnum.ContentLocation; return true;
-							}
-							break;
-						// "CONTENTLANGUAGE"
-						case 14:
-							if(window0 == 5500107104600346435UL && window1 == 19500119322218049UL){
-								result = thisEnum.ContentLanguage; return true;
-							}
-							break;
-						// "X-FRAME-OPTIONS"
-						case 17:
-							if(window0 == 3262098448048336216UL && window1 == 23448525506629711UL){
-								result = thisEnum.XFrameOptions; return true;
-							}
-							break;
-						// "XFORWARDEDPROTO"
-						case 19:
-							if(window0 == 4923069185968260696UL && window1 == 22329222820283461UL){
-								result = thisEnum.XForwardedProto; return true;
-							}
-							break;
-						// "ACCEPT-LANGUAGE"
-						case 21:
-							if(window0 == 5489136224570655553UL && window1 == 19500119322218049UL){
-								result = thisEnum.AcceptLanguage; return true;
-							}
-							break;
-						// "CONTENTENCODING"
-						case 23:
-							if(window0 == 4995703946334850883UL && window1 == 20070799932080974UL){
-								result = thisEnum.ContentEncoding; return true;
-							}
-							break;
-						// "WWWAUTHENTICATE"
-						case 26:
-							if(window0 == 4992332912085391191UL && window1 == 19514412671521870UL){
-								result = thisEnum.WwwAuthenticate; return true;
-							}
-							break;
-						// "CLEAR-SITE-DATA"
-						case 27:
-							if(window0 == 5283616619141352515UL && window1 == 18388512779617620UL){
-								result = thisEnum.ClearSiteData; return true;
-							}
-							break;
-						// "REFERRER-POLICY"
-						case 30:
-							if(window0 == 5928234997806155090UL && window1 == 25125255019188269UL){
-								result = thisEnum.ReferrerPolicy; return true;
-							}
-							break;
-						// "X-FORWARDED-FOR"
-						case 31:
-							if(window0 == 5927114595625217368UL && window1 == 23168110916027716UL){
-								result = thisEnum.XForwardedFor; return true;
-							}
-							break;
-						// (empty)
-						case 0: case 2: case 4: case 5: case 7: case 8: case 9: case 10: case 11: case 13: case 15: case 16: case 18: case 20: case 22: case 24: case 25: case 28: case 29:
-							break;
-						
-					}
-					
-				}
-				break;
-			case 16:
-				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
-				switch (hash0){
-					// "CONTENT-"
-					case 3266321689424580419UL:
-						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, true);
-						// ..."ENCODING"
-						if(hash1 == 5138124782612729413UL){
-							result = thisEnum.ContentEncoding; return true;
-						}
-						// ..."LANGUAGE"
-						if(hash1 == 4992030546487820620UL){
-							result = thisEnum.ContentLanguage; return true;
-						}
-						// ..."LOCATION"
-						if(hash1 == 5642809484339531596UL){
-							result = thisEnum.ContentLocation; return true;
-						}
-						break;
-					// "WWW-AUTH"
-					case 5211884407196440407UL:
-						// ..."ENTICATE"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4995689643909598789UL){
-							result = thisEnum.WwwAuthenticate; return true;
-						}
-						break;
-					// "X-FORWAR"
-					case 5927114595625217368UL:
-						// ..."DED-HOST"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6076287493668619588UL){
-							result = thisEnum.XForwardedHost; return true;
-						}
-						break;
-					// "TRANSFER"
-					case 5928221808112259668UL:
-						// ..."ENCODING"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5138124782612729413UL){
-							result = thisEnum.TransferEncoding; return true;
-						}
-						break;
-					
-				}
-				break;
 			case 17:
 				hash0 = FancyEnumParsingHelpers.PackAscii8(input, 0, true);
 				switch (hash0){
@@ -4338,35 +2586,35 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "CONTENTD"
 					case 4923646352296922947UL:
 						// ..."ISPOSITION"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283928884974211913UL && FancyEnumParsingHelpers.PackAscii2(input, 16, true) == 20047UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283928884974211913UL && FancyEnumParsingHelpers.PackAscii8(input, 10, true) == 5642809484474797904UL){
 							result = thisEnum.ContentDisposition; return true;
 						}
 						break;
 					// "PERMISSI"
 					case 5283658362130679120UL:
 						// ..."ONS-POLICY"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5281683668775161423UL && FancyEnumParsingHelpers.PackAscii2(input, 16, true) == 22851UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5281683668775161423UL && FancyEnumParsingHelpers.PackAscii8(input, 10, true) == 6432065284912196947UL){
 							result = thisEnum.PermissionsPolicy; return true;
 						}
 						break;
 					// "SECWEBSO"
 					case 5715985217647494483UL:
 						// ..."CKETACCEPT"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4990906759922404163UL && FancyEnumParsingHelpers.PackAscii2(input, 16, true) == 21584UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4990906759922404163UL && FancyEnumParsingHelpers.PackAscii8(input, 10, true) == 6075432052516279365UL){
 							result = thisEnum.SecWebSocketAccept; return true;
 						}
 						break;
 					// "PROXYAUT"
 					case 6076835124195840592UL:
 						// ..."HORIZATION"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283920118845427528UL && FancyEnumParsingHelpers.PackAscii2(input, 16, true) == 20047UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283920118845427528UL && FancyEnumParsingHelpers.PackAscii8(input, 10, true) == 5642809484341037394UL){
 							result = thisEnum.ProxyAuthorization; return true;
 						}
 						break;
 					// "PROXY-AU"
 					case 6143241228466999888UL:
 						// ..."THENTICATE"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4702683062344173652UL && FancyEnumParsingHelpers.PackAscii2(input, 16, true) == 17748UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4702683062344173652UL && FancyEnumParsingHelpers.PackAscii8(input, 10, true) == 4995689643909598789UL){
 							result = thisEnum.ProxyAuthenticate; return true;
 						}
 						break;
@@ -4379,49 +2627,49 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "CONTENT-"
 					case 3266321689424580419UL:
 						// ..."DISPOSITION"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6073477172600981828UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 5132105UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6073477172600981828UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 5642809484474797904UL){
 							result = thisEnum.ContentDisposition; return true;
 						}
 						break;
 					// "TIMING-A"
 					case 4696488387980118356UL:
 						// ..."LLOW-ORIGIN"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283372369015950412UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 5130567UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283372369015950412UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 5641118388497362263UL){
 							result = thisEnum.TimingAllowOrigin; return true;
 						}
 						break;
 					// "IF-UNMOD"
 					case 4922237916571059785UL:
 						// ..."IFIED-SINCE"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283616559079179849UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 4539214UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283616559079179849UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 4990918888891696197UL){
 							result = thisEnum.IfUnmodifiedSince; return true;
 						}
 						break;
 					// "ACCESSCO"
 					case 5711500369545347905UL:
 						// ..."NTROLMAXAGE"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6359449138967499854UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 4540225UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6359449138967499854UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 4992030559271996495UL){
 							result = thisEnum.AccessControlMaxAge; return true;
 						}
 						break;
 					// "SECWEBSO"
 					case 5715985217647494483UL:
 						// ..."CKETVERSION"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6003937490321623875UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 5132105UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6003937490321623875UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 5642809480329909844UL){
 							result = thisEnum.SecWebSocketVersion; return true;
 						}
 						break;
 					// "XCONTENT"
 					case 6074869175762764632UL:
 						// ..."TYPEOPTIONS"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283936564207966548UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 5459535UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5283936564207966548UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 6002822529697206085UL){
 							result = thisEnum.XContentTypeOptions; return true;
 						}
 						break;
 					// "PROXY-AU"
 					case 6143241228466999888UL:
 						// ..."THORIZATION"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6071233043632179284UL && FancyEnumParsingHelpers.PackAscii3(input, 16, true) == 5132105UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6071233043632179284UL && FancyEnumParsingHelpers.PackAscii8(input, 11, true) == 5642809484341037394UL){
 							result = thisEnum.ProxyAuthorization; return true;
 						}
 						break;
@@ -4434,14 +2682,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "SECWEBSO"
 					case 5715985217647494483UL:
 						// ..."CKETPROTOCOL"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6075164927310777155UL && FancyEnumParsingHelpers.PackAscii4(input, 16, true) == 1280262991UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6075164927310777155UL && FancyEnumParsingHelpers.PackAscii8(input, 12, true) == 5498687678038626896UL){
 							result = thisEnum.SecWebSocketProtocol; return true;
 						}
 						break;
 					// "SEC-WEBS"
 					case 5999433894334776659UL:
 						// ..."OCKET-ACCEPT"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4846204513990427471UL && FancyEnumParsingHelpers.PackAscii4(input, 16, true) == 1414546755UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4846204513990427471UL && FancyEnumParsingHelpers.PackAscii8(input, 12, true) == 6075432052516269396UL){
 							result = thisEnum.SecWebSocketAccept; return true;
 						}
 						break;
@@ -4454,14 +2702,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "SEC-WEBS"
 					case 5999433894334776659UL:
 						// ..."OCKET-VERSION"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4996230676577207119UL && FancyEnumParsingHelpers.PackAscii5(input, 16, true) == 336337654610UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4996230676577207119UL && FancyEnumParsingHelpers.PackAscii8(input, 13, true) == 5642809480329909805UL){
 							result = thisEnum.SecWebSocketVersion; return true;
 						}
 						break;
 					// "CONTENTS"
 					case 6004510262865841987UL:
 						// ..."ECURITYPOLICY"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5789751469852148549UL && FancyEnumParsingHelpers.PackAscii5(input, 16, true) == 383380966479UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5789751469852148549UL && FancyEnumParsingHelpers.PackAscii8(input, 13, true) == 6432065284912208212UL){
 							result = thisEnum.ContentSecurityPolicy; return true;
 						}
 						break;
@@ -4474,28 +2722,28 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "ACCESS-C"
 					case 4840616791602578241UL:
 						// ..."ONTROL-MAX-AGE"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5561185018439814735UL && FancyEnumParsingHelpers.PackAscii6(input, 16, true) == 76172338485313UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5561185018439814735UL && FancyEnumParsingHelpers.PackAscii8(input, 14, true) == 4992030374973492525UL){
 							result = thisEnum.AccessControlMaxAge; return true;
 						}
 						break;
 					// "X-CONTEN"
 					case 5640006803665399128UL:
 						// ..."T-TYPE-OPTIONS"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5705292514346675540UL && FancyEnumParsingHelpers.PackAscii6(input, 16, true) == 91595802760272UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5705292514346675540UL && FancyEnumParsingHelpers.PackAscii8(input, 14, true) == 6002822529697206061UL){
 							result = thisEnum.XContentTypeOptions; return true;
 						}
 						break;
 					// "SECWEBSO"
 					case 5715985217647494483UL:
 						// ..."CKETEXTENSIONS"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4995714941450537795UL && FancyEnumParsingHelpers.PackAscii6(input, 16, true) == 91595802760014UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4995714941450537795UL && FancyEnumParsingHelpers.PackAscii8(input, 14, true) == 6002822529680295252UL){
 							result = thisEnum.SecWebSocketExtensions; return true;
 						}
 						break;
 					// "SEC-WEBS"
 					case 5999433894334776659UL:
 						// ..."OCKET-PROTOCOL"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5931290549210006351UL && FancyEnumParsingHelpers.PackAscii6(input, 16, true) == 83903315399759UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5931290549210006351UL && FancyEnumParsingHelpers.PackAscii8(input, 14, true) == 5498687678038626896UL){
 							result = thisEnum.SecWebSocketProtocol; return true;
 						}
 						break;
@@ -4508,28 +2756,28 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "CONTENT-"
 					case 3266321689424580419UL:
 						// ..."SECURITY-POLICY"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6436850385385899347UL && FancyEnumParsingHelpers.PackAscii7(input, 16, true) == 25125255019188269UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6436850385385899347UL && FancyEnumParsingHelpers.PackAscii8(input, 15, true) == 6432065284912196953UL){
 							result = thisEnum.ContentSecurityPolicy; return true;
 						}
 						break;
 					// "UPGRADEI"
 					case 5279701185505742933UL:
 						// ..."NSECUREREQUESTS"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5928235010657440590UL && FancyEnumParsingHelpers.PackAscii7(input, 16, true) == 23455139689222469UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5928235010657440590UL && FancyEnumParsingHelpers.PackAscii8(input, 15, true) == 6004515760440952146UL){
 							result = thisEnum.UpgradeInsecureRequests; return true;
 						}
 						break;
 					// "CROSSORI"
 					case 5283372532157600323UL:
 						// ..."GINOPENERPOLICY"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4994005248030689607UL && FancyEnumParsingHelpers.PackAscii7(input, 16, true) == 25125255019188306UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4994005248030689607UL && FancyEnumParsingHelpers.PackAscii8(input, 15, true) == 6432065284912206405UL){
 							result = thisEnum.CrossOriginOpenerPolicy; return true;
 						}
 						break;
 					// "STRICTTR"
 					case 5932459257123460179UL:
 						// ..."ANSPORTSECURITY"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6004514703795244609UL && FancyEnumParsingHelpers.PackAscii7(input, 16, true) == 25143946817913669UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6004514703795244609UL && FancyEnumParsingHelpers.PackAscii8(input, 15, true) == 6436850385385899347UL){
 							result = thisEnum.StrictTransportSecurity; return true;
 						}
 						break;
@@ -4607,18 +2855,18 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 5711500369545347905UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, true);
 						// ..."NTROLEXPOSEHEADERS"
-						if(hash1 == 5789453515035399246UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4991186052854403919UL && FancyEnumParsingHelpers.PackAscii2(input, 24, true) == 21330UL){
+						if(hash1 == 5789453515035399246UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4991186052854403919UL && FancyEnumParsingHelpers.PackAscii8(input, 18, true) == 6003937412693444677UL){
 							result = thisEnum.AccessControlExposeHeaders; return true;
 						}
 						// ..."NTROLREQUESTMETHOD"
-						if(hash1 == 5856177378166985806UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5211866867204048213UL && FancyEnumParsingHelpers.PackAscii2(input, 24, true) == 17487UL){
+						if(hash1 == 5856177378166985806UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5211866867204048213UL && FancyEnumParsingHelpers.PackAscii8(input, 18, true) == 4922232444516389971UL){
 							result = thisEnum.AccessControlRequestMethod; return true;
 						}
 						break;
 					// "CROSS-OR"
 					case 5931009070173475395UL:
 						// ..."IGIN-OPENER-POLICY"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4994579042759427913UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5281683668775093582UL && FancyEnumParsingHelpers.PackAscii2(input, 24, true) == 22851UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4994579042759427913UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5281683668775093582UL && FancyEnumParsingHelpers.PackAscii8(input, 18, true) == 6432065284912196946UL){
 							result = thisEnum.CrossOriginOpenerPolicy; return true;
 						}
 						break;
@@ -4631,14 +2879,14 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					// "ACCESS-C"
 					case 4840616791602578241UL:
 						// ..."ONTROL-ALLOW-ORIGIN"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4696493889984679503UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5283372369015950412UL && FancyEnumParsingHelpers.PackAscii3(input, 24, true) == 5130567UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 4696493889984679503UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5283372369015950412UL && FancyEnumParsingHelpers.PackAscii8(input, 19, true) == 5641118388497362263UL){
 							result = thisEnum.AccessControlAllowOrigin; return true;
 						}
 						break;
 					// "ACCESSCO"
 					case 5711500369545347905UL:
 						// ..."NTROLREQUESTHEADERS"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5856177378166985806UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4918288445019997525UL && FancyEnumParsingHelpers.PackAscii3(input, 24, true) == 5460549UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5856177378166985806UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4918288445019997525UL && FancyEnumParsingHelpers.PackAscii8(input, 19, true) == 6003937412693444692UL){
 							result = thisEnum.AccessControlRequestHeaders; return true;
 						}
 						break;
@@ -4652,11 +2900,11 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 4840616791602578241UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, true);
 						// ..."ONTROL-ALLOW-HEADERS"
-						if(hash1 == 4696493889984679503UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4703244745433893964UL && FancyEnumParsingHelpers.PackAscii4(input, 24, true) == 1397900612UL){
+						if(hash1 == 4696493889984679503UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4703244745433893964UL && FancyEnumParsingHelpers.PackAscii8(input, 20, true) == 6003937412693444653UL){
 							result = thisEnum.AccessControlAllowHeaders; return true;
 						}
 						// ..."ONTROL-ALLOW-METHODS"
-						if(hash1 == 4696493889984679503UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 6072344529712663628UL && FancyEnumParsingHelpers.PackAscii4(input, 24, true) == 1396985672UL){
+						if(hash1 == 4696493889984679503UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 6072344529712663628UL && FancyEnumParsingHelpers.PackAscii8(input, 20, true) == 6000007775634410797UL){
 							result = thisEnum.AccessControlAllowMethods; return true;
 						}
 						break;
@@ -4664,11 +2912,11 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 5931009070173475395UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, true);
 						// ..."IGIN-EMBEDDER-POLICY"
-						if(hash1 == 4777550840599234377UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5715117758505829445UL && FancyEnumParsingHelpers.PackAscii4(input, 24, true) == 1497581900UL){
+						if(hash1 == 4777550840599234377UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5715117758505829445UL && FancyEnumParsingHelpers.PackAscii8(input, 20, true) == 6432065284912196946UL){
 							result = thisEnum.CrossOriginEmbedderPolicy; return true;
 						}
 						// ..."IGIN-RESOURCE-POLICY"
-						if(hash1 == 6000292433081485129UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5715117702638622031UL && FancyEnumParsingHelpers.PackAscii4(input, 24, true) == 1497581900UL){
+						if(hash1 == 6000292433081485129UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5715117702638622031UL && FancyEnumParsingHelpers.PackAscii8(input, 20, true) == 6432065284912196933UL){
 							result = thisEnum.CrossOriginResourcePolicy; return true;
 						}
 						break;
@@ -4682,18 +2930,18 @@ public static partial class HttpHeaderFancyEnumExtensions {
 					case 4840616791602578241UL:
 						hash1 = FancyEnumParsingHelpers.PackAscii8(input, 8, true);
 						// ..."ONTROL-EXPOSE-HEADERS"
-						if(hash1 == 4984724266136391247UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4992289962713895000UL && FancyEnumParsingHelpers.PackAscii5(input, 24, true) == 357862556737UL){
+						if(hash1 == 4984724266136391247UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 4992289962713895000UL && FancyEnumParsingHelpers.PackAscii8(input, 21, true) == 6003937412693444653UL){
 							result = thisEnum.AccessControlExposeHeaders; return true;
 						}
 						// ..."ONTROL-REQUEST-METHOD"
-						if(hash1 == 5921472988629454415UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5561193831494668613UL && FancyEnumParsingHelpers.PackAscii5(input, 24, true) == 293387916357UL){
+						if(hash1 == 5921472988629454415UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5561193831494668613UL && FancyEnumParsingHelpers.PackAscii8(input, 21, true) == 4922232444516379988UL){
 							result = thisEnum.AccessControlRequestMethod; return true;
 						}
 						break;
 					// "ACCESSCO"
 					case 5711500369545347905UL:
 						// ..."NTROLALLOWCREDENTIALS"
-						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5497841041116648526UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5639989172874991439UL && FancyEnumParsingHelpers.PackAscii5(input, 24, true) == 357761632596UL){
+						if(FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5497841041116648526UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5639989172874991439UL && FancyEnumParsingHelpers.PackAscii8(input, 21, true) == 6002244186580862276UL){
 							result = thisEnum.AccessControlAllowCredentials; return true;
 						}
 						break;
@@ -4702,13 +2950,13 @@ public static partial class HttpHeaderFancyEnumExtensions {
 				break;
 			case 30:
 				// "ACCESS-CONTROL-REQUEST-HEADERS"
-				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 4840616791602578241UL && FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5921472988629454415UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5200905861305028933UL && FancyEnumParsingHelpers.PackAscii6(input, 24, true) == 91612814524741UL){
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 4840616791602578241UL && FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5921472988629454415UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5200905861305028933UL && FancyEnumParsingHelpers.PackAscii8(input, 22, true) == 6003937412693444653UL){
 					result = thisEnum.AccessControlRequestHeaders; return true;
 				}
 				break;
 			case 31:
 				// "CONTENTSECURITYPOLICYREPORTONLY"
-				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 6004510262865841987UL && FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5789751469852148549UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5784119839761714255UL && FancyEnumParsingHelpers.PackAscii7(input, 24, true) == 25135172149334607UL){
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 6004510262865841987UL && FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 5789751469852148549UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 5784119839761714255UL && FancyEnumParsingHelpers.PackAscii8(input, 23, true) == 6434604070229659472UL){
 					result = thisEnum.ContentSecurityPolicyReportOnly; return true;
 				}
 				break;
@@ -4720,7 +2968,7 @@ public static partial class HttpHeaderFancyEnumExtensions {
 				break;
 			case 35:
 				// "CONTENT-SECURITY-POLICY-REPORT-ONLY"
-				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 3266321689424580419UL && FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6436850385385899347UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 3267716986725945389UL && FancyEnumParsingHelpers.PackAscii8(input, 24, true) == 5705309015442998610UL && FancyEnumParsingHelpers.PackAscii3(input, 32, true) == 5852238UL){
+				if(FancyEnumParsingHelpers.PackAscii8(input, 0, true) == 3266321689424580419UL && FancyEnumParsingHelpers.PackAscii8(input, 8, true) == 6436850385385899347UL && FancyEnumParsingHelpers.PackAscii8(input, 16, true) == 3267716986725945389UL && FancyEnumParsingHelpers.PackAscii8(input, 24, true) == 5705309015442998610UL && FancyEnumParsingHelpers.PackAscii8(input, 27, true) == 6434604069575479887UL){
 					result = thisEnum.ContentSecurityPolicyReportOnly; return true;
 				}
 				break;

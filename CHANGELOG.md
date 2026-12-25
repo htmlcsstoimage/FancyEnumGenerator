@@ -4,6 +4,44 @@ All notable changes to FancyEnumGenerator. The format follows [Keep a Changelog]
 and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, a minor version bump (0.1 → 0.2) can
 include breaking changes, and each one comes with upgrade notes.
 
+## [1.1.0] - 2026-12-25
+
+### Changed
+
+- **Faster parsing on .NET 10+ for enums with 8 or more names of 8 to 16 characters.** Those names now share one lookup
+  table, with no `switch` on the length and nothing for varied input to mispredict: the first and last 8 characters load as
+  one vector, hash to a single slot, and compare in one go. See [the lookup table](docs/how-it-works.md#the-lookup-table).
+  Compared side by side on an M1 Max, .NET 10:
+
+  | Parse | 1.0.1 | 1.1.0 |
+  |---|---:|---:|
+  | Hit (25 members) | 2.9 ns | 2.3 ns |
+  | Hit (200 members) | 4.7 ns | 2.4 ns |
+  | Miss (200 members) | 5.3 ns | 2.0 ns |
+  | Shuffled inputs (25 members) | 3.8 ns | 3.0 ns |
+  | Shuffled inputs (200 members) | 7.0 ns | 3.1 ns |
+  | Shuffled inputs, ignoring case (200 members) | 7.1 ns | 3.3 ns |
+  | Shuffled inputs, UTF-8 (25 members) | 4.1 ns | 3.0 ns |
+
+  The generated code for a 200-member enum shrinks from about 32 KB to 24 KB. `NoHashedParsing` turns the table off.
+
+  One case is slower: parsing the *same* UTF-8 name over and over takes 2.1 ns instead of 1.2 (25 members).
+- **Faster `IsUnknown` and `FromUnderlying` for enums with gaps in their values** (`AllowNonContiguous`). They look the value up in
+  a bitmap instead of searching for it. On an enum of 62 HTTP status codes with varied input, `FromUnderlying` takes 0.8 ns
+  instead of 3.2, and `IsUnknown` 0.9 ns instead of 2.1. `FromUnderlying` also no longer has a `switch` arm per member.
+- **Cheaper comparisons in the other parsers.** The end of a name is compared as its last 8 characters, in one load, instead
+  of in pieces of 4, 2 and 1; and on .NET 10+, packing text no longer needs a separate ASCII check.
+- The shared `FancyEnumParsingHelpers` file is easier to read: it has `using`s instead of fully qualified names.
+
+### Fixed
+
+- **Hashed parsers threw `OverflowException` in projects built with `CheckForOverflowUnderflow`.** The generated hash relies on
+  multiplication wrapping, and is now marked `unchecked`. This affected 1.0.0 and 1.0.1, for enums with more than 8
+  names of the same length.
+- **Some pairs of field names broke the build.** Next to a `Code` field with `ParseFrom = true`, another parsed field named
+  `CodeCaseSensitive`, `CodeCaseInsensitive` or (rarely) `Code__Exact3` had the same name as one of the parser's private methods.
+  Private helpers now pick a name that no field uses.
+
 ## [1.0.1] - 2026-12-09
 
 ### Fixed
@@ -142,6 +180,7 @@ A note on Debug builds: the JIT doesn't optimize `RuntimeHelpers.CreateSpan` in 
 
 - First public release.
 
+[1.1.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.1.2...v0.2.0

@@ -10,7 +10,7 @@ public sealed record Scenario
     public required string Name { get; init; }
     public required string Source { get; init; }
 
-    /// <summary>Uses an API that only exists on modern .NET (e.g. JsonStringEnumMemberNameAttribute), so it's skipped for netstandard2.0.</summary>
+    /// <summary>Uses an API that only exists on modern .NET (e.g. JsonStringEnumMemberNameAttribute), so it's skipped for older targets.</summary>
     public bool Net10Only { get; init; }
 
     public override string ToString() => Name;

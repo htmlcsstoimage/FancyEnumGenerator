@@ -68,12 +68,12 @@ Flags enums usually have a `None = 0` rather than an `Unknown`, and set this.
 **Default:** `false`, or `true` for `[Flags]` enums
 
 By default the enum's values must be contiguous (0, 1, 2, 3, ...), or the build fails with **HENUM002**. Contiguous
-values let `FromUnderlying` and `IsUnknown` be a range check rather than a `switch`. `AllowNonContiguous = true`
-accepts gaps, and those members become a `switch` over the declared values, which is still fast, just not the
-fastest form.
+values let `FromUnderlying` and `IsUnknown` be a plain range check. `AllowNonContiguous = true` accepts gaps, and those
+members look the value up in a small bitmap instead (or compare it with each declared value, if there are only a few or
+they're far apart), which is still fast, just not the fastest form.
 
 `[Flags]` enums are non-contiguous by construction (1, 2, 4, ...), so for them the default is already `true`. Their
-`FromUnderlying` doesn't use the declared-values `switch` for combinations anyway: any combination of declared flags
+`FromUnderlying` doesn't use that lookup for combinations anyway: any combination of declared flags
 is accepted with a single bit test. An
 explicit `AllowNonContiguous = false` at any level turns the check back on.
 
@@ -170,12 +170,16 @@ independent of `CreateByteParsing`. See [its own page](is-valid-prefix.md).
 
 **Default:** `false`
 
-Turns off hashed parsing. By default, when more than 8 of an enum's parseable strings have the same length, the parser
-for that length hashes the input into a jump table: one jump to the one or two strings it could be, at the same cost
-however many there are and however much text they share (`SettingsPage001` to `SettingsPage100`). The generator
-searches for that hash at build time. That's quick (a few hundred multiplications per string), but this turns it off
-for the plain binary search over each length's strings, if you'd rather keep the build or the generated code simpler.
-See [hashed lengths](how-it-works.md#hashed-lengths).
+Turns off hashed parsing. By default, the parsers hash the input straight to the string it could be, at the same cost
+however many there are and however much text they share (`SettingsPage001` to `SettingsPage100`):
+
+- On .NET 10+, when 8 or more of an enum's parseable strings have 8 to 16 characters, those go in one
+  [lookup table](how-it-works.md#the-lookup-table).
+- When more than 8 strings of any other length have the same length (or any length, before .NET 10), that length
+  [hashes into a jump table](how-it-works.md#hashed-lengths).
+
+The generator searches for those hashes at build time. That's quick, but this turns it off for the plain binary search
+over each length's strings, if you'd rather keep the build or the generated code simpler.
 
 ### Collections: `ValuesType`, `NoInlineArray`
 

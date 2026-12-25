@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.Loader;
 using Basic.Reference.Assemblies;
 using FancyEnumGenerator.Attributes;
 using Microsoft.CodeAnalysis;
@@ -12,6 +13,8 @@ namespace FancyEnumGenerator.Tests;
 public enum TargetProfile
 {
     Net10,
+    Net9,
+    Net8,
     NetStandard20
 }
 
@@ -50,6 +53,28 @@ internal sealed record GeneratorRun
         Assert.True(problems.Length == 0, "Generated code did not compile cleanly:\n" + string.Join("\n", problems.Select(Describe)));
     }
 
+    /// <summary>
+    /// Compiles the result with overflow checks on, as a consumer's <c>CheckForOverflowUnderflow</c> would, loads it, and calls
+    /// <c>public static string Run()</c> on its <c>Probe</c> class.
+    /// </summary>
+    public string ExecuteProbe()
+    {
+        var compilation = ((CSharpCompilation)OutputCompilation).WithOptions(((CSharpCompilation)OutputCompilation).Options.WithOverflowChecks(true));
+        using var assembly = new MemoryStream();
+        var emitted = compilation.Emit(assembly, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.True(emitted.Success, string.Join("\n", emitted.Diagnostics.Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)));
+        assembly.Position = 0;
+        var context = new AssemblyLoadContext(null, isCollectible: true);
+        try
+        {
+            return (string)context.LoadFromStream(assembly).GetType("Probe")!.GetMethod("Run")!.Invoke(null, null)!;
+        }
+        finally
+        {
+            context.Unload();
+        }
+    }
+
     public void AssertNoGeneratorDiagnostics() =>
         Assert.True(GeneratorDiagnostics.IsEmpty, "Unexpected generator diagnostics:\n" + string.Join("\n", GeneratorDiagnostics.Select(Describe)));
 
@@ -70,7 +95,7 @@ internal sealed record GeneratorRun
 
 internal static class GeneratorHarness
 {
-    private static readonly string[] Net10Symbols =
+    public static readonly string[] Net10Symbols =
     [
         "NET", "NET10_0", "NETCOREAPP",
         "NET10_0_OR_GREATER", "NET9_0_OR_GREATER", "NET8_0_OR_GREATER", "NET7_0_OR_GREATER", "NET6_0_OR_GREATER", "NET5_0_OR_GREATER",
@@ -78,7 +103,11 @@ internal static class GeneratorHarness
         "NETCOREAPP2_0_OR_GREATER", "NETCOREAPP1_1_OR_GREATER", "NETCOREAPP1_0_OR_GREATER"
     ];
 
-    private static readonly string[] NetStandard20Symbols =
+    private static readonly string[] Net9Symbols = [.. Net10Symbols.Where(static symbol => !symbol.StartsWith("NET10_0", StringComparison.Ordinal)), "NET9_0"];
+
+    private static readonly string[] Net8Symbols = [.. Net9Symbols.Where(static symbol => !symbol.StartsWith("NET9_0", StringComparison.Ordinal)), "NET8_0"];
+
+    public static readonly string[] NetStandard20Symbols =
     [
         "NETSTANDARD", "NETSTANDARD2_0",
         "NETSTANDARD2_0_OR_GREATER", "NETSTANDARD1_6_OR_GREATER", "NETSTANDARD1_5_OR_GREATER", "NETSTANDARD1_4_OR_GREATER",
@@ -89,6 +118,13 @@ internal static class GeneratorHarness
 
     private static readonly ImmutableArray<MetadataReference> Net10References =
         [.. Net100.References.All, AttributesReference];
+
+    // The real .NET 9 and .NET 8 APIs, so code that uses a newer one under the wrong #if fails to compile here.
+    private static readonly ImmutableArray<MetadataReference> Net9References =
+        [.. Net90.References.All, AttributesReference];
+
+    private static readonly ImmutableArray<MetadataReference> Net8References =
+        [.. Net80.References.All, AttributesReference];
 
     private static readonly ImmutableArray<MetadataReference> NetStandard20References =
     [
@@ -101,18 +137,28 @@ internal static class GeneratorHarness
     /// Runs the generator over <paramref name="sources"/>. <paramref name="msbuildProperties"/> are MSBuild property
     /// names as a consumer would write them (e.g. <c>FancyEnumAllowNoUnknown</c>), surfaced the same way the
     /// package's buildTransitive targets do: as <c>build_property.*</c> global analyzer options.
+    /// <paramref name="symbols"/> replaces the profile's preprocessor symbols, to run netstandard2.0's code on this runtime. That
+    /// doesn't prove the code compiles for that target: use its <see cref="TargetProfile"/> for that.
     /// </summary>
-    public static GeneratorRun Run(IEnumerable<string> sources, TargetProfile profile = TargetProfile.Net10, IReadOnlyDictionary<string, string>? msbuildProperties = null)
+    public static GeneratorRun Run(IEnumerable<string> sources, TargetProfile profile = TargetProfile.Net10, IReadOnlyDictionary<string, string>? msbuildProperties = null, IEnumerable<string>? symbols = null)
     {
+        var (profileSymbols, references) = profile switch
+        {
+            TargetProfile.Net10 => (Net10Symbols, Net10References),
+            TargetProfile.Net9 => (Net9Symbols, Net9References),
+            TargetProfile.Net8 => (Net8Symbols, Net8References),
+            TargetProfile.NetStandard20 => (NetStandard20Symbols, NetStandard20References),
+            _ => throw new ArgumentOutOfRangeException(nameof(profile))
+        };
         var parseOptions = CSharpParseOptions.Default
             .WithLanguageVersion(LanguageVersion.Latest)
             .WithDocumentationMode(DocumentationMode.Diagnose)
-            .WithPreprocessorSymbols(profile == TargetProfile.Net10 ? Net10Symbols : NetStandard20Symbols);
+            .WithPreprocessorSymbols(symbols ?? profileSymbols);
         var trees = sources.Select((source, index) => CSharpSyntaxTree.ParseText(source, parseOptions, path: $"Source{index}.cs"));
         var compilation = CSharpCompilation.Create(
             "TestAssembly",
             trees,
-            profile == TargetProfile.Net10 ? Net10References : NetStandard20References,
+            references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
 
         var globalOptions = (msbuildProperties ?? ImmutableDictionary<string, string>.Empty)

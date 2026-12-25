@@ -471,6 +471,18 @@ internal sealed class CodeWriter
         return this;
     }
 
+    /// <summary>Writes a block of source as it is, its 4-space indentation as this writer's tabs, on top of the current indent.</summary>
+    public CodeWriter AppendTemplate(string template)
+    {
+        foreach (var line in template.Split('\n'))
+        {
+            var text = line.TrimEnd().TrimStart(' ');
+            var spaces = text.Length == 0 ? 0 : line.IndexOf(text[0]);
+            AppendLine(IndentString(spaces / 4) + text);
+        }
+        return this;
+    }
+
     public CodeWriter OpenBrace()
     {
         sb.Append('{');

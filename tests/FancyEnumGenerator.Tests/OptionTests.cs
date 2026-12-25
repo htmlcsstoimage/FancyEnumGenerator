@@ -126,6 +126,59 @@ public class OptionTests
         Assert.DoesNotContain("// Hashed:", few.GeneratedSource("E.FancyEnum.g.cs"));
     }
 
+    private const string TableNames = "public enum E { Unknown, FirstName, SecondName, ThirdName, FourthName, FifthName, SixthName, SeventhName, EighthName }";
+
+    /// <summary>The lookup table needs .NET 10+ and at least 8 names of 8 to 16 characters, and <c>NoHashedParsing</c> turns it off too.</summary>
+    [Fact]
+    public void TableParsingOnlyWhereItAppliesAndDeterministic()
+    {
+        static string Generate(string source, TargetProfile profile = TargetProfile.Net10) =>
+            GeneratorHarness.Run(Usings + source, profile).GeneratedSource("E.FancyEnum.g.cs");
+
+        var table = Generate("[FancyEnum(CreateByteParsing = true)] " + TableNames);
+        Assert.Contains("class TryParseFancyTable", table);
+        Assert.Equal(table, Generate("[FancyEnum(CreateByteParsing = true)] " + TableNames));
+
+        Assert.DoesNotContain("FindSlot", Generate("[FancyEnum(NoHashedParsing = true)] " + TableNames));
+        Assert.DoesNotContain("FindSlot", Generate("[FancyEnum] " + TableNames.Replace(", EighthName", "")));
+        Assert.DoesNotContain("FindSlot", Generate("[FancyEnum] " + TableNames, TargetProfile.Net9));
+    }
+
+    /// <summary>
+    /// A field's generated members can have the name a private helper would normally get. The helper takes another name; the
+    /// field keeps its own.
+    /// </summary>
+    [Theory]
+    [InlineData("CodeTable")]
+    [InlineData("CodeCaseSensitive")]
+    [InlineData("CodeCaseInsensitive")]
+    [InlineData("Code__Exact3")]
+    [InlineData("FancyIsDeclared")]
+    [InlineData("FancyDeclaredBits")]
+    [InlineData("TryParseFancyTable")]
+    [InlineData("TryParseFancyCaseSensitive")]
+    public void PrivateHelpersNeverTakeAFieldsName(string field)
+    {
+        // Enough codes for a table and for one method per length (over 256 outside the table), and gaps too wide for a
+        // single 64-bit bitmap.
+        var members = string.Join(", ", Enumerable.Range(1, 300).Select(index => $"[FancyEnumMember(\"Code\", \"{(index <= 20 ? $"LongCode{index:00}" : $"{index}")}\"), FancyEnumMember(\"{field}\", \"other{index}\")] Member{index} = {index * 3}"));
+        var run = GeneratorHarness.Run($$"""
+            {{Usings}}
+            [FancyEnum(AllowNonContiguous = true, CreateByteParsing = true)]
+            [FancyEnumMemberMappingSettings("Code", ParseFrom = true)]
+            [FancyEnumMemberMappingSettings("{{field}}", ParseFrom = true)]
+            public enum E { Unknown, {{members}} }
+            public static class Probe
+            {
+                public static string Run() =>
+                    $"{E.TryParseFrom_Code("LongCode07", out var a)} {a} {E.TryParseFrom_Code("250", out var b)} {b} {E.TryParseFrom_{{field}}("other9", out var c)} {c} {c.{{field}}} {E.FromUnderlying(10)} {((E)12).IsUnknown}";
+            }
+            """);
+        run.AssertNoGeneratorDiagnostics();
+        run.AssertCompilesCleanly();
+        Assert.Equal("True Member7 True Member250 True Member9 other9 Unknown False", run.ExecuteProbe());
+    }
+
     [Fact]
     public void NoHashedParsingFromAttributeAssemblyAndMsBuild()
     {
