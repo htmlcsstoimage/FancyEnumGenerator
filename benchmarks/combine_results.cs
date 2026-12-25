@@ -23,6 +23,8 @@ if (resultsDirectory is null || !Directory.Exists(resultsDirectory))
 [
     ("ToStringBenchmarks", "Formatting a member name",
         "`ToString()` and its equivalents, on a 25-member (Medium) and a 200-member (Large) enum, plus a value that isn't a declared member. For that one, the BCL formats the number (`\"999\"`), while FancyEnum returns `\"\"` by design."),
+    ("VariedFormatBenchmarks", "Formatting varied values",
+        "Formatting a shuffled mix of 16,384 members of the large enum, per value, rather than one value over and over, which lets the CPU learn the one branch a `switch` takes. `TryFormat` writes into a caller-supplied `Span<char>`. `FancyEnum_ToString_Cached` has the opt-in `EnableToStringFancyCache`, which creates one 1,624-byte array the first time; `Allocated` only counts each call."),
     ("ParseBenchmarks", "Parsing a member name",
         "Case-sensitive, for a member from the middle of the enum and for a plausible non-member (`Miss`)."),
     ("ParseIgnoreCaseBenchmarks", "Parsing, ignoring case",
@@ -35,6 +37,8 @@ if (resultsDirectory is null || !Directory.Exists(resultsDirectory))
         "Formatting as, and parsing from, a `[Description]`, and reading a custom attribute's property. The BCL rows are the usual hand-rolled reflection (`GetField(...).GetCustomAttribute<T>()`)."),
     ("FlagsBenchmarks", "Flags",
         "Testing a flag, and formatting a combination that isn't a declared member. The output differs cosmetically: the BCL writes `Read, Write, Audit`, FancyEnum `Read|Write|Audit`. `FancyEnum_Format` varies between launches (see the note at the top)."),
+    ("ListFlagsBenchmarks", "Listing the flags that are set",
+        "For a shuffled mix of 16,384 combinations of 8 flags, per value. The BCL has nothing for this, so `Ratio` is relative to Enums.NET, whose `GetFlags()` returns a list; FancyEnum's `ListFlagMembers` fills a caller's inline array."),
     ("IsDefinedBenchmarks", "Is a value declared?",
         "For a contiguous and a sparse enum. FancyEnum's check is `!IsUnknown`."),
     ("ValuesBenchmarks", "Enumerating every member",

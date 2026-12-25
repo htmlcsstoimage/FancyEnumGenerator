@@ -17,6 +17,7 @@ public class CompilationTests
         ["NoInlineArray"] = new() { ["FancyEnumNoInlineArray"] = "true" },
         ["NoHashedParsing"] = new() { ["FancyEnumNoHashedParsing"] = "true" },
         ["NoInlineArrayStatic"] = new() { ["FancyEnumNoInlineArray"] = "true", ["FancyEnumValuesType"] = "StaticCollection" },
+        ["ToStringFancyCache"] = new() { ["FancyEnumEnableToStringFancyCache"] = "true", ["FancyEnumCreateTryFormat"] = "true" },
         ["CaseInsensitive"] = new() { ["FancyEnumParseCaseSensitive"] = "false" },
     };
 

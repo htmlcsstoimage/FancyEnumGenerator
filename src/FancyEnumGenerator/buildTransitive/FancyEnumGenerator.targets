@@ -18,6 +18,7 @@
     <CompilerVisibleProperty Include="FancyEnumCreateByteParsing" />
     <CompilerVisibleProperty Include="FancyEnumCreateIsValidPrefix" />
     <CompilerVisibleProperty Include="FancyEnumNoHashedParsing" />
+    <CompilerVisibleProperty Include="FancyEnumEnableToStringFancyCache" />
     <CompilerVisibleProperty Include="FancyEnumParseCaseSensitive" />
     <CompilerVisibleProperty Include="FancyEnumGenerateParseMethods" />
     <CompilerVisibleProperty Include="FancyEnumUseGeneratedFileSuffix" />

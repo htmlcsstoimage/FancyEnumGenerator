@@ -50,6 +50,31 @@ Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
 | Bcl_Undeclared       | Undeclared | 12.4804 ns | 0.2410 ns | 0.2012 ns |  1.00 |      56 B |        1.00 |
 | FancyEnum_Undeclared | Undeclared |  0.3241 ns | 0.0091 ns | 0.0076 ns |  0.03 |         - |        0.00 |
 
+## Formatting varied values
+
+Formatting a shuffled mix of 16,384 members of the large enum, per value, rather than one value over and over, which lets the CPU learn the one branch a `switch` takes. `TryFormat` writes into a caller-supplied `Span<char>`. `FancyEnum_ToString_Cached` has the opt-in `EnableToStringFancyCache`, which creates one 1,624-byte array the first time; `Allocated` only counts each call.
+
+```
+
+BenchmarkDotNet v0.15.8, macOS Tahoe 26.6.1 (25G76) [Darwin 25.6.0]
+Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
+.NET SDK 11.0.101
+  [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
+  DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
+
+
+```
+| Method                    | Categories | Mean       | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
+|-------------------------- |----------- |-----------:|----------:|----------:|------:|----------:|------------:|
+| Bcl_ToString              | ToString   | 12.8492 ns | 0.2528 ns | 0.4083 ns |  1.00 |      24 B |        1.00 |
+| FancyEnum_ToString        | ToString   |  9.5034 ns | 0.2195 ns | 0.6367 ns |  0.74 |         - |        0.00 |
+| FancyEnum_ToString_Cached | ToString   |  0.5155 ns | 0.0138 ns | 0.0397 ns |  0.04 |         - |        0.00 |
+| NetEscapades_ToString     | ToString   |  8.7410 ns | 0.1734 ns | 0.1780 ns |  0.68 |         - |        0.00 |
+| EnumsNet_ToString         | ToString   |  0.9554 ns | 0.0185 ns | 0.0499 ns |  0.07 |         - |        0.00 |
+|                           |            |            |           |           |       |           |             |
+| Bcl_TryFormat             | TryFormat  |  3.5586 ns | 0.0701 ns | 0.0936 ns |  1.00 |         - |          NA |
+| FancyEnum_TryFormat       | TryFormat  |  3.1122 ns | 0.0621 ns | 0.1500 ns |  0.88 |         - |          NA |
+
 ## Parsing a member name
 
 Case-sensitive, for a member from the middle of the enum and for a plausible non-member (`Miss`).
@@ -204,6 +229,25 @@ Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
 | Bcl_HasFlag       | HasFlag           |  0.0000 ns | 0.0000 ns | 0.0000 ns |     ? |         - |           ? |
 | FancyEnum_HasFlag | HasFlag           |  0.0000 ns | 0.0000 ns | 0.0000 ns |     ? |         - |           ? |
 
+## Listing the flags that are set
+
+For a shuffled mix of 16,384 combinations of 8 flags, per value. The BCL has nothing for this, so `Ratio` is relative to Enums.NET, whose `GetFlags()` returns a list; FancyEnum's `ListFlagMembers` fills a caller's inline array.
+
+```
+
+BenchmarkDotNet v0.15.8, macOS Tahoe 26.6.1 (25G76) [Darwin 25.6.0]
+Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
+.NET SDK 11.0.101
+  [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
+  DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
+
+
+```
+| Method    | Mean       | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
+|---------- |-----------:|----------:|----------:|------:|----------:|------------:|
+| EnumsNet  | 107.035 ns | 2.0708 ns | 5.4189 ns |  1.00 |     152 B |        1.00 |
+| FancyEnum |   9.623 ns | 0.1849 ns | 0.2201 ns |  0.09 |         - |        0.00 |
+
 ## Is a value declared?
 
 For a contiguous and a sparse enum. FancyEnum's check is `!IsUnknown`.
@@ -261,12 +305,13 @@ Apple M1 Max, 1 CPU, 10 logical and 10 physical cores
   [Host]     : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
   DefaultJob : .NET 10.0.13 (10.0.13, 10.0.1326.50504), Arm64 RyuJIT armv8.0-a
 
+RatioSD=0.03  
 
 ```
 | Method    | Mean     | Error     | StdDev    | Ratio | Allocated | Alloc Ratio |
 |---------- |---------:|----------:|----------:|------:|----------:|------------:|
-| Bcl       | 3.543 ns | 0.0231 ns | 0.0205 ns |  1.00 |         - |          NA |
-| FancyEnum | 2.096 ns | 0.0071 ns | 0.0063 ns |  0.59 |         - |          NA |
+| Bcl       | 3.761 ns | 0.0812 ns | 0.0720 ns |  1.00 |         - |          NA |
+| FancyEnum | 2.278 ns | 0.0710 ns | 0.0972 ns |  0.61 |         - |          NA |
 
 ## Running them
 

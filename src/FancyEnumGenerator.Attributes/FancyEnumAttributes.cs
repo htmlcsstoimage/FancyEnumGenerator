@@ -195,6 +195,16 @@ public sealed class FancyEnumAttribute : Attribute
     public bool NoHashedParsing { get; set; }
 
     /// <summary>
+    /// Look <c>ToStringFancy()</c> up in a <c>static readonly</c> array instead of a <c>switch</c>. That's much faster for varied values
+    /// in a large enum, but it <b>allocates memory that's never freed</b>: the first call creates an array with an entry for every
+    /// member, and every number in a small gap between them (8 bytes each on 64-bit, plus 24: 224 bytes for 25 members, 1,624 for 200),
+    /// and keeps it, and every string in it, for the life of the app. An enum whose values are in more than 8 groups with wide gaps
+    /// between them keeps the <c>switch</c>, with a warning (HENUM018) if this is set on the enum itself. For a flags enum it covers declared
+    /// members; other combinations are still built on each call. Default: <see langword="false"/>.
+    /// </summary>
+    public bool EnableToStringFancyCache { get; set; }
+
+    /// <summary>
     /// Whether the overloads of <c>TryParseFancy</c>/<c>ParseOrUnknown</c> without an <c>ignoreCase</c> parameter
     /// compare case-sensitively. Also the default for this enum's field parsers (<c>TryParseFrom_*</c>) that don't set
     /// their own. Default: <see langword="true"/>.
@@ -247,6 +257,12 @@ public sealed class FancyEnumDefaultsAttribute : Attribute
 
     /// <summary>Default for <see cref="FancyEnumAttribute.NoHashedParsing"/>.</summary>
     public bool NoHashedParsing { get; set; }
+
+    /// <summary>
+    /// Default for <see cref="FancyEnumAttribute.EnableToStringFancyCache"/>. This allocates an array that's never freed for every enum
+    /// whose <c>ToStringFancy()</c> is used.
+    /// </summary>
+    public bool EnableToStringFancyCache { get; set; }
 
     /// <summary>Default for <see cref="FancyEnumAttribute.ParseCaseSensitive"/> (library default <see langword="true"/>).</summary>
     public bool ParseCaseSensitive { get; set; }
@@ -326,6 +342,16 @@ public sealed class FancyEnumMemberMappingSettingsAttribute(string fieldName) : 
     /// (<c>ReadOnlySpan&lt;byte&gt;</c>). Requires every value to be a compile-time constant.
     /// </summary>
     public bool IncludeUtf8Value { get; set; }
+
+    /// <summary>
+    /// Look the <c>{FieldName}</c> property up in a <c>static readonly</c> array instead of a <c>switch</c>. That's much faster for varied
+    /// values in a large enum, but it <b>allocates memory that's never freed</b>: the first use of the property creates an array
+    /// with an entry for every member, and every number in a small gap between them (8 bytes each for a string on 64-bit, plus 24), and
+    /// keeps it, and every value in it, for the life of the app. Values computed at runtime (<c>StaticMethodSource</c>), a field that
+    /// throws for some declared member, and enums with values in more than 8 groups far apart can't use it: they keep the <c>switch</c>, with a warning
+    /// (HENUM018). Default: <see langword="false"/>.
+    /// </summary>
+    public bool EnableStaticLookupCache { get; set; }
 }
 
 /// <summary>
@@ -377,6 +403,16 @@ public sealed class FancyEnumMemberMappingSettingsAttribute<T>(string fieldName)
 
     /// <summary>String fields only: also generate a UTF-8 <c>{FieldName}Bytes</c> property.</summary>
     public bool IncludeUtf8Value { get; set; }
+
+    /// <summary>
+    /// Look the <c>{FieldName}</c> property up in a <c>static readonly</c> array instead of a <c>switch</c>. That's much faster for varied
+    /// values in a large enum, but it <b>allocates memory that's never freed</b>: the first use of the property creates an array
+    /// with an entry for every member, and every number in a small gap between them (as big as the type: 8 bytes each for a reference on 64-bit, plus 24), and
+    /// keeps it, and every value in it, for the life of the app. Values computed at runtime (<c>StaticMethodSource</c>), a field that
+    /// throws for some declared member, and enums with values in more than 8 groups far apart can't use it: they keep the <c>switch</c>, with a warning
+    /// (HENUM018). Default: <see langword="false"/>.
+    /// </summary>
+    public bool EnableStaticLookupCache { get; set; }
 }
 
 /// <summary>
@@ -506,6 +542,16 @@ public sealed class FancyEnumMemberSetItemAttribute : Attribute
 
     /// <summary>String properties only: also generate a UTF-8 <c>{Name}Bytes</c> property.</summary>
     public bool IncludeUtf8Value { get; set; }
+
+    /// <summary>
+    /// Look the <c>{Name}</c> property up in a <c>static readonly</c> array instead of a <c>switch</c>. That's much faster for varied
+    /// values in a large enum, but it <b>allocates memory that's never freed</b>: the first use of the property creates an array
+    /// with an entry for every member, and every number in a small gap between them (as big as the type: 8 bytes each for a reference on 64-bit, plus 24), and
+    /// keeps it, and every value in it, for the life of the app. Values computed at runtime (<c>StaticMethodSource</c>), a field that
+    /// throws for some declared member, and enums with values in more than 8 groups far apart can't use it: they keep the <c>switch</c>, with a warning
+    /// (HENUM018). Default: <see langword="false"/>.
+    /// </summary>
+    public bool EnableStaticLookupCache { get; set; }
 }
 
 /// <summary>Per-member settings for an enum member.</summary>

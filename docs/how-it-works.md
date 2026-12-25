@@ -231,7 +231,18 @@ fields, header names), and it isn't worth a cleverer structure for such a niche 
 
 - **`ToStringFancy()`** is a `switch` expression that returns `nameof(...)` or a string literal. Literals are allocated
   once by the runtime, on a heap the GC never scans, so formatting a declared member never allocates. An undeclared
-  value returns `""`.
+  value returns `""`. The opt-in [`EnableToStringFancyCache`](settings.md#enabletostringfancycache) indexes an array of the strings
+  instead, as [`EnableStaticLookupCache`](settings.md#enablestaticlookupcache) does for a field. Each array is in a small private class of its own,
+  so it's only created if it's used.
+- **`TryFormat`** doesn't go through that `switch`, whose indirect jump varied values mispredict. The members' strings are stored
+  one after another in a single literal, with a static table of where each one starts, so any member is two lookups and a
+  copy. Enums with fewer than 4 members copy `ToStringFancy()` instead; so do ones with more than 255 characters of names before
+  .NET 7, where the table wouldn't be static data. `TryFormat_{Field}` works the same way.
+- **Gaps in those lookups**: a small gap (up to 8 numbers per member overall) is filled with empty entries, which is cheaper than
+  working out that a number is missing. Values an even step apart (10, 20, 30) are divided by it first. A flags enum's single flags are
+  looked up by the position of their bit: one instruction, and a test that no other bit is set. Values further apart are stored as up to 8 groups, one after another. Which group a
+  value could be in is its count of `value >= start` comparisons, added up rather than branched on, and then one range check
+  tells whether it's really in it. Flags and groups need .NET 7+; with more groups, or before that, it's the `switch`.
 - **Flags formatting**: a declared member, including a declared composite like `ReadWrite`, is a direct lookup. Any
   other combination first adds up the exact output length from its set bits, then writes it in a single
   `string.Create` (or a stack buffer on older targets), so it allocates only the result string; `TryFormat` writes the
@@ -239,6 +250,8 @@ fields, header names), and it isn't worth a cleverer structure for such a niche 
   with a signed enum's sign bit last, as `Enum.ToString()` orders them. A value with any bit that isn't a declared flag
   formats as `""`, checked against one private constant of all the declared flags OR'd together
   (`FancyFlagAllDefined`). `LongestCharLength` is computed at compile time, so a buffer of that size always fits.
+- **`ListFlagMembers`** loops over the bits that are set, lowest first, rather than testing every declared flag: each test would
+  be a branch for varied values to mispredict. When every flag is set, it copies a ready-made list from static data.
 - **`FromUnderlying` / `IsUnknown`**: when the values are contiguous (the default rule), these are range checks. With
   gaps (`AllowNonContiguous`), each number from the lowest value to the highest is one bit, set if a member has it: in a
   `ulong` constant if they span up to 64 numbers, otherwise in a small static table (52 bytes for HTTP's status codes). That's a range check
@@ -259,10 +272,10 @@ fields, header names), and it isn't worth a cleverer structure for such a niche 
   options trade this for something storable: `InlineArray` builds a fresh `[InlineArray]` struct on each access (a
   stack copy, .NET 8+), and `StaticCollection` keeps one array in a static field. Both also get an `AsSpan`. Everything
   else is `const`, so by default an enum has no static state at all. See [`ValuesType`](settings.md#valuestype).
-- **Target-specific code stays in `#if` blocks.** The generator doesn't emit different code per target framework:
-  the same generated file compiles everywhere, with `#if NET7_0_OR_GREATER` and `#if NET8_0_OR_GREATER` around the
-  members that need those runtimes. Only the HENUM017 warning looks at the target, through the compilation's
-  preprocessor symbols.
+- **Target-specific code is mostly in `#if` blocks**, like `#if NET8_0_OR_GREATER` around the members that need that runtime, so a
+  public member appears or not by target in plain sight. The exceptions are the parsers' [lookup table](#the-lookup-table) and
+  the `TryFormat` table: the generator reads the compilation's preprocessor symbols and writes only the version that target
+  can use, rather than both. The HENUM017 warning looks at the target the same way.
 
 ## Incremental generation
 

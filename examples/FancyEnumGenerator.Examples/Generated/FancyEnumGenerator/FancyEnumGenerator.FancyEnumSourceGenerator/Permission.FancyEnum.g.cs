@@ -30,14 +30,18 @@ public static partial class PermissionFancyEnumExtensions {
 		public void ListFlagMembers(out PermissionArray values, out int length) {
 			values = default;
 			length = 0;
-			if ((value & thisEnum.Read) != 0) {
-				values[length++] = thisEnum.Read;
+			// The bits of the flags to list.
+			var bits = unchecked((uint)value) & 0x7U;
+			if (bits == 0x7U) {
+				global::System.ReadOnlySpan<global::Permission> all = [thisEnum.Read, thisEnum.Write, thisEnum.Execute];
+				all.CopyTo(values);
+				length = all.Length;
+				return;
 			}
-			if ((value & thisEnum.Write) != 0) {
-				values[length++] = thisEnum.Write;
-			}
-			if ((value & thisEnum.Execute) != 0) {
-				values[length++] = thisEnum.Execute;
+			while (bits != 0) {
+				// The lowest set bit, then clear it.
+				values[length++] = unchecked((thisEnum)(bits & (0U - bits)));
+				bits &= bits - 1;
 			}
 			
 		}
@@ -141,7 +145,19 @@ public static partial class PermissionFancyEnumExtensions {
 		/// <param name="separator">The character placed between flag strings in a combination.</param>
 		/// <returns><see langword="true"/> if the string fit; otherwise <see langword="false"/>, with nothing written.</returns>
 		public bool TryFormat(global::System.Span<char> destination, out int charsWritten, char separator = '|') {
-			var direct = value.DirectToStringFancy();
+			// A single flag's entry is its bit's position, plus 1; the first is for 0. A combination has more than one bit set.
+			var bits = unchecked((uint)value);
+			var index = (bits & unchecked(bits - 1)) == 0 ? 32U - (uint)global::System.Numerics.BitOperations.LeadingZeroCount(bits) : uint.MaxValue;
+			if (index < 4) {
+				// Where each string starts in the text below, which is also where the one before it ends.
+				global::System.ReadOnlySpan<byte> starts = [0, 7, 11, 16, 23];
+				int start = starts[(int)index];
+				var count = starts[(int)index + 1] - start;
+				var fits = "UnknownReadWriteExecute".AsSpan(start, count).TryCopyTo(destination);
+				charsWritten = fits ? count : 0;
+				return fits;
+			}
+			var direct = (string?)(value switch { thisEnum.All => nameof(thisEnum.All), _ => null });
 			if (direct is not null) {
 				if (!direct.AsSpan().TryCopyTo(destination)) {
 					charsWritten = 0;

@@ -87,7 +87,8 @@ public sealed partial class FancyEnumSourceGenerator
                     ParseFrom = item.TryReadNamedBool(nameof(FancyEnumMemberSetItemAttribute.ParseFrom)),
                     ParseCaseSensitive = ReadOptionalBool(item, nameof(FancyEnumMemberSetItemAttribute.ParseCaseSensitive)),
                     CreateTryFormat = item.TryReadNamedBool(nameof(FancyEnumMemberSetItemAttribute.CreateTryFormat)),
-                    IncludeUtf8Value = item.TryReadNamedBool(nameof(FancyEnumMemberSetItemAttribute.IncludeUtf8Value))
+                    IncludeUtf8Value = item.TryReadNamedBool(nameof(FancyEnumMemberSetItemAttribute.IncludeUtf8Value)),
+                    EnableStaticLookupCache = item.TryReadNamedBool(nameof(FancyEnumMemberSetItemAttribute.EnableStaticLookupCache))
                 }
             });
         }

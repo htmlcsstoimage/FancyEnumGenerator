@@ -55,7 +55,7 @@ var parts = new List<string> { header };
 (string Name, string Fancy, string Body)[] shared =
 [
     ("Medium", "[FancyEnum(CreateByteParsing = true, CreateTryFormat = true)]", unknown + Members(medium, description)),
-    ("Large", "[FancyEnum]", unknown + Members(large)),
+    ("Large", "[FancyEnum(CreateTryFormat = true)]", unknown + Members(large)),
     ("Prefixed", "[FancyEnum]", unknown + Members(prefixed)),
 ];
 foreach (var (name, fancy, body) in shared)
@@ -73,6 +73,7 @@ parts.Add(Enum("MediumDescribed", "[FancyEnum(DefaultToStringBehavior = FancyEnu
 // The same members with each of the other ValuesType options, for the enumeration benchmark (Medium uses the default, Span).
 parts.Add(Enum("MediumInline", "[FancyEnum(ValuesType = FancyEnumValuesType.InlineArray)]", unknown + Members(medium)));
 parts.Add(Enum("MediumCached", "[FancyEnum(ValuesType = FancyEnumValuesType.StaticCollection)]", unknown + Members(medium)));
+parts.Add(Enum("LargeCached", "[FancyEnum(EnableToStringFancyCache = true)]", unknown + Members(large)));
 // Custom per-member metadata: FancyEnum generates accessors; the BCL reads the attribute at runtime.
 parts.Add(Enum("Station", "[FancyEnum]", unknown + Members(medium, stationInfo)));
 
