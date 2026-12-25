@@ -68,3 +68,13 @@ Console.WriteLine();
 Console.WriteLine("--- AssemblyDefaults: Gadget ---");
 Console.WriteLine($"Gadget has no Unknown member at all (AllowNoUnknown from assembly default)");
 Console.WriteLine($"Gadget.Sprocket.ToStringFancy(): {Gadget.Sprocket.ToStringFancy()}");
+
+Console.WriteLine();
+Console.WriteLine("--- LookupCaches: OrderStatus ---");
+Console.WriteLine($"OrderStatus.Shipped.ToStringFancy() (from a cached array): {OrderStatus.Shipped.ToStringFancy()}");
+Console.WriteLine($"OrderStatus.Shipped.FriendlyName (from its own cached array): {OrderStatus.Shipped.FriendlyName}");
+Console.WriteLine($"OrderStatus.Paid.FriendlyName (fallback, NameOf): {OrderStatus.Paid.FriendlyName}");
+Console.WriteLine($"OrderStatus.Delivered.IsFinal: {OrderStatus.Delivered.IsFinal}");
+Console.WriteLine($"((OrderStatus)99).IsFinal (not a declared member): {((OrderStatus)99).IsFinal}");
+Span<char> statusBuffer = stackalloc char[OrderStatusFancyEnumExtensions.LongestCharLength];
+Console.WriteLine($"OrderStatus.Cancelled.TryFormat(...): {OrderStatus.Cancelled.TryFormat(statusBuffer, out var statusLength)}, {statusBuffer[..statusLength]}");

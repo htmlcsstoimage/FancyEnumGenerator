@@ -152,7 +152,7 @@ public sealed partial class FancyEnumSourceGenerator
                         valueExtension.AppendLine("#endif");
                     }
                 }
-                longestCharLength = AppendDefaultStringProperties(valueExtension, model, members, diagnostics, enumParserMembers);
+                longestCharLength = AppendDefaultStringProperties(valueExtension, model, target, members, diagnostics, enumParserMembers, classMembers);
                 if (hasUnknown)
                 {
                     AppendDoc(valueExtension, $"Whether this value is <c>{unknownMember!.Name}</c> or isn't any declared member.");
@@ -179,7 +179,7 @@ public sealed partial class FancyEnumSourceGenerator
                 }
                 foreach (var field in fields)
                 {
-                    AppendMappingProperty(valueExtension, model, members, field, diagnostics, fieldFormatLengths);
+                    AppendMappingProperty(valueExtension, model, members, field, target, diagnostics, fieldFormatLengths, classMembers);
                 }
             }
 
@@ -480,7 +480,7 @@ public sealed partial class FancyEnumSourceGenerator
 
     private static void AppendListFlagMembers(CodeWriter.BracedWriter writer, EnumModel model, EnumMemberModel[] arrayMembers, string arrayType)
     {
-        var flags = InBitOrder(arrayMembers.Where(member => IsSingleBit(member.NumericValue, model.UnderlyingType)));
+        var flags = InBitOrder(arrayMembers.Where(member => IsSingleBit(member.NumericValue, model.UnderlyingType))).ToArray();
         AppendDoc(writer,
             "Lists the distinct single-bit flags set on this value, in bit order, without allocating. Zero, composite members, members excluded from <c>Values</c>, and undefined bits are omitted, so this is not a validity check.",
             null,
@@ -489,11 +489,27 @@ public sealed partial class FancyEnumSourceGenerator
         using var methodWriter = writer.StartBraced($"public void ListFlagMembers(out {arrayType} values, out int length)");
         methodWriter.AppendLine("values = default;");
         methodWriter.AppendLine("length = 0;");
-        foreach (var flag in flags)
+        if (flags.Length == 0)
         {
-            using var flagWriter = methodWriter.StartBraced($"if ((value & {EnumTypeAlias}.{flag.Name}) != 0)");
-            flagWriter.AppendLine($"values[length++] = {EnumTypeAlias}.{flag.Name};");
+            return;
         }
+        // Not the same as FancyFlagAllDefined, which includes the flags left out of Values.
+        var (unsignedType, suffix) = UnsignedCounterpart(model);
+        var listed = Code($"0x{flags.Aggregate(0UL, static (bits, flag) => bits | UnsignedBits(flag.NumericValue)) & BitsMask(model):X}{suffix}");
+        methodWriter.WriteComment("The bits of the flags to list.");
+        methodWriter.AppendLine($"var bits = unchecked(({unsignedType})value) & {listed};");
+        using (var allWriter = methodWriter.StartBraced($"if (bits == {listed})"))
+        {
+            allWriter.AppendLine($"global::System.ReadOnlySpan<{model.FullyQualifiedName}> all = [{string.Join(", ", flags.Select(static flag => $"{EnumTypeAlias}.{flag.Name}"))}];");
+            allWriter.AppendLine("all.CopyTo(values);");
+            allWriter.AppendLine("length = all.Length;");
+            allWriter.AppendLine("return;");
+        }
+        // Once around per set flag. An if per declared flag is a branch each, which varied input mispredicts.
+        using var loopWriter = methodWriter.StartBraced("while (bits != 0)");
+        loopWriter.WriteComment("The lowest set bit, then clear it.");
+        loopWriter.AppendLine($"values[length++] = unchecked(({EnumTypeAlias})(bits & (0{suffix} - bits)));");
+        loopWriter.AppendLine("bits &= bits - 1;");
     }
 
     /// <summary>
@@ -522,6 +538,28 @@ public sealed partial class FancyEnumSourceGenerator
     private static IEnumerable<EnumMemberModel> InBitOrder(IEnumerable<EnumMemberModel> flags) =>
         flags.OrderBy(static member => member.NumericValue < 0).ThenBy(static member => member.NumericValue);
 
+    /// <summary>The unsigned type that enum's bits are handled as, and its literals' suffix: <c>ulong</c> for 64-bit enums, else <c>uint</c>.</summary>
+    private static (string Type, string Suffix) UnsignedCounterpart(EnumModel model) => model.UnderlyingType is "long" or "ulong" ? ("ulong", "UL") : ("uint", "U");
+
+    /// <summary>The bits an enum value can have once it's <see cref="UnsignedCounterpart"/>: a negative one is sign-extended to all 32 or 64.</summary>
+    private static ulong BitsMask(EnumModel model) => model.UnderlyingType switch
+    {
+        "byte" or "sbyte" => byte.MaxValue,
+        "short" or "ushort" => ushort.MaxValue,
+        "int" or "uint" => uint.MaxValue,
+        _ => ulong.MaxValue
+    };
+
+    private static ulong UnsignedBits(decimal value) => value < 0 ? unchecked((ulong)(long)value) : (ulong)value;
+
+    /// <summary>A value's distance above <paramref name="lowest"/>, as an unsigned number, so that a value below it wraps to far above the highest.</summary>
+    private static string OffsetFrom(EnumModel model, decimal lowest)
+    {
+        var (type, suffix) = UnsignedCounterpart(model);
+        var lowestBits = UnsignedBits(lowest) & (type == "uint" ? uint.MaxValue : ulong.MaxValue);
+        return lowestBits == 0 ? $"unchecked(({type})value)" : Code($"unchecked(({type})value - {lowestBits}{suffix})");
+    }
+
     /// <summary>The fewest members worth a bitmap; fewer are a couple of comparisons.</summary>
     private const int BitmapThreshold = 4;
 
@@ -544,10 +582,7 @@ public sealed partial class FancyEnumSourceGenerator
             return;
         }
 
-        // Distance above the lowest value, as an unsigned number, so that a value below it wraps to far above the highest.
-        var isLong = model.UnderlyingType is "long" or "ulong";
-        var lowestBits = lowest < 0 ? unchecked((ulong)(long)lowest) : (ulong)lowest;
-        var offset = isLong ? Code($"unchecked((ulong)value - {lowestBits}UL)") : Code($"unchecked((uint)value - {unchecked((uint)lowestBits)}U)");
+        var offset = OffsetFrom(model, lowest);
         var offsets = members.Select(member => (int)(member.NumericValue - lowest)).ToList();
         if (span > 64)
         {
@@ -576,7 +611,7 @@ public sealed partial class FancyEnumSourceGenerator
 
     private static bool AreContiguous(EnumMemberModel[] members) => members.Length > 0 && members.Zip(members.Skip(1), static (left, right) => right.NumericValue - left.NumericValue).All(static difference => difference == 1);
 
-    private static int AppendDefaultStringProperties(CodeWriter.BracedWriter writer, EnumModel model, EnumMemberModel[] members, List<DiagnosticInfo> diagnostics, List<(EnumMemberModel Member, string Token)> enumParserMembers)
+    private static int AppendDefaultStringProperties(CodeWriter.BracedWriter writer, EnumModel model, TargetFeatures target, EnumMemberModel[] members, List<DiagnosticInfo> diagnostics, List<(EnumMemberModel Member, string Token)> enumParserMembers, PrivateMembers classMembers)
     {
         var values = new Dictionary<EnumMemberModel, (string Expression, string Text)>();
         foreach (var member in members)
@@ -620,13 +655,24 @@ public sealed partial class FancyEnumSourceGenerator
             enumParserMembers.Add((member, text ?? member.Name));
         }
 
+        var cacheLayout = model.EnableToStringFancyCache ? PlanLookup(model, members, target, fillGaps: true) : null;
+        var useCache = cacheLayout is not null && values.Count > 0;
+        if (cacheLayout is null && members.Length > 0 && model.EnableToStringFancyCacheIsOnEnum)
+        {
+            diagnostics.Add(DiagnosticInfo.Create(EnumGeneratorDiagnostics.LookupCacheUnavailable, model.Location, $"Enum '{model.FullyQualifiedName}'", ScatteredValues(target)));
+        }
         if (!model.IsFlags)
         {
             AppendDoc(writer,
-                $"This member's string form ({DescribeToStringBehavior(model)}), with no allocation or reflection.",
+                $"This member's string form ({DescribeToStringBehavior(model)}), {(useCache ? "from an array created on first use and kept for the life of the app" : "with no allocation or reflection")}.",
                 "The member's string, or an empty string if this value isn't a declared member.");
         }
-        using (var switchWriter = writer.StartSwitchValue(model.IsFlags ? "private string? DirectToStringFancy() => value switch" : "public string ToStringFancy() => value switch"))
+        if (useCache)
+        {
+            var strings = values.ToDictionary(static value => value.Key, static value => value.Value.Expression);
+            AppendCachedLookup(writer, model, cacheLayout!, model.IsFlags ? "string?" : "string", model.IsFlags ? "string? DirectToStringFancy()" : "string ToStringFancy()", !model.IsFlags, "ToStringFancy", strings, model.IsFlags ? "null" : "string.Empty", classMembers);
+        }
+        else using (var switchWriter = writer.StartSwitchValue(model.IsFlags ? "private string? DirectToStringFancy() => value switch" : "public string ToStringFancy() => value switch"))
         {
             foreach (var group in values.GroupBy(static value => value.Value.Expression, StringComparer.Ordinal))
             {
@@ -643,7 +689,7 @@ public sealed partial class FancyEnumSourceGenerator
 
         if (model.CreateTryFormat && model.IsFlags)
         {
-            AppendFlagsTryFormat(writer, model, values);
+            AppendFlagsTryFormat(writer, model, target, values, useCache);
         }
         else if (model.CreateTryFormat)
         {
@@ -653,17 +699,271 @@ public sealed partial class FancyEnumSourceGenerator
                 ("destination", "The buffer to write into."),
                 ("charsWritten", "Receives the number of characters written, or 0 on failure."));
             using var methodWriter = writer.StartBraced("public bool TryFormat(global::System.Span<char> destination, out int charsWritten)");
-            methodWriter.AppendLine("var formatted = value.ToStringFancy().AsSpan();");
-            using (var failureWriter = methodWriter.StartBraced("if (!formatted.TryCopyTo(destination))"))
-            {
-                failureWriter.AppendLine("charsWritten = 0;");
-                failureWriter.AppendLine("return false;");
-            }
-            methodWriter.AppendLine("charsWritten = formatted.Length;");
-            methodWriter.AppendLine("return true;");
+            var handled = AppendTableFormat(methodWriter, model, target, [.. values.OrderBy(static value => value.Key.NumericValue).Select(static value => (value.Key, value.Value.Text))]);
+            AppendCopy(methodWriter, handled.Count == 0 && !useCache ? "value.ToStringFancy()" : Unhandled(values.ToDictionary(static value => value.Key, static value => value.Value.Expression), handled, "string.Empty"));
         }
 
         return longestCharLength;
+    }
+
+    /// <summary>The fewest members worth formatting from a table; fewer are a couple of comparisons.</summary>
+    private const int TableFormatThreshold = 4;
+
+    /// <summary>The widest gap to fill with empty entries, and how many numbers per member an array or table may have in all.</summary>
+    private const int LookupSpanPerMember = 8;
+
+    /// <summary>The most groups of values to look up by. Each is a comparison, and finding the group shouldn't cost more than it saves.</summary>
+    private const int MaxLookupGroups = 8;
+
+    /// <summary>
+    /// How an enum's values index an array: each group of values is a run of consecutive entries. Usually there's one group, and the
+    /// index is the distance from the lowest value. The exceptions are values an even <see cref="Step"/> apart, and flags looked up <see cref="ByBit"/>.
+    /// </summary>
+    private sealed class LookupLayout
+    {
+        /// <summary>How far apart neighbouring entries' values are. More than 1 only with a single group.</summary>
+        public decimal Step { get; init; } = 1;
+
+        /// <summary>The underlying bits of a flags enum if entry 0 is the value 0 and entry n + 1 is the flag with bit n; otherwise null.</summary>
+        public ulong? ByBit { get; init; }
+
+        /// <summary>The lowest and highest value of each group, in order, and the index of the entry its lowest value has.</summary>
+        public List<(decimal Lowest, decimal Highest, int First)> Groups { get; } = [];
+        public int Count { get; private set; }
+
+        public void Add(decimal lowest, decimal highest)
+        {
+            Groups.Add((lowest, highest, Count));
+            Count += (int)((highest - lowest) / Step) + 1;
+        }
+
+        /// <summary>Whether this member has an entry: by bit, one that combines several flags doesn't.</summary>
+        public bool Has(EnumMemberModel member, EnumModel model) => ByBit is null || member.NumericValue == 0 || IsSingleBit(member.NumericValue, model.UnderlyingType);
+
+        public int IndexOf(decimal value)
+        {
+            if (ByBit is { } mask)
+            {
+                return BitIndex(UnsignedBits(value) & mask);
+            }
+            var group = Groups.Last(group => value >= group.Lowest);
+            return group.First + (int)((value - group.Lowest) / Step);
+        }
+    }
+
+    /// <summary>
+    /// Plans a lookup by value, or returns null if the values are too scattered for one. Small gaps are filled in: an entry nobody
+    /// uses costs less than working out that it's missing. Values far apart are separate groups.
+    /// </summary>
+    /// <param name="members">The members, in numeric order.</param>
+    /// <param name="fillGaps">Whether a number in a gap can have an entry. If not, every gap starts a new group.</param>
+    /// <param name="onlyByBit">Whether combinations of flags need telling apart from numbers in a gap, so that only a lookup by bit will do.</param>
+    private static LookupLayout? PlanLookup(EnumModel model, EnumMemberModel[] members, TargetFeatures target, bool fillGaps, bool onlyByBit = false)
+    {
+        if (members.Length == 0)
+        {
+            return null;
+        }
+        var layout = new LookupLayout();
+        var (lowest, highest) = (members[0].NumericValue, members[^1].NumericValue);
+        var mostEntries = fillGaps ? (decimal)LookupSpanPerMember * members.Length : members.Length;
+        if (!onlyByBit && highest - lowest + 1 <= mostEntries)
+        {
+            layout.Add(lowest, highest);
+            return layout;
+        }
+        // Needs BitOperations. That came before .NET 7, but it isn't worth asking about another target for.
+        if (model.IsFlags && target.HasCreateSpan)
+        {
+            var byBit = new LookupLayout { ByBit = BitsMask(model) };
+            var flags = members.Where(member => byBit.Has(member, model)).ToArray();
+            var top = flags.Length == 0 ? 0 : flags.Max(member => byBit.IndexOf(member.NumericValue));
+            if (top > 0 && top + 1 <= (fillGaps ? (decimal)LookupSpanPerMember * flags.Length : flags.Length))
+            {
+                byBit.Add(0, top);
+                return byBit;
+            }
+        }
+        if (onlyByBit)
+        {
+            return null;
+        }
+        var step = members.Skip(1).Aggregate(0m, (divisor, member) => GreatestCommonDivisor(member.NumericValue - lowest, divisor));
+        if (step > 1 && (highest - lowest) / step + 1 <= mostEntries)
+        {
+            var spaced = new LookupLayout { Step = step };
+            spaced.Add(lowest, highest);
+            return spaced;
+        }
+        // The groups' starts are static data wider than a byte, which needs RuntimeHelpers.CreateSpan (.NET 7+).
+        if (!target.HasCreateSpan)
+        {
+            return null;
+        }
+        for (var index = 0; index < members.Length; index++)
+        {
+            var value = members[index].NumericValue;
+            if (index + 1 == members.Length || members[index + 1].NumericValue - value > (fillGaps ? LookupSpanPerMember : 1))
+            {
+                if (layout.Groups.Count == MaxLookupGroups)
+                {
+                    return null;
+                }
+                layout.Add(lowest, value);
+                lowest = index + 1 == members.Length ? value : members[index + 1].NumericValue;
+            }
+        }
+        return layout.Count <= ushort.MaxValue ? layout : null;
+    }
+
+    private static decimal GreatestCommonDivisor(decimal left, decimal right)
+    {
+        while (right != 0)
+        {
+            (left, right) = (right, left % right);
+        }
+        return left;
+    }
+
+    /// <summary>0 for 0, else one more than the position of the highest set bit.</summary>
+    private static int BitIndex(ulong bits)
+    {
+        var index = 0;
+        for (; bits != 0; bits >>= 1)
+        {
+            index++;
+        }
+        return index;
+    }
+
+    /// <summary>Declares <c>index</c>, unsigned: the entry this value has, or a number past the end if it has none.</summary>
+    private static void AppendLookupIndex(CodeWriter.BracedWriter writer, EnumModel model, LookupLayout layout)
+    {
+        var (type, suffix) = UnsignedCounterpart(model);
+        if (layout.ByBit is { } mask)
+        {
+            // Only sbyte and short sign-extend past their own bits.
+            var masked = model.UnderlyingType is "sbyte" or "short" ? Code($" & 0x{mask:X}{suffix}") : "";
+            writer.WriteComment("A single flag's entry is its bit's position, plus 1; the first is for 0. A combination has more than one bit set.");
+            writer.AppendLine($"var bits = unchecked(({type})value){masked};");
+            writer.AppendLine($"var index = (bits & unchecked(bits - 1)) == 0 ? {(type == "ulong" ? 64 : 32)}U - (uint)global::System.Numerics.BitOperations.LeadingZeroCount(bits) : uint.MaxValue;");
+            return;
+        }
+        if (layout.Step > 1)
+        {
+            writer.WriteComment(Code($"The values are {layout.Step} apart."));
+            writer.AppendLine($"var offset = {OffsetFrom(model, layout.Groups[0].Lowest)};");
+            writer.AppendLine(Code($"var index = offset % {layout.Step}{suffix} == 0 ? offset / {layout.Step}{suffix} : uint.MaxValue;"));
+            return;
+        }
+        if (layout.Groups.Count == 1)
+        {
+            writer.AppendLine($"var index = {OffsetFrom(model, layout.Groups[0].Lowest)};");
+            return;
+        }
+        // Comparisons added up, rather than branched on, so varied values have nothing to mispredict.
+        writer.WriteComment(Code($"The values are in {layout.Groups.Count} groups, far apart. Find which one this could be in, then how far into it."));
+        writer.AppendLine($"var number = ({model.UnderlyingType})value;");
+        writer.AppendLine($"var group = {string.Join(" + ", layout.Groups.Skip(1).Select(static group => Code($"(number >= {group.Lowest} ? 1 : 0)")))};");
+        writer.AppendLine($"global::System.ReadOnlySpan<{model.UnderlyingType}> lowest = [{string.Join(", ", layout.Groups.Select(static group => Code($"{group.Lowest}")))}];");
+        writer.AppendLine($"global::System.ReadOnlySpan<{(layout.Count <= byte.MaxValue ? "byte" : "ushort")}> first = [{string.Join(", ", layout.Groups.Select(static group => group.First).Append(layout.Count))}];");
+        writer.AppendLine($"var offset = unchecked(({type})(number - lowest[group]));");
+        writer.AppendLine("var index = offset < (uint)(first[group + 1] - first[group]) ? first[group] + (uint)offset : uint.MaxValue;");
+    }
+
+    /// <summary>
+    /// Starts a <c>TryFormat</c> body with a lookup that handles every declared member: all the strings one after another, and where
+    /// each starts. Finding a member's string is then the same few steps whichever it is, where the <c>switch</c> behind
+    /// <c>ToStringFancy()</c> is an indirect jump, which varied input mispredicts. What follows it handles the rest.
+    /// Writes nothing if there are too few members, their values are too scattered, or there's no static data for the offsets on this target.
+    /// </summary>
+    /// <returns>The members the table handles, so that what follows needn't: none if there's no table.</returns>
+    /// <param name="members">Each member and its string, in numeric order.</param>
+    /// <param name="gapsAreEmpty">Whether a number between members with none of its own formats as "". If not, it's left to what follows.</param>
+    /// <param name="onlyByBit">See <see cref="PlanLookup"/>.</param>
+    private static HashSet<EnumMemberModel> AppendTableFormat(CodeWriter.BracedWriter writer, EnumModel model, TargetFeatures target, (EnumMemberModel Member, string Text)[] members, bool gapsAreEmpty = true, bool onlyByBit = false)
+    {
+        if (members.Length < TableFormatThreshold)
+        {
+            return [];
+        }
+        var layout = PlanLookup(model, [.. members.Select(static member => member.Member)], target, gapsAreEmpty, onlyByBit);
+        if (layout?.ByBit is not null)
+        {
+            members = [.. members.Where(member => layout.Has(member.Member, model)).OrderBy(member => layout.IndexOf(member.Member.NumericValue))];
+        }
+        var length = members.Sum(static member => (long)member.Text.Length);
+        // Bytes are static data on every target; anything wider needs RuntimeHelpers.CreateSpan (.NET 7+).
+        var offsetType = length <= byte.MaxValue ? "byte" : length <= ushort.MaxValue && target.HasCreateSpan ? "ushort" : null;
+        if (offsetType is null || layout is null)
+        {
+            return [];
+        }
+
+        var starts = new List<int>();
+        var text = new StringBuilder();
+        foreach (var member in members)
+        {
+            // Up to and including this member's own. A gap's string is empty: it starts where the next one does.
+            while (starts.Count <= layout.IndexOf(member.Member.NumericValue))
+            {
+                starts.Add(text.Length);
+            }
+            text.Append(member.Text);
+        }
+        while (starts.Count <= layout.Count)
+        {
+            starts.Add(text.Length);
+        }
+
+        AppendLookupIndex(writer, model, layout);
+        using var rangeWriter = writer.StartBraced(Code($"if (index < {layout.Count})"));
+        rangeWriter.WriteComment($"Where each string starts in the text below, which is also where the one before it ends.{(layout.Count > members.Length ? " Numbers with no member have an empty one." : "")}");
+        rangeWriter.AppendLine($"global::System.ReadOnlySpan<{offsetType}> starts = [{string.Join(", ", starts)}];");
+        rangeWriter.AppendLine("int start = starts[(int)index];");
+        rangeWriter.AppendLine("var count = starts[(int)index + 1] - start;");
+        rangeWriter.AppendLine($"var fits = {text.ToString().ToCSharpStringLiteral()}.AsSpan(start, count).TryCopyTo(destination);");
+        rangeWriter.AppendLine("charsWritten = fits ? count : 0;");
+        rangeWriter.AppendLine("return fits;");
+        return [.. members.Select(static member => member.Member)];
+    }
+
+    /// <summary>
+    /// The value of each member that <see cref="AppendTableFormat"/> didn't handle, as a <c>switch</c>; just <paramref name="fallback"/> if it
+    /// handled them all. TryFormat uses this rather than the property or method it formats, which may read a cache, and
+    /// so allocate it.
+    /// </summary>
+    private static string Unhandled(Dictionary<EnumMemberModel, string> values, HashSet<EnumMemberModel> handled, string fallback)
+    {
+        var arms = values.Where(value => !handled.Contains(value.Key) && value.Value != fallback)
+            .GroupBy(static value => value.Value, static value => $"{EnumTypeAlias}.{value.Key.Name}", StringComparer.Ordinal)
+            .Select(static group => $"{string.Join(" or ", group)} => {group.Key}, ").ToArray();
+        return arms.Length == 0 ? fallback : $"(string?)(value switch {{ {string.Concat(arms)}_ => {fallback} }})";
+    }
+
+    /// <summary>Ends a TryFormat body by copying a string expression, which can be null.</summary>
+    private static void AppendCopy(CodeWriter.BracedWriter writer, string expression)
+    {
+        if (expression.StartsWith("throw ", StringComparison.Ordinal))
+        {
+            writer.AppendLine($"{expression};");
+            return;
+        }
+        if (expression is "null" or "default" or "string.Empty" or "\"\"")
+        {
+            writer.AppendLine("charsWritten = 0;");
+            writer.AppendLine("return true;");
+            return;
+        }
+        // A cast needs brackets around it.
+        writer.AppendLine($"var formatted = {(expression[0] == '(' ? $"({expression})" : expression)}.AsSpan();");
+        using (var failureWriter = writer.StartBraced("if (!formatted.TryCopyTo(destination))"))
+        {
+            failureWriter.AppendLine("charsWritten = 0;");
+            failureWriter.AppendLine("return false;");
+        }
+        writer.AppendLine("charsWritten = formatted.Length;");
+        writer.AppendLine("return true;");
     }
 
     private static string DescribeToStringBehavior(EnumModel model) => model.DefaultToStringBehavior switch
@@ -685,7 +985,7 @@ public sealed partial class FancyEnumSourceGenerator
     /// a declared member is written straight into the destination (no intermediate string). Its exact length is added
     /// up from the set bits first, so a destination that's too small fails before anything is written.
     /// </summary>
-    private static void AppendFlagsTryFormat(CodeWriter.BracedWriter writer, EnumModel model, Dictionary<EnumMemberModel, (string Expression, string Text)> values)
+    private static void AppendFlagsTryFormat(CodeWriter.BracedWriter writer, EnumModel model, TargetFeatures target, Dictionary<EnumMemberModel, (string Expression, string Text)> values, bool toStringIsCached)
     {
         var flags = InBitOrder(values.Keys.Where(member => IsSingleBit(member.NumericValue, model.UnderlyingType))).ToArray();
         AppendDoc(writer,
@@ -695,9 +995,12 @@ public sealed partial class FancyEnumSourceGenerator
             ("charsWritten", "Receives the number of characters written, or 0 on failure."),
             ("separator", "The character placed between flag strings in a combination."));
         using var methodWriter = writer.StartBraced("public bool TryFormat(global::System.Span<char> destination, out int charsWritten, char separator = '|')");
-        methodWriter.AppendLine("var direct = value.DirectToStringFancy();");
-        using (var directWriter = methodWriter.StartBraced("if (direct is not null)"))
+        var handled = AppendTableFormat(methodWriter, model, target, [.. values.Select(static value => (value.Key, value.Value.Text)).Where(value => value.Key.NumericValue == 0 || IsSingleBit(value.Key.NumericValue, model.UnderlyingType))], onlyByBit: true);
+        var directExpression = handled.Count == 0 && !toStringIsCached ? "value.DirectToStringFancy()" : Unhandled(values.ToDictionary(static value => value.Key, static value => value.Value.Expression), handled, "null");
+        if (directExpression != "null")
         {
+            methodWriter.AppendLine($"var direct = {directExpression};");
+            using var directWriter = methodWriter.StartBraced("if (direct is not null)");
             using (var failureWriter = directWriter.StartBraced("if (!direct.AsSpan().TryCopyTo(destination))"))
             {
                 failureWriter.AppendLine("charsWritten = 0;");
@@ -800,6 +1103,50 @@ public sealed partial class FancyEnumSourceGenerator
         }
     }
 
+    /// <summary>Why <see cref="PlanLookup"/> found no layout, for HENUM018.</summary>
+    private static string ScatteredValues(TargetFeatures target) => Code($"its values are in more than {(target.HasCreateSpan ? MaxLookupGroups : 1)} groups with wide gaps between them{(target.HasCreateSpan ? "" : ", the most there can be before .NET 7")}");
+
+    /// <summary>
+    /// A method or property that indexes a static array by value (<c>EnableToStringFancyCache</c>, <c>EnableStaticLookupCache</c>). The array
+    /// is in a class of its own, so it's only created when this is first used, not along with the enum's other caches.
+    /// </summary>
+    private static void AppendCachedLookup(CodeWriter.BracedWriter writer, EnumModel model, LookupLayout layout, string elementType, string signature, bool isPublic, string name, Dictionary<EnumMemberModel, string> values, string fallback, PrivateMembers classMembers)
+    {
+        var cacheName = classMembers.FreeName($"{name}Cache");
+        var lowest = layout.Groups[0].Lowest;
+        var entries = Enumerable.Repeat(fallback, layout.Count).ToArray();
+        foreach (var value in values.Where(value => layout.Has(value.Key, model)))
+        {
+            entries[layout.IndexOf(value.Key.NumericValue)] = value.Value;
+        }
+        // Declared combinations of flags aren't in an array indexed by bit.
+        var others = string.Concat(values.Where(value => !layout.Has(value.Key, model)).Select(static value => $"{EnumTypeAlias}.{value.Key.Name} => {value.Value}, "));
+        var otherwise = others.Length == 0 ? fallback : $"value switch {{ {others}_ => {fallback} }}";
+        classMembers.Add(classWriter =>
+        {
+            using var cacheWriter = classWriter.StartBraced($"private static class {cacheName}");
+            cacheWriter.WriteComment(Code($"Indexed by {(layout.ByBit is not null ? "the flag's bit, plus 1" : "value")}{(layout.Groups.Count > 1 ? ", one group after another" : lowest == 0 ? "" : Code($", less {lowest}"))}{(layout.Step > 1 ? Code($", divided by {layout.Step}") : "")}. Created on first use, and never freed."));
+            cacheWriter.AppendLine($"internal static readonly {elementType}[] Values = [{string.Join(", ", entries)}];");
+        });
+
+        var isMethod = signature.EndsWith("()", StringComparison.Ordinal);
+        using var memberWriter = writer.StartBraced($"{(isPublic ? "public" : "private")} {signature}");
+        if (isMethod)
+        {
+            AppendBody(memberWriter);
+            return;
+        }
+        using var getterWriter = memberWriter.StartBraced("get");
+        AppendBody(getterWriter);
+
+        void AppendBody(CodeWriter.BracedWriter body)
+        {
+            body.AppendLine($"var values = {cacheName}.Values;");
+            AppendLookupIndex(body, model, layout);
+            body.AppendLine($"return index < (uint)values.Length ? values[(int)index] : {otherwise};");
+        }
+    }
+
     private static void AppendMappingSwitch(CodeWriter.BracedWriter writer, EnumModel model, string returnType, string propertyName, Dictionary<EnumMemberModel, string> mappings, string fallback)
     {
         // Only merge identical emitted expressions; computed mappings must retain their behavior.
@@ -856,7 +1203,7 @@ public sealed partial class FancyEnumSourceGenerator
         }
     }
 
-    private static void AppendMappingProperty(CodeWriter.BracedWriter writer, EnumModel model, EnumMemberModel[] members, string fieldName, List<DiagnosticInfo> diagnostics, List<(string Name, int Length)> fieldFormatLengths)
+    private static void AppendMappingProperty(CodeWriter.BracedWriter writer, EnumModel model, EnumMemberModel[] members, string fieldName, TargetFeatures target, List<DiagnosticInfo> diagnostics, List<(string Name, int Length)> fieldFormatLengths, PrivateMembers classMembers)
     {
         var settings = model.MappingSettings.FirstOrDefault(setting => setting.FieldName == fieldName) ?? new MappingSettingsModel { FieldName = fieldName };
         var explicitMappings = members.Select(member => (Member: member, Mapping: member.Mappings.FirstOrDefault(mapping => mapping.FieldName == fieldName))).ToArray();
@@ -913,7 +1260,7 @@ public sealed partial class FancyEnumSourceGenerator
         // FormatConstant emits a null attribute argument as `default`, and only reference types can be null in an
         // attribute, so any `default` value means the property can return null and must say so (else CS8603 in
         // generated code for consumers with nullable enabled).
-        if (!propertyReturnType.EndsWith("?", StringComparison.Ordinal) && mappings.Values.Any(static expression => expression == "default"))
+        if (!propertyReturnType.EndsWith("?", StringComparison.Ordinal) && (mappings.Values.Any(static expression => expression == "default") || !settings.ThrowOnNotMatched && settings.NotMatchedExpression == "default"))
         {
             propertyReturnType = $"{returnType}?";
         }
@@ -928,7 +1275,24 @@ public sealed partial class FancyEnumSourceGenerator
                 ? settings.NotMatchedStringValue is { } notMatchedText ? $"returns <c>\"{XmlDoc(notMatchedText)}\"</c>" : "returns the configured <c>NotMatched</c> value"
                 : fallsBackToNull ? "returns <see langword=\"null\"/>" : returnType == "string" ? "returns an empty string" : "returns <see langword=\"default\"/>";
         AppendDoc(writer, $"This member's <c>{fieldDoc}</c> value. For a member without one (or a value that isn't a declared member), {fallbackDoc}.");
-        AppendMappingSwitch(writer, model, propertyReturnType, propertyName, mappings, fallback);
+        var cacheLayout = settings.EnableStaticLookupCache ? PlanLookup(model, members, target, fillGaps: !settings.ThrowOnNotMatched) : null;
+        var cacheProblem = !settings.EnableStaticLookupCache || members.Length == 0 ? null
+            : explicitMappings.Any(static item => item.Mapping?.HasStaticMemberSource == true) ? "a member mapping is computed at runtime"
+            : settings.ThrowOnNotMatched && mappings.Count < members.Length ? "a declared member has no value, and ThrowOnNotMatched is set"
+            : cacheLayout is null ? ScatteredValues(target) : null;
+        if (cacheProblem is not null)
+        {
+            diagnostics.Add(DiagnosticInfo.Create(EnumGeneratorDiagnostics.LookupCacheUnavailable, settings.Location, $"Mapping field '{fieldName}'", cacheProblem));
+        }
+        var isCached = cacheLayout is not null && cacheProblem is null && mappings.Count > 0;
+        if (isCached)
+        {
+            AppendCachedLookup(writer, model, cacheLayout!, propertyReturnType, $"{propertyReturnType} {propertyName}", true, fieldName.ToSafeCSharpIdentifier(), mappings, fallback, classMembers);
+        }
+        else
+        {
+            AppendMappingSwitch(writer, model, propertyReturnType, propertyName, mappings, fallback);
+        }
 
         if (settings.IncludeUtf8Value)
         {
@@ -1023,6 +1387,10 @@ public sealed partial class FancyEnumSourceGenerator
                 knownValues.Add(settings.NotMatchedStringValue ?? "");
             }
         }
+        // A member that throws has no string, and leaves the counts different.
+        var table = knownValues.Count == explicitMappings.Length
+            ? explicitMappings.Zip(knownValues, static (item, text) => (item.Member, Text: text)).OrderBy(static item => item.Member.NumericValue).ToArray()
+            : [];
         if (!settings.ThrowOnNotMatched)
         {
             knownValues.Add(settings.NotMatchedStringValue ?? "");
@@ -1036,14 +1404,8 @@ public sealed partial class FancyEnumSourceGenerator
             ("destination", "The buffer to write into."),
             ("charsWritten", "Receives the number of characters written, or 0 on failure."));
         using var methodWriter = writer.StartBraced($"public bool TryFormat_{formatName}(global::System.Span<char> destination, out int charsWritten)");
-        methodWriter.AppendLine($"var formatted = value.{propertyName}.AsSpan();");
-        using (var failureWriter = methodWriter.StartBraced("if (!formatted.TryCopyTo(destination))"))
-        {
-            failureWriter.AppendLine("charsWritten = 0;");
-            failureWriter.AppendLine("return false;");
-        }
-        methodWriter.AppendLine("charsWritten = formatted.Length;");
-        methodWriter.AppendLine("return true;");
+        var handled = AppendTableFormat(methodWriter, model, target, table, gapsAreEmpty: false);
+        AppendCopy(methodWriter, handled.Count == 0 && !isCached ? $"value.{propertyName}" : Unhandled(mappings, handled, fallback));
     }
 
     /// <summary>

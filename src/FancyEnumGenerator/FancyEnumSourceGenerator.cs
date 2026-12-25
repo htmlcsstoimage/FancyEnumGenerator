@@ -231,6 +231,7 @@ public sealed partial class FancyEnumSourceGenerator : IIncrementalGenerator
                     ThrowOnNotMatched = attribute.TryReadNamedBool(nameof(FancyEnumMemberMappingSettingsAttribute<int>.ThrowOnNotMatched)),
                     CreateTryFormat = attribute.TryReadNamedBool(nameof(FancyEnumMemberMappingSettingsAttribute<int>.CreateTryFormat)),
                     IncludeUtf8Value = attribute.TryReadNamedBool(nameof(FancyEnumMemberMappingSettingsAttribute<int>.IncludeUtf8Value)),
+                    EnableStaticLookupCache = attribute.TryReadNamedBool(nameof(FancyEnumMemberMappingSettingsAttribute<int>.EnableStaticLookupCache)),
                     ParseFrom = attribute.TryReadNamedBool(nameof(FancyEnumMemberMappingSettingsAttribute<int>.ParseFrom)),
                     ParseCaseSensitive = ReadOptionalBool(attribute, nameof(FancyEnumMemberMappingSettingsAttribute<int>.ParseCaseSensitive))
                 });
@@ -250,7 +251,8 @@ public sealed partial class FancyEnumSourceGenerator : IIncrementalGenerator
                     ParseFrom = attribute.TryReadNamedBool(nameof(FancyEnumMemberMappingSettingsAttribute.ParseFrom)),
                     ParseCaseSensitive = ReadOptionalBool(attribute, nameof(FancyEnumMemberMappingSettingsAttribute.ParseCaseSensitive)),
                     CreateTryFormat = attribute.TryReadNamedBool(nameof(FancyEnumMemberMappingSettingsAttribute.CreateTryFormat)),
-                    IncludeUtf8Value = attribute.TryReadNamedBool(nameof(FancyEnumMemberMappingSettingsAttribute.IncludeUtf8Value))
+                    IncludeUtf8Value = attribute.TryReadNamedBool(nameof(FancyEnumMemberMappingSettingsAttribute.IncludeUtf8Value)),
+                    EnableStaticLookupCache = attribute.TryReadNamedBool(nameof(FancyEnumMemberMappingSettingsAttribute.EnableStaticLookupCache))
                 });
             }
         }
@@ -268,7 +270,9 @@ public sealed partial class FancyEnumSourceGenerator : IIncrementalGenerator
             {
                 if (!mappingSettings.Any(setting => string.Equals(setting.FieldName, field.FieldName, StringComparison.Ordinal)))
                 {
-                    mappingSettings.Add(field.Settings);
+                    // Problems with these settings come from this enum's values, and the set may be in another assembly, with no
+                    // source to point at.
+                    mappingSettings.Add(field.Settings with { Location = GeneratorLocationInfo.FromLocation(symbol.Locations.FirstOrDefault()) });
                 }
             }
         }
@@ -401,6 +405,8 @@ public sealed partial class FancyEnumSourceGenerator : IIncrementalGenerator
             CreateByteParsing = ResolveBoolOption(enumAttribute, assemblyDefaults, globalOptions, nameof(FancyEnumAttribute.CreateByteParsing), false),
             CreateIsValidPrefix = ResolveBoolOption(enumAttribute, assemblyDefaults, globalOptions, nameof(FancyEnumAttribute.CreateIsValidPrefix), false),
             NoHashedParsing = ResolveBoolOption(enumAttribute, assemblyDefaults, globalOptions, nameof(FancyEnumAttribute.NoHashedParsing), false),
+            EnableToStringFancyCache = ResolveBoolOption(enumAttribute, assemblyDefaults, globalOptions, nameof(FancyEnumAttribute.EnableToStringFancyCache), false),
+            EnableToStringFancyCacheIsOnEnum = enumAttribute?.TryReadNamedBool(nameof(FancyEnumAttribute.EnableToStringFancyCache)) == true,
             ParseCaseSensitive = ResolveBoolOption(enumAttribute, assemblyDefaults, globalOptions, nameof(FancyEnumAttribute.ParseCaseSensitive), true),
             GenerateParseMethods = ResolveBoolOption(null, assemblyDefaults, globalOptions, nameof(FancyEnumDefaultsAttribute.GenerateParseMethods), true),
             UseGeneratedFileSuffix = ResolveBoolOption(null, assemblyDefaults, globalOptions, nameof(FancyEnumDefaultsAttribute.UseGeneratedFileSuffix), true),

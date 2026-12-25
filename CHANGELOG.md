@@ -4,6 +4,50 @@ All notable changes to FancyEnumGenerator. The format follows [Keep a Changelog]
 and the project uses [Semantic Versioning](https://semver.org/). Before 1.0, a minor version bump (0.1 → 0.2) can
 include breaking changes, and each one comes with upgrade notes.
 
+## [1.2.0] - 2026-12-25
+
+### Added
+
+- **`EnableToStringFancyCache`**, on an enum, for an assembly, or as `FancyEnumEnableToStringFancyCache` in MSBuild: `ToStringFancy()` indexes a static
+  array instead of a `switch`. With varied values, a 200-member enum takes 0.5 ns instead of 8.5.
+  Enums with gaps can use it as well, and so can flags enums, for declared members.
+- **`EnableStaticLookupCache`**, on `[FancyEnumMemberMappingSettings]` and `[FancyEnumMemberSetItem]`: the same for one field's property, of any type.
+
+  Both are off by default, because **they allocate memory that's never freed**: an array created on first use, 224 bytes for the
+  strings of 25 members or 1,624 for 200. See [the settings](docs/settings.md#enabletostringfancycache).
+- **HENUM018 (warning):** one of those can't be used, because the enum's values are too scattered, a value is computed at runtime, or
+  `ThrowOnNotMatched` leaves a hole. The `switch` is kept.
+
+### Changed
+
+- **Faster `TryFormat` and `TryFormat_{Field}` for enums with 4 or more members, including single flags.** They copy from a table of the strings instead of
+  going through `ToStringFancy()`'s `switch`, which varied values mispredict. Enums with gaps get one too, unless their values are in
+  more than 8 groups far apart. See [how it works](docs/how-it-works.md#everything-else). On enums that do have groups far apart,
+  formatting one value over and over is about 1 ns slower.
+- `TryFormat` on a combination of flags no longer checks every declared member first, only the declared combinations.
+- **Faster `ListFlagMembers`.** It loops over the flags that are set instead of testing every declared one, with a shortcut
+  for when they all are. A value with nearly every flag set, repeated over and over, can be slower.
+
+Compared side by side with varied values, on an M1 Max, .NET 10:
+
+| | 1.1.0 | 1.2.0 |
+|---|---:|---:|
+| `TryFormat` (25 members) | 10.0 ns | 3.6 ns |
+| `TryFormat` (200 members) | 10.2 ns | 3.6 ns |
+| `TryFormat` (62 HTTP status codes) | 13.6 ns | 4.2 ns |
+| `ToStringFancy()`, cached (values in 3 groups far apart) | 10.8 ns | 1.9 ns |
+| `ToStringFancy()`, cached (one of 16 flags) | 9.8 ns | 1.0 ns |
+| `TryFormat` (one of 16 flags) | 13.2 ns | 5.9 ns |
+| `ListFlagMembers` (any of 8 flags) | 18.4 ns | 7.3 ns |
+| `ListFlagMembers` (1 or 2 of 16 flags) | 12.8 ns | 1.9 ns |
+| `ListFlagMembers` (all of 16 flags) | 4.5 ns | 1.3 ns |
+
+### Fixed
+
+- **A field with `NotMatched = null` gave a nullable warning** (CS8603) in the generated code, which `TreatWarningsAsErrors` turns into
+  an error. Its property is now nullable, as with `ReturnNullOnNotMatched`.
+- Problems with a field that comes from a member set, like HENUM008, were reported without a location. They now point at the enum.
+
 ## [1.1.0] - 2026-12-25
 
 ### Changed
@@ -180,6 +224,7 @@ A note on Debug builds: the JIT doesn't optimize `RuntimeHelpers.CreateSpan` in 
 
 - First public release.
 
+[1.2.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/htmlcsstoimage/FancyEnumGenerator/compare/v0.2.0...v1.0.0

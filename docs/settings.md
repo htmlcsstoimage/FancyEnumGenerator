@@ -90,7 +90,7 @@ declared value, and the generated code simply uses a `switch` where the gap is.
 `IncludeObsolete = true` generates them like any other member. The generated code suppresses the obsolete
 warnings it would otherwise cause (CS0612, CS0618), so your build stays clean.
 
-### Formatting: `DefaultToStringBehavior`, `DefaultToStringCustomField`, `CreateTryFormat`
+### Formatting: `DefaultToStringBehavior`, `DefaultToStringCustomField`, `CreateTryFormat`, `EnableToStringFancyCache`
 
 #### `DefaultToStringBehavior`
 
@@ -133,6 +133,25 @@ Adds `TryFormat(Span<char> destination, out int charsWritten)`, which writes `To
 without allocating. `LongestCharLength` is computed at compile time and is always a large enough buffer. For a flags
 enum it also takes the same optional `separator` as `ToStringFancy`, and writes a combination that isn't a declared
 member (like `Read|Write`) straight into the buffer; a buffer that's too small fails before anything is written. Fields have their own version (see [`CreateTryFormat` for fields](#createtryformat-and-includeutf8value)).
+
+#### `EnableToStringFancyCache`
+
+**Default:** `false`
+
+Looks `ToStringFancy()` up in a `static readonly string[]`, indexed by value, instead of a `switch`. The `switch` is already fast when the same
+few values keep coming; the array helps when a large enum's values vary, which the CPU can't predict.
+
+**It allocates memory that's never freed.** The first `ToStringFancy()` call creates the array, and it stays, along with every
+string in it, for the life of the app. It has an entry for every member, and for every number in a small gap between them: 8 bytes each on
+64-bit, plus 24. That's 224 bytes for 25 members and 1,624 for 200. Turned on for a whole project, that's one array for every
+enum you format, so it's usually better on the few enums that need it.
+
+- Gaps are fine. Small ones get empty entries. Values an even step apart, like 10, 20 and 30, are divided by it. Values far
+  apart, like 0–9 and 1000–1009, are stored as separate groups, up to 8 of them (on .NET 7+), so the numbers in between cost nothing. With more groups than that, the enum keeps the `switch`: that's
+  **HENUM018** if you set this on the enum itself, but a project-wide setting never warns.
+- For a flags enum it covers declared members; on .NET 7+, single flags are looked up by their bit, however large. Other combinations, like `Read|Write`, are still built on each call.
+- `TryFormat` doesn't need it: it already copies from static data, allocating nothing.
+- Fields have [their own setting](#enablestaticlookupcache), which this doesn't turn on.
 
 ### Parsing: `ParseCaseSensitive`, `CreateByteParsing`, `CreateIsValidPrefix`, `NoHashedParsing`
 
@@ -298,6 +317,31 @@ For string fields only:
   wire names without transcoding, like the `HttpHeader` example's `NameBytes` (**HENUM011** on non-string fields or
   values computed at runtime).
 
+### `EnableStaticLookupCache`
+
+**Default:** `false`
+
+Looks the field's property up in a `static readonly` array, indexed by value, instead of a `switch`. It works for fields of any type:
+
+```csharp
+[FancyEnum]
+[FancyEnumMemberMappingSettings("FriendlyName", EnableStaticLookupCache = true)]
+public enum Fruit { /* ... */ }
+```
+
+**It allocates memory that's never freed**, just like [`EnableToStringFancyCache`](#enabletostringfancycache): the first use of the property
+creates an array with an entry for every member, and every number in a small gap between them, each the size of the field's type
+(8 bytes for a string or other reference on 64-bit), plus 24 bytes. Each field has an array of its own, created only when
+that field is first used.
+
+It's set per field only; there's no assembly or MSBuild default. These can't use it, and keep the `switch` with a warning (**HENUM018**):
+
+- A field with a value computed at runtime (`StaticMethodSource`), since an array would freeze the first result.
+- `ThrowOnNotMatched` when a declared member has no value: there's nothing to put in the array.
+- An enum whose values are in more than 8 groups far apart, as above. With `ThrowOnNotMatched`, any gap starts a new group.
+
+`{Field}Bytes` and `TryFormat_{Field}` aren't affected.
+
 ### Reserved names
 
 A field can't be named like something FancyEnum or `System.Enum` already generates or defines (`Length`, `Values`,
@@ -331,7 +375,7 @@ needs `[FancyEnum]` (**HENUM016** warns if it's missing). Each property can be t
 | `DefaultValue` | The value for members that don't set this property, like `NotDefined` for fields |
 | `NotDefined` | String properties only: fall back to the member's name instead (`NameOf`, `NameOfLower`, `NameOfUpper`), as for string fields. `DefaultValue` wins if both are set; on a non-string property it's **HENUM012** and ignored |
 | `NotMatched` | As for fields |
-| `ReturnNullOnNotMatched`, `ThrowOnNotMatched`, `ParseFrom`, `CreateTryFormat`, `IncludeUtf8Value` | As for fields |
+| `ReturnNullOnNotMatched`, `ThrowOnNotMatched`, `ParseFrom`, `CreateTryFormat`, `IncludeUtf8Value`, `EnableStaticLookupCache` | As for fields |
 | `ParseCaseSensitive` | As for fields: inherits the using enum's `ParseCaseSensitive` when not set |
 
 `DefaultValue` and `NotMatched` must be constants of exactly the property's type: `5L`, not `5`, for a `long`. The

@@ -30,14 +30,18 @@ public static partial class FlagWithObsoleteFancyEnumExtensions {
 		public void ListFlagMembers(out FlagWithObsoleteArray values, out int length) {
 			values = default;
 			length = 0;
-			if ((value & thisEnum.Search) != 0) {
-				values[length++] = thisEnum.Search;
+			// The bits of the flags to list.
+			var bits = unchecked((uint)value) & 0xDU;
+			if (bits == 0xDU) {
+				global::System.ReadOnlySpan<global::FlagWithObsolete> all = [thisEnum.Search, thisEnum.Export, thisEnum.Sharing];
+				all.CopyTo(values);
+				length = all.Length;
+				return;
 			}
-			if ((value & thisEnum.Export) != 0) {
-				values[length++] = thisEnum.Export;
-			}
-			if ((value & thisEnum.Sharing) != 0) {
-				values[length++] = thisEnum.Sharing;
+			while (bits != 0) {
+				// The lowest set bit, then clear it.
+				values[length++] = unchecked((thisEnum)(bits & (0U - bits)));
+				bits &= bits - 1;
 			}
 			
 		}
@@ -140,14 +144,17 @@ public static partial class FlagWithObsoleteFancyEnumExtensions {
 		/// <param name="separator">The character placed between flag strings in a combination.</param>
 		/// <returns><see langword="true"/> if the string fit; otherwise <see langword="false"/>, with nothing written.</returns>
 		public bool TryFormat(global::System.Span<char> destination, out int charsWritten, char separator = '|') {
-			var direct = value.DirectToStringFancy();
-			if (direct is not null) {
-				if (!direct.AsSpan().TryCopyTo(destination)) {
-					charsWritten = 0;
-					return false;
-				}
-				charsWritten = direct.Length;
-				return true;
+			// A single flag's entry is its bit's position, plus 1; the first is for 0. A combination has more than one bit set.
+			var bits = unchecked((uint)value);
+			var index = (bits & unchecked(bits - 1)) == 0 ? 32U - (uint)global::System.Numerics.BitOperations.LeadingZeroCount(bits) : uint.MaxValue;
+			if (index < 5) {
+				// Where each string starts in the text below, which is also where the one before it ends. Numbers with no member have an empty one.
+				global::System.ReadOnlySpan<byte> starts = [0, 7, 13, 13, 19, 26];
+				int start = starts[(int)index];
+				var count = starts[(int)index + 1] - start;
+				var fits = "UnknownSearchExportSharing".AsSpan(start, count).TryCopyTo(destination);
+				charsWritten = fits ? count : 0;
+				return fits;
 			}
 			charsWritten = 0;
 			if(((int)value & ~FancyFlagAllDefined) != 0){

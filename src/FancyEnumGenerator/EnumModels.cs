@@ -23,6 +23,9 @@ internal sealed record EnumModel
     public bool CreateByteParsing { get; init; }
     public bool CreateIsValidPrefix { get; init; }
     public bool NoHashedParsing { get; init; }
+    public bool EnableToStringFancyCache { get; init; }
+    /// <summary>Whether EnableToStringFancyCache was set on the enum itself, so not being able to is worth reporting.</summary>
+    public bool EnableToStringFancyCacheIsOnEnum { get; init; }
     public bool ParseCaseSensitive { get; init; } = true;
     public bool GenerateParseMethods { get; init; } = true;
     public bool UseGeneratedFileSuffix { get; init; } = true;
@@ -109,6 +112,7 @@ internal sealed record MappingSettingsModel
     public bool ThrowOnNotMatched { get; init; }
     public bool CreateTryFormat { get; init; }
     public bool IncludeUtf8Value { get; init; }
+    public bool EnableStaticLookupCache { get; init; }
     public bool ParseFrom { get; init; }
     /// <summary>Explicitly set for this field, or null to inherit the enum's resolved <see cref="EnumModel.ParseCaseSensitive"/>.</summary>
     public bool? ParseCaseSensitive { get; init; }

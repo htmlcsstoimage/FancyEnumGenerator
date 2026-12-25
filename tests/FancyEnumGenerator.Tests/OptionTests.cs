@@ -156,6 +156,8 @@ public class OptionTests
     [InlineData("FancyIsDeclared")]
     [InlineData("FancyDeclaredBits")]
     [InlineData("TryParseFancyTable")]
+    [InlineData("ToStringFancyCache")]
+    [InlineData("CodeCache")]
     [InlineData("TryParseFancyCaseSensitive")]
     public void PrivateHelpersNeverTakeAFieldsName(string field)
     {
@@ -164,8 +166,8 @@ public class OptionTests
         var members = string.Join(", ", Enumerable.Range(1, 300).Select(index => $"[FancyEnumMember(\"Code\", \"{(index <= 20 ? $"LongCode{index:00}" : $"{index}")}\"), FancyEnumMember(\"{field}\", \"other{index}\")] Member{index} = {index * 3}"));
         var run = GeneratorHarness.Run($$"""
             {{Usings}}
-            [FancyEnum(AllowNonContiguous = true, CreateByteParsing = true)]
-            [FancyEnumMemberMappingSettings("Code", ParseFrom = true)]
+            [FancyEnum(AllowNonContiguous = true, CreateByteParsing = true, EnableToStringFancyCache = true)]
+            [FancyEnumMemberMappingSettings("Code", ParseFrom = true, EnableStaticLookupCache = true)]
             [FancyEnumMemberMappingSettings("{{field}}", ParseFrom = true)]
             public enum E { Unknown, {{members}} }
             public static class Probe

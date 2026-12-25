@@ -21,6 +21,7 @@ internal static class EnumGeneratorDiagnostics
     public static readonly DiagnosticDescriptor MemberSetPropertyUnusable = Create("HENUM015", "Member-set property can never be set", "Property '{0}.{1}' {2}; mark it [FancyEnumMemberSetItem(Ignore = true)] or change it");
     public static readonly DiagnosticDescriptor MemberSetWithoutFancyEnum = Create("HENUM016", "Member-set attribute on an enum without [FancyEnum]", "Enum '{0}' uses member-set attribute '{1}' but has no [FancyEnum], so nothing is generated for it; add [FancyEnum]", DiagnosticSeverity.Warning);
     public static readonly DiagnosticDescriptor ValuesTypeUnavailable = Create("HENUM017", "Values type unavailable for this target", "Enum '{0}' sets ValuesType = {1}, but {2}, so Values isn't generated for this target", DiagnosticSeverity.Warning);
+    public static readonly DiagnosticDescriptor LookupCacheUnavailable = Create("HENUM018", "Static lookup cache is unavailable", "{0} can't use a static lookup cache, so it keeps its switch: {1}", DiagnosticSeverity.Warning);
 
     private static DiagnosticDescriptor Create(string id, string title, string message, DiagnosticSeverity severity = DiagnosticSeverity.Error)
     {

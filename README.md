@@ -13,7 +13,9 @@ A Roslyn incremental source generator that turns a plain C# enum into a fast, al
   no reflection and no boxing. In the [benchmarks](https://github.com/htmlcsstoimage/FancyEnumGenerator/blob/main/docs/benchmarks.md) on .NET 10:
   - Parsing a name takes 1.8 ns against `Enum.Parse`'s 48 ns on a 25-member enum, and 1.9 ns against 258 ns on a
     200-member one. A miss costs no more than a hit, and it stays fast on a shuffled mix of inputs (3.2 ns).
-  - `ToStringFancy()` returns a string literal: under 1 ns and nothing allocated, where `ToString()` takes 6.9 ns and 24 B.
+  - `ToStringFancy()` returns a string literal: nothing allocated, where `ToString()` allocates 24 B. It takes under 1 ns for a
+    value it has just seen, and 9.5 ns for shuffled values of a 200-member enum, or 0.5 ns with the opt-in
+    [`EnableToStringFancyCache`](https://github.com/htmlcsstoimage/FancyEnumGenerator/blob/main/docs/settings.md#enabletostringfancycache). `ToString()` takes 6.9 and 12.8 ns.
   - Parsing from a `[Description]` takes 1.9 ns, against 5.8 µs and 3.4 KB for the usual reflection.
   - Nothing is built at runtime by default: no static caches and no first-call cost ([Footprint](#footprint)).
 - Works with public and internal enums, nested types, `[Flags]` enums, and any underlying numeric type.
@@ -104,7 +106,7 @@ public enum Fruit
 }
 ```
 
-Settings available per field: `NotDefined` (fallback for a member that never set this field — `Skip`/`NameOf`/`NameOfLower`/`NameOfUpper` for the non-generic string attribute, or a literal default value for the generic `<T>` one), `NotMatched` (the fallback expression used when a *runtime value* doesn't match any known member), `ReturnNullOnNotMatched` / `ThrowOnNotMatched`, `ParseFrom` (also generate `TryParseFrom_{Field}`, parsing by this field's values instead of the member name), `ParseCaseSensitive`, `CreateTryFormat`, `IncludeUtf8Value` (also generate a `ReadOnlySpan<byte>`-returning `{Field}Bytes` property, string fields only). Each is described in the [settings reference](https://github.com/htmlcsstoimage/FancyEnumGenerator/blob/main/docs/settings.md#field-mapping-settings).
+Settings available per field: `NotDefined` (fallback for a member that never set this field — `Skip`/`NameOf`/`NameOfLower`/`NameOfUpper` for the non-generic string attribute, or a literal default value for the generic `<T>` one), `NotMatched` (the fallback expression used when a *runtime value* doesn't match any known member), `ReturnNullOnNotMatched` / `ThrowOnNotMatched`, `ParseFrom` (also generate `TryParseFrom_{Field}`, parsing by this field's values instead of the member name), `ParseCaseSensitive`, `CreateTryFormat`, `IncludeUtf8Value` (also generate a `ReadOnlySpan<byte>`-returning `{Field}Bytes` property, string fields only), `EnableStaticLookupCache` (index an array instead of a `switch`: faster for varied values, but the array is allocated on first use and never freed). Each is described in the [settings reference](https://github.com/htmlcsstoimage/FancyEnumGenerator/blob/main/docs/settings.md#field-mapping-settings).
 
 ### Flags enums
 
@@ -155,7 +157,7 @@ Each can be set in three places. For each setting, the first of these that sets 
 
 **[Full settings reference](https://github.com/htmlcsstoimage/FancyEnumGenerator/blob/main/docs/settings.md):** every
 setting in detail, with its effects on the generated code, interactions, and diagnostics. It also covers the rest:
-`NoInlineArray`, `CreateIsValidPrefix`, `NoHashedParsing`, `DefaultToStringCustomField`, the assembly-only `GenerateParseMethods` and
+`NoInlineArray`, `CreateIsValidPrefix`, `NoHashedParsing`, `EnableToStringFancyCache`, `DefaultToStringCustomField`, the assembly-only `GenerateParseMethods` and
 `UseGeneratedFileSuffix`, and the settings for field mappings, members, and member sets.
 
 ## Advanced
@@ -214,7 +216,7 @@ Per-property controls via `[FancyEnumMemberSetItem]`:
 | `DefaultValue` | Fallback value for a member that didn't set this property. Must match the property's own type exactly — a mismatch reports `HENUM012` and the default is dropped, not silently miscompiled. |
 | `NotDefined` | String properties only: fall back to the member's name (`NameOf`, `NameOfLower`, `NameOfUpper`) instead of a constant, as on `[FancyEnumMemberMappingSettings]`. `DefaultValue` wins if both are set. |
 | `NotMatched` | Value returned when no mapping applies. Same type rule (and `HENUM012`) as `DefaultValue`. |
-| `ReturnNullOnNotMatched`, `ThrowOnNotMatched`, `ParseFrom`, `ParseCaseSensitive`, `CreateTryFormat`, `IncludeUtf8Value` | Same meaning as on `[FancyEnumMemberMappingSettings]`. |
+| `ReturnNullOnNotMatched`, `ThrowOnNotMatched`, `ParseFrom`, `ParseCaseSensitive`, `CreateTryFormat`, `IncludeUtf8Value`, `EnableStaticLookupCache` | Same meaning as on `[FancyEnumMemberMappingSettings]`. |
 
 ### Read-only properties and constructors
 
@@ -307,6 +309,7 @@ references a static readonly field or parameterless static method instead of a l
 | HENUM015 | A member-set property can never be set: its type can't be an attribute argument, or it's read-only with no constructor parameter mapped to it. |
 | HENUM016 (warning) | An enum uses a member-set attribute but has no `[FancyEnum]`, so nothing is generated for it. |
 | HENUM017 (warning) | An explicitly chosen `ValuesType` can't be generated for this target (`Span` on a wider-than-byte enum before .NET 7, `InlineArray` before .NET 8 or with `NoInlineArray`), so `Values` is left out there. |
+| HENUM018 (warning) | `EnableToStringFancyCache` (set on the enum) or `EnableStaticLookupCache` can't be used: the values are too scattered, one is computed at runtime, or `ThrowOnNotMatched` leaves a hole. The `switch` is kept. |
 
 ## Examples
 
@@ -319,7 +322,10 @@ and which libraries each one compares, are in [docs/benchmarks.md](https://githu
 
 | | BCL | FancyEnum | NetEscapades | Enums.NET |
 |---|--:|--:|--:|--:|
-| `ToString` | 6.9 ns, 24 B | <1 ns | <1 ns | <1 ns |
+| `ToString`, same value | 6.9 ns, 24 B | <1 ns | <1 ns | <1 ns |
+| `ToString`, shuffled values (200 members) | 12.8 ns, 24 B | 9.5 ns (0.5 ns cached) | 8.7 ns | 1.0 ns |
+| `TryFormat`, shuffled values (200 members) | 3.6 ns | 3.1 ns | | |
+| List the flags set (8 flags) | | 9.6 ns | | 107.0 ns, 152 B |
 | Parse, hit (25 members) | 48.4 ns | 1.8 ns | 36.0 ns | 10.8 ns |
 | Parse, hit (200 members) | 258.3 ns | 1.9 ns | 225.3 ns | 10.8 ns |
 | Parse, miss (200 members) | 473.8 ns | 1.3 ns | 378.4 ns | 12.7 ns |
@@ -333,8 +339,8 @@ Nothing here allocates except where noted.
 
 - **No runtime state by default.** Generated members are `switch` expressions over constants and string literals, and
   `Values` is a span over data stored in your assembly, so an enum adds no static fields and no heap allocations, even
-  on first use. The one exception is the opt-in `ValuesType = StaticCollection`, which adds one array of the members,
-  created once.
+  on first use. The exceptions are opt-in, and each adds one array, created on first use and never freed:
+  `ValuesType = StaticCollection`, `EnableToStringFancyCache`, and `EnableStaticLookupCache` for a field.
 - **Code size, in exchange.** The generated code is compiled into your assembly. In a release build that's about 6 KB
   for a 25-member enum with default settings, about 8 KB with UTF-8 parsing, `TryFormat` and a cached collection
   all on, and about 24 KB for a 200-member enum (on .NET 10+; 10 KB and 32 KB before that). Much of that is parsing:
